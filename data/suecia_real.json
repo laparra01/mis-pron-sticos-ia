@@ -3,7 +3,7 @@
   "league_id": 67,
   "country": "Suecia",
   "country_code": "se",
-  "last_updated": "2026-11-27T21:45:55.487877",
+  "last_updated": "2026-11-28T20:41:41.689087",
   "total_fixtures": 8,
   "team_histories": {
     "AIK": [
@@ -2723,7 +2723,7 @@
       "season_home_ga_pg": 0.6,
       "season_away_gf_pg": 1.43,
       "season_away_ga_pg": 1.07,
-      "season_xg_pg": 2.16,
+      "season_xg_pg": 2.17,
       "season_xga_pg": 1.03
     },
     "Sirius": {
@@ -6839,7 +6839,7 @@
         "season_home_ga_pg": 0.6,
         "season_away_gf_pg": 1.43,
         "season_away_ga_pg": 1.07,
-        "season_xg_pg": 2.16,
+        "season_xg_pg": 2.17,
         "season_xga_pg": 1.03
       },
       "source_api": "FotMob (Scraping Oficial)"

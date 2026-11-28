@@ -3,7 +3,7 @@
   "league_id": 46,
   "country": "Dinamarca",
   "country_code": "dk",
-  "last_updated": "2026-11-27T21:45:40.064079",
+  "last_updated": "2026-11-28T20:41:15.409048",
   "total_fixtures": 12,
   "team_histories": {
     "AC Horsens": [
@@ -2095,7 +2095,7 @@
       "season_home_ga_pg": 1.38,
       "season_away_gf_pg": 1.25,
       "season_away_ga_pg": 1.62,
-      "season_xg_pg": 1.54,
+      "season_xg_pg": 1.55,
       "season_xga_pg": 1.37
     },
     "OB": {
@@ -2644,7 +2644,7 @@
         "red_cards_total": 1,
         "penalties_total": 6,
         "fouls_per_match": 20.3,
-        "fouls_avg_league": 22.7,
+        "fouls_avg_league": 22.6,
         "rigor_level": "Permisivo / Dejar Jugar",
         "rigor_color": "emerald",
         "verdict": "Árbitro dialogante y permisivo (3.35 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
@@ -3136,7 +3136,7 @@
         "red_cards_total": 0,
         "penalties_total": 7,
         "fouls_per_match": 22.0,
-        "fouls_avg_league": 22.7,
+        "fouls_avg_league": 22.6,
         "rigor_level": "Permisivo / Dejar Jugar",
         "rigor_color": "emerald",
         "verdict": "Árbitro dialogante y permisivo (2.96 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
@@ -3628,7 +3628,7 @@
         "red_cards_total": 1,
         "penalties_total": 5,
         "fouls_per_match": 22.8,
-        "fouls_avg_league": 22.7,
+        "fouls_avg_league": 22.6,
         "rigor_level": "Permisivo / Dejar Jugar",
         "rigor_color": "emerald",
         "verdict": "Árbitro dialogante y permisivo (2.59 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
@@ -4120,7 +4120,7 @@
         "red_cards_total": 3,
         "penalties_total": 4,
         "fouls_per_match": 23.9,
-        "fouls_avg_league": 22.7,
+        "fouls_avg_league": 22.6,
         "rigor_level": "Estándar / Moderado",
         "rigor_color": "amber",
         "verdict": "Colegiado equilibrado con 3.8 amarillas y 23.93 faltas por encuentro.",
@@ -4612,7 +4612,7 @@
         "red_cards_total": 1,
         "penalties_total": 10,
         "fouls_per_match": 23.6,
-        "fouls_avg_league": 22.7,
+        "fouls_avg_league": 22.6,
         "rigor_level": "Permisivo / Dejar Jugar",
         "rigor_color": "emerald",
         "verdict": "Árbitro dialogante y permisivo (3.58 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
@@ -6523,7 +6523,7 @@
         "season_home_ga_pg": 1.38,
         "season_away_gf_pg": 1.25,
         "season_away_ga_pg": 1.62,
-        "season_xg_pg": 1.54,
+        "season_xg_pg": 1.55,
         "season_xga_pg": 1.37
       },
       "away_season_stats": {
