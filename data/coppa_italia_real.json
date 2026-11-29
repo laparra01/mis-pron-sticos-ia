@@ -3,7 +3,7 @@
   "league_id": 141,
   "country": "Italia",
   "country_code": "it",
-  "last_updated": "2026-11-28T20:42:51.862860",
+  "last_updated": "2026-11-29T21:06:24.683612",
   "total_fixtures": 12,
   "team_histories": {
     "AC Milan/Monza": [],
@@ -1212,6 +1212,21 @@
         ],
         "head_to_head": [
           {
+            "date": "28/11/2026",
+            "competition": "Serie A",
+            "tournament": "Serie A",
+            "match_home": "Inter",
+            "match_away": "Genoa",
+            "home_id": "8636",
+            "away_id": "10233",
+            "home_logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8636.png",
+            "away_logo": "https://images.fotmob.com/image_resources/logo/teamlogo/10233.png",
+            "home_score": 4,
+            "away_score": 0,
+            "score": "4 - 0",
+            "winner": "Inter"
+          },
+          {
             "date": "28/02/2026",
             "competition": "Serie A",
             "tournament": "Serie A",
@@ -1270,21 +1285,6 @@
             "away_score": 2,
             "score": "2 - 2",
             "winner": "Empate"
-          },
-          {
-            "date": "04/03/2024",
-            "competition": "Serie A",
-            "tournament": "Serie A",
-            "match_home": "Inter",
-            "match_away": "Genoa",
-            "home_id": "8636",
-            "away_id": "10233",
-            "home_logo": "https://images.fotmob.com/image_resources/logo/teamlogo/8636.png",
-            "away_logo": "https://images.fotmob.com/image_resources/logo/teamlogo/10233.png",
-            "home_score": 2,
-            "away_score": 1,
-            "score": "2 - 1",
-            "winner": "Inter"
           }
         ],
         "home_corner_stats": {
@@ -1337,7 +1337,7 @@
           "home_wins": 4,
           "draws": 1,
           "away_wins": 0,
-          "avg_goals": 2.6,
+          "avg_goals": 2.8,
           "text": "Inter 4 victorias • 1 empates • Genoa 0 victorias"
         }
       },

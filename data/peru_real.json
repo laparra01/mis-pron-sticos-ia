@@ -3,7 +3,7 @@
   "league_id": 131,
   "country": "Perú",
   "country_code": "pe",
-  "last_updated": "2026-11-28T20:40:23.422547",
+  "last_updated": "2026-11-29T21:03:53.087871",
   "total_fixtures": 4,
   "team_histories": {
     "ADC Juan Pablo II": [
@@ -3523,7 +3523,25 @@
           "text": "Sport Huancayo 1 victorias • 2 empates • Universitario de Deportes 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Edwin Ordóñez",
+        "country": "Peru",
+        "country_code": "PER",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/per.png",
+        "matches": 44,
+        "yellow_cards_per_match": 3.89,
+        "yellow_cards_total": 171,
+        "yellow_cards_avg_league": 4.65,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 15,
+        "penalties_total": 21,
+        "fouls_per_match": 23.5,
+        "fouls_avg_league": 23.6,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.89 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
