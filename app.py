@@ -132,6 +132,8 @@ def slim_match_for_client(m):
         "four_predictions": picks[:9],
         "projections_matrix": p.get("projections_matrix"),
         "quick_markets": p.get("quick_markets"),
+        "data_quality": p.get("data_quality") or m.get("data_quality"),
+        "four_factors": p.get("four_factors"),
     }
     ref_clean = None
     if ref.get("name"):
@@ -174,6 +176,8 @@ def slim_match_for_client(m):
         "season_phase": m.get("season_phase"),
         "home_stats": m.get("home_stats"),
         "away_stats": m.get("away_stats"),
+        "injuries": m.get("injuries"),
+        "data_quality": m.get("data_quality") or p.get("data_quality"),
         "referee": ref_clean,
         "prediction": slim_pred,
         "h2h": {"summary": (m.get("h2h") or {}).get("summary", {})} if m.get("is_live") else {},
@@ -554,6 +558,18 @@ def api_match_referee(match_id):
     if match and ref:
         match["referee"] = ref
     return jsonify({"referee": ref})
+
+
+@app.route("/api/calibration")
+def api_calibration():
+    try:
+        from calibration_tracker import get_calibration_report
+        force_settle = request.args.get("settle") in ("1", "true", "yes")
+        version_filter = request.args.get("version", "v2_calibrado")
+        report = get_calibration_report(force_settle=force_settle, version_filter=version_filter)
+        return jsonify(report)
+    except Exception as ex:
+        return jsonify({"success": False, "error": str(ex)}), 500
 
 
 @app.route("/api/trigger-scrape", methods=["POST"])
