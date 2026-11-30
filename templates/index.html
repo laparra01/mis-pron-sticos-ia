@@ -7604,26 +7604,51 @@
         // ==============================================================
         // MODAL DE CALIBRACIÓN REAL & BRIER SCORE
         // ==============================================================
+        let currentCalibrationVersion = 'v2_calibrado';
+
         function closeCalibrationModal() {
             const modal = document.getElementById('calibration-modal');
             if (modal) modal.classList.add('hidden');
         }
 
-        function openCalibrationModal(forceSettle = false) {
+        function openCalibrationModal(forceSettle = false, version = null) {
+            if (version) currentCalibrationVersion = version;
             const modal = document.getElementById('calibration-modal');
             const body = document.getElementById('calibration-modal-body');
+            const btnSettle = document.getElementById('btn-settle-calibration');
             if (!modal || !body) return;
             modal.classList.remove('hidden');
+            if (btnSettle && forceSettle) {
+                btnSettle.disabled = true;
+                btnSettle.innerText = '⏳ Liquidando...';
+            }
             body.innerHTML = `<div class="py-10 text-center text-gray-400 font-mono">Analizando picks registrados y verificando resultados oficiales...</div>`;
             if (window.lucide) safeCreateIcons();
 
-            const url = forceSettle ? '/api/calibration?settle=1' : '/api/calibration';
+            const url = `/api/calibration?version=${encodeURIComponent(currentCalibrationVersion)}${forceSettle ? '&settle=1' : ''}`;
             fetch(url)
                 .then(r => r.json())
                 .then(data => {
+                    if (btnSettle) {
+                        btnSettle.disabled = false;
+                        btnSettle.innerText = '🔄 Liquidar Finalizados';
+                    }
                     if (!data || !data.success) {
                         body.innerHTML = `<div class="py-8 text-center text-rose-400">No se pudo cargar el reporte de calibración.</div>`;
                         return;
+                    }
+                    let settleBannerHtml = '';
+                    if (forceSettle) {
+                        const ns = Number(data.newly_settled || 0);
+                        const chk = Number(data.candidates_checked || 0);
+                        if (ns > 0) {
+                            settleBannerHtml = `<div class="p-2.5 rounded-xl bg-emerald-950/70 border border-emerald-600/60 text-emerald-300 text-[11px] font-semibold">✅ Se liquidaron <strong>${ns}</strong> partido(s) finalizado(s) con marcador oficial (revisados: ${chk}).</div>`;
+                        } else if (chk > 0) {
+                            settleBannerHtml = `<div class="p-2.5 rounded-xl bg-amber-950/60 border border-amber-700/60 text-amber-300 text-[11px]">⏳ Se revisaron <strong>${chk}</strong> partido(s), pero ninguno aparece como finalizado oficialmente todavía (o siguen en juego).</div>`;
+                        } else {
+                            const nxt = data.next_pending_match ? ` Próximo más cercano: <strong>${data.next_pending_match}</strong>.` : '';
+                            settleBannerHtml = `<div class="p-2.5 rounded-xl bg-gray-950/90 border border-cyan-800/60 text-cyan-300 text-[11px]">⏳ Aún no ha pasado el tiempo mínimo tras el inicio de los partidos pendientes para poder liquidarlos.${nxt}</div>`;
+                        }
                     }
                     const ov = data.overall || {};
                     const brierTxt = (ov.brier_score !== null && ov.brier_score !== undefined) ? ov.brier_score.toFixed(4) : '--';
@@ -7676,7 +7701,29 @@
                         `).join('')
                         : `<div class="text-center py-6 text-gray-400 bg-gray-950/60 border border-gray-800 rounded-xl">Aún hay <strong class="text-cyan-300">${data.pending_count || 0}</strong> picks pre-partido guardados esperando que terminen sus juegos para liquidarse automáticamente.</div>`;
 
+                    const vc = data.version_counts || {};
+                    const v2c = vc.v2_calibrado || { settled: 0, pending: 0 };
+                    const v1c = vc.v1_anterior || { settled: 0, pending: 0 };
+                    const allc = vc.all || { settled: 0, pending: 0 };
+                    const activeVer = data.version_filter || currentCalibrationVersion;
+                    const _verBtn = (verKey, label, countTxt) => {
+                        const isAct = activeVer === verKey;
+                        const cls = isAct
+                            ? 'bg-cyan-600 text-white border-cyan-400 shadow-sm'
+                            : 'bg-gray-950/90 text-gray-400 border-gray-800 hover:text-white hover:border-gray-700';
+                        return `<button onclick="openCalibrationModal(false, '${verKey}')" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5 ${cls}"><span>${label}</span><span class="font-mono text-[10px] opacity-85">(${countTxt})</span></button>`;
+                    };
+                    const versionTabsHtml = `
+                        <div class="flex flex-wrap items-center gap-1.5 pb-1">
+                            ${_verBtn('v2_calibrado', '✨ Modelo Calibrado v2', `${v2c.settled} eval • ${v2c.pending} pend`)}
+                            ${_verBtn('v1_anterior', '📦 Anterior v1', `${v1c.settled} eval`)}
+                            ${_verBtn('all', '📊 Histórico Completo', `${allc.settled} eval`)}
+                        </div>
+                    `;
+
                     body.innerHTML = `
+                        ${versionTabsHtml}
+                        ${settleBannerHtml}
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono">
                             <div class="bg-gray-950/90 border border-cyan-800/50 rounded-xl p-3">
                                 <span class="text-[10px] text-gray-400 font-sans block">Brier Score Global</span>
@@ -7725,6 +7772,10 @@
                     `;
                 })
                 .catch(() => {
+                    if (btnSettle) {
+                        btnSettle.disabled = false;
+                        btnSettle.innerText = '🔄 Liquidar Finalizados';
+                    }
                     body.innerHTML = `<div class="py-8 text-center text-rose-400">Error de conexión consultando calibración.</div>`;
                 });
         }
