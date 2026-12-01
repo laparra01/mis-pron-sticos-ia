@@ -3,7 +3,7 @@
   "league_id": 336,
   "country": "Guatemala",
   "country_code": "gt",
-  "last_updated": "2026-11-29T21:03:35.304876",
+  "last_updated": "2026-12-01T03:23:31.404728",
   "total_fixtures": 4,
   "team_histories": {
     "Antigua Guatemala": [
@@ -2037,128 +2037,7 @@
       "fouls_avg": 12.6
     }
   },
-  "team_season_stats": {
-    "Antigua Guatemala": {
-      "season_played": 22,
-      "season_pts": 41,
-      "season_gf_pg": 1.59,
-      "season_ga_pg": 1.05,
-      "season_home_gf_pg": 2.0,
-      "season_home_ga_pg": 0.64,
-      "season_away_gf_pg": 1.18,
-      "season_away_ga_pg": 1.45
-    },
-    "CSD Municipal": {
-      "season_played": 22,
-      "season_pts": 40,
-      "season_gf_pg": 1.32,
-      "season_ga_pg": 0.68,
-      "season_home_gf_pg": 1.73,
-      "season_home_ga_pg": 0.64,
-      "season_away_gf_pg": 0.91,
-      "season_away_ga_pg": 0.73
-    },
-    "Deportivo Mixco": {
-      "season_played": 22,
-      "season_pts": 38,
-      "season_gf_pg": 1.64,
-      "season_ga_pg": 1.27,
-      "season_home_gf_pg": 2.09,
-      "season_home_ga_pg": 0.64,
-      "season_away_gf_pg": 1.18,
-      "season_away_ga_pg": 1.91
-    },
-    "Club Xelajú": {
-      "season_played": 22,
-      "season_pts": 37,
-      "season_gf_pg": 1.73,
-      "season_ga_pg": 1.05,
-      "season_home_gf_pg": 2.45,
-      "season_home_ga_pg": 0.64,
-      "season_away_gf_pg": 1.0,
-      "season_away_ga_pg": 1.45
-    },
-    "Guastatoya": {
-      "season_played": 22,
-      "season_pts": 34,
-      "season_gf_pg": 1.41,
-      "season_ga_pg": 1.32,
-      "season_home_gf_pg": 2.09,
-      "season_home_ga_pg": 1.09,
-      "season_away_gf_pg": 0.73,
-      "season_away_ga_pg": 1.55
-    },
-    "San Pedro": {
-      "season_played": 22,
-      "season_pts": 32,
-      "season_gf_pg": 1.18,
-      "season_ga_pg": 1.09,
-      "season_home_gf_pg": 2.0,
-      "season_home_ga_pg": 0.73,
-      "season_away_gf_pg": 0.36,
-      "season_away_ga_pg": 1.45
-    },
-    "Coban Imperial": {
-      "season_played": 22,
-      "season_pts": 29,
-      "season_gf_pg": 1.32,
-      "season_ga_pg": 1.41,
-      "season_home_gf_pg": 1.73,
-      "season_home_ga_pg": 1.18,
-      "season_away_gf_pg": 0.91,
-      "season_away_ga_pg": 1.64
-    },
-    "Comunicaciones FC": {
-      "season_played": 22,
-      "season_pts": 29,
-      "season_gf_pg": 1.32,
-      "season_ga_pg": 1.45,
-      "season_home_gf_pg": 1.64,
-      "season_home_ga_pg": 0.91,
-      "season_away_gf_pg": 1.0,
-      "season_away_ga_pg": 2.0
-    },
-    "Deportivo Marquense": {
-      "season_played": 22,
-      "season_pts": 29,
-      "season_gf_pg": 0.91,
-      "season_ga_pg": 1.27,
-      "season_home_gf_pg": 1.0,
-      "season_home_ga_pg": 1.18,
-      "season_away_gf_pg": 0.82,
-      "season_away_ga_pg": 1.36
-    },
-    "Aurora FC": {
-      "season_played": 22,
-      "season_pts": 26,
-      "season_gf_pg": 1.45,
-      "season_ga_pg": 1.59,
-      "season_home_gf_pg": 1.36,
-      "season_home_ga_pg": 1.09,
-      "season_away_gf_pg": 1.55,
-      "season_away_ga_pg": 2.09
-    },
-    "Deportivo Malacateco": {
-      "season_played": 22,
-      "season_pts": 20,
-      "season_gf_pg": 0.82,
-      "season_ga_pg": 1.41,
-      "season_home_gf_pg": 1.0,
-      "season_home_ga_pg": 0.73,
-      "season_away_gf_pg": 0.64,
-      "season_away_ga_pg": 2.09
-    },
-    "CD Suchitepéquez": {
-      "season_played": 22,
-      "season_pts": 13,
-      "season_gf_pg": 1.0,
-      "season_ga_pg": 2.09,
-      "season_home_gf_pg": 1.36,
-      "season_home_ga_pg": 1.45,
-      "season_away_gf_pg": 0.64,
-      "season_away_ga_pg": 2.73
-    }
-  },
+  "team_season_stats": {},
   "upcoming_matches": [
     {
       "id": "fotmob_guatemala_6834741",
@@ -2608,26 +2487,8 @@
         }
       },
       "referee": null,
-      "home_season_stats": {
-        "season_played": 22,
-        "season_pts": 34,
-        "season_gf_pg": 1.41,
-        "season_ga_pg": 1.32,
-        "season_home_gf_pg": 2.09,
-        "season_home_ga_pg": 1.09,
-        "season_away_gf_pg": 0.73,
-        "season_away_ga_pg": 1.55
-      },
-      "away_season_stats": {
-        "season_played": 22,
-        "season_pts": 37,
-        "season_gf_pg": 1.73,
-        "season_ga_pg": 1.05,
-        "season_home_gf_pg": 2.45,
-        "season_home_ga_pg": 0.64,
-        "season_away_gf_pg": 1.0,
-        "season_away_ga_pg": 1.45
-      },
+      "home_season_stats": null,
+      "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
     },
     {
@@ -3033,26 +2894,8 @@
         }
       },
       "referee": null,
-      "home_season_stats": {
-        "season_played": 22,
-        "season_pts": 32,
-        "season_gf_pg": 1.18,
-        "season_ga_pg": 1.09,
-        "season_home_gf_pg": 2.0,
-        "season_home_ga_pg": 0.73,
-        "season_away_gf_pg": 0.36,
-        "season_away_ga_pg": 1.45
-      },
-      "away_season_stats": {
-        "season_played": 22,
-        "season_pts": 38,
-        "season_gf_pg": 1.64,
-        "season_ga_pg": 1.27,
-        "season_home_gf_pg": 2.09,
-        "season_home_ga_pg": 0.64,
-        "season_away_gf_pg": 1.18,
-        "season_away_ga_pg": 1.91
-      },
+      "home_season_stats": null,
+      "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
     },
     {
@@ -3503,26 +3346,8 @@
         }
       },
       "referee": null,
-      "home_season_stats": {
-        "season_played": 22,
-        "season_pts": 37,
-        "season_gf_pg": 1.73,
-        "season_ga_pg": 1.05,
-        "season_home_gf_pg": 2.45,
-        "season_home_ga_pg": 0.64,
-        "season_away_gf_pg": 1.0,
-        "season_away_ga_pg": 1.45
-      },
-      "away_season_stats": {
-        "season_played": 22,
-        "season_pts": 34,
-        "season_gf_pg": 1.41,
-        "season_ga_pg": 1.32,
-        "season_home_gf_pg": 2.09,
-        "season_home_ga_pg": 1.09,
-        "season_away_gf_pg": 0.73,
-        "season_away_ga_pg": 1.55
-      },
+      "home_season_stats": null,
+      "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
     },
     {
@@ -3928,26 +3753,8 @@
         }
       },
       "referee": null,
-      "home_season_stats": {
-        "season_played": 22,
-        "season_pts": 38,
-        "season_gf_pg": 1.64,
-        "season_ga_pg": 1.27,
-        "season_home_gf_pg": 2.09,
-        "season_home_ga_pg": 0.64,
-        "season_away_gf_pg": 1.18,
-        "season_away_ga_pg": 1.91
-      },
-      "away_season_stats": {
-        "season_played": 22,
-        "season_pts": 32,
-        "season_gf_pg": 1.18,
-        "season_ga_pg": 1.09,
-        "season_home_gf_pg": 2.0,
-        "season_home_ga_pg": 0.73,
-        "season_away_gf_pg": 0.36,
-        "season_away_ga_pg": 1.45
-      },
+      "home_season_stats": null,
+      "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
     }
   ]

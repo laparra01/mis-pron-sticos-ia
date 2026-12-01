@@ -3,7 +3,7 @@
   "league_id": 40,
   "country": "Bélgica",
   "country_code": "be",
-  "last_updated": "2026-11-29T21:04:52.141252",
+  "last_updated": "2026-12-01T03:24:14.173321",
   "total_fixtures": 12,
   "team_histories": {
     "Anderlecht": [
@@ -3061,8 +3061,8 @@
       "season_home_ga_pg": 0.57,
       "season_away_gf_pg": 2.67,
       "season_away_ga_pg": 0.67,
-      "season_xg_pg": 1.94,
-      "season_xga_pg": 0.96
+      "season_xg_pg": 1.95,
+      "season_xga_pg": 0.95
     },
     "Club Brugge": {
       "season_played": 13,
@@ -3073,8 +3073,8 @@
       "season_home_ga_pg": 0.67,
       "season_away_gf_pg": 2.71,
       "season_away_ga_pg": 1.29,
-      "season_xg_pg": 2.54,
-      "season_xga_pg": 1.25
+      "season_xg_pg": 2.56,
+      "season_xga_pg": 1.26
     },
     "Sporting Charleroi": {
       "season_played": 13,
@@ -3098,7 +3098,7 @@
       "season_away_gf_pg": 1.29,
       "season_away_ga_pg": 1.14,
       "season_xg_pg": 1.44,
-      "season_xga_pg": 0.99
+      "season_xga_pg": 1.0
     },
     "Anderlecht": {
       "season_played": 13,
@@ -3109,7 +3109,7 @@
       "season_home_ga_pg": 0.33,
       "season_away_gf_pg": 0.71,
       "season_away_ga_pg": 1.43,
-      "season_xg_pg": 1.73,
+      "season_xg_pg": 1.72,
       "season_xga_pg": 1.01
     },
     "Standard Liège": {
@@ -3121,8 +3121,8 @@
       "season_home_ga_pg": 0.71,
       "season_away_gf_pg": 1.83,
       "season_away_ga_pg": 2.17,
-      "season_xg_pg": 1.96,
-      "season_xga_pg": 1.74
+      "season_xg_pg": 1.97,
+      "season_xga_pg": 1.75
     },
     "Genk": {
       "season_played": 13,
@@ -3133,8 +3133,8 @@
       "season_home_ga_pg": 0.67,
       "season_away_gf_pg": 1.14,
       "season_away_ga_pg": 2.0,
-      "season_xg_pg": 1.94,
-      "season_xga_pg": 1.11
+      "season_xg_pg": 1.95,
+      "season_xga_pg": 1.1
     },
     "Lommel": {
       "season_played": 13,
@@ -3145,7 +3145,7 @@
       "season_home_ga_pg": 0.71,
       "season_away_gf_pg": 1.5,
       "season_away_ga_pg": 1.83,
-      "season_xg_pg": 1.14,
+      "season_xg_pg": 1.13,
       "season_xga_pg": 1.96
     },
     "Cercle Brugge": {
@@ -3170,7 +3170,7 @@
       "season_away_gf_pg": 0.86,
       "season_away_ga_pg": 1.71,
       "season_xg_pg": 1.52,
-      "season_xga_pg": 1.57
+      "season_xga_pg": 1.56
     },
     "Westerlo": {
       "season_played": 13,
@@ -3205,8 +3205,8 @@
       "season_home_ga_pg": 1.71,
       "season_away_gf_pg": 2.33,
       "season_away_ga_pg": 2.5,
-      "season_xg_pg": 2.12,
-      "season_xga_pg": 1.7
+      "season_xg_pg": 2.11,
+      "season_xga_pg": 1.72
     },
     "OH Leuven": {
       "season_played": 13,
@@ -3229,8 +3229,8 @@
       "season_home_ga_pg": 2.0,
       "season_away_gf_pg": 1.33,
       "season_away_ga_pg": 2.17,
-      "season_xg_pg": 1.46,
-      "season_xga_pg": 2.29
+      "season_xg_pg": 1.47,
+      "season_xga_pg": 2.28
     },
     "KV Mechelen": {
       "season_played": 13,
@@ -3727,8 +3727,8 @@
         "season_home_ga_pg": 0.67,
         "season_away_gf_pg": 1.14,
         "season_away_ga_pg": 2.0,
-        "season_xg_pg": 1.94,
-        "season_xga_pg": 1.11
+        "season_xg_pg": 1.95,
+        "season_xga_pg": 1.1
       },
       "away_season_stats": {
         "season_played": 13,
@@ -4213,7 +4213,7 @@
         "season_home_ga_pg": 0.71,
         "season_away_gf_pg": 1.5,
         "season_away_ga_pg": 1.83,
-        "season_xg_pg": 1.14,
+        "season_xg_pg": 1.13,
         "season_xga_pg": 1.96
       },
       "source_api": "FotMob (Scraping Oficial)"
@@ -4672,8 +4672,8 @@
         "season_home_ga_pg": 2.0,
         "season_away_gf_pg": 1.33,
         "season_away_ga_pg": 2.17,
-        "season_xg_pg": 1.46,
-        "season_xga_pg": 2.29
+        "season_xg_pg": 1.47,
+        "season_xga_pg": 2.28
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -5609,7 +5609,7 @@
         "season_away_gf_pg": 0.86,
         "season_away_ga_pg": 1.71,
         "season_xg_pg": 1.52,
-        "season_xga_pg": 1.57
+        "season_xga_pg": 1.56
       },
       "away_season_stats": {
         "season_played": 13,
@@ -5620,8 +5620,8 @@
         "season_home_ga_pg": 0.71,
         "season_away_gf_pg": 1.83,
         "season_away_ga_pg": 2.17,
-        "season_xg_pg": 1.96,
-        "season_xga_pg": 1.74
+        "season_xg_pg": 1.97,
+        "season_xga_pg": 1.75
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -6082,7 +6082,7 @@
         "season_home_ga_pg": 0.33,
         "season_away_gf_pg": 0.71,
         "season_away_ga_pg": 1.43,
-        "season_xg_pg": 1.73,
+        "season_xg_pg": 1.72,
         "season_xga_pg": 1.01
       },
       "away_season_stats": {
@@ -6556,8 +6556,8 @@
         "season_home_ga_pg": 0.67,
         "season_away_gf_pg": 2.71,
         "season_away_ga_pg": 1.29,
-        "season_xg_pg": 2.54,
-        "season_xga_pg": 1.25
+        "season_xg_pg": 2.56,
+        "season_xga_pg": 1.26
       },
       "away_season_stats": {
         "season_played": 13,
@@ -7042,8 +7042,8 @@
         "season_home_ga_pg": 0.57,
         "season_away_gf_pg": 2.67,
         "season_away_ga_pg": 0.67,
-        "season_xg_pg": 1.94,
-        "season_xga_pg": 0.96
+        "season_xg_pg": 1.95,
+        "season_xga_pg": 0.95
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -7505,7 +7505,7 @@
         "season_away_gf_pg": 1.29,
         "season_away_ga_pg": 1.14,
         "season_xg_pg": 1.44,
-        "season_xga_pg": 0.99
+        "season_xga_pg": 1.0
       },
       "away_season_stats": {
         "season_played": 13,
@@ -7516,8 +7516,8 @@
         "season_home_ga_pg": 1.71,
         "season_away_gf_pg": 2.33,
         "season_away_ga_pg": 2.5,
-        "season_xg_pg": 2.12,
-        "season_xga_pg": 1.7
+        "season_xg_pg": 2.11,
+        "season_xga_pg": 1.72
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -7978,8 +7978,8 @@
         "season_home_ga_pg": 2.0,
         "season_away_gf_pg": 1.33,
         "season_away_ga_pg": 2.17,
-        "season_xg_pg": 1.46,
-        "season_xga_pg": 2.29
+        "season_xg_pg": 1.47,
+        "season_xga_pg": 2.28
       },
       "away_season_stats": {
         "season_played": 13,
@@ -8939,7 +8939,7 @@
         "season_away_gf_pg": 0.86,
         "season_away_ga_pg": 1.71,
         "season_xg_pg": 1.52,
-        "season_xga_pg": 1.57
+        "season_xga_pg": 1.56
       },
       "source_api": "FotMob (Scraping Oficial)"
     }

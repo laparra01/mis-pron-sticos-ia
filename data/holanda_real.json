@@ -3,7 +3,7 @@
   "league_id": 57,
   "country": "Países Bajos",
   "country_code": "nl",
-  "last_updated": "2026-11-29T21:05:03.844865",
+  "last_updated": "2026-12-01T03:24:19.255978",
   "total_fixtures": 12,
   "team_histories": {
     "ADO Den Haag": [
@@ -3086,7 +3086,7 @@
       "season_away_gf_pg": 3.0,
       "season_away_ga_pg": 1.0,
       "season_xg_pg": 2.07,
-      "season_xga_pg": 1.5
+      "season_xga_pg": 1.52
     },
     "AZ Alkmaar": {
       "season_played": 14,
@@ -3097,7 +3097,7 @@
       "season_home_ga_pg": 1.33,
       "season_away_gf_pg": 2.12,
       "season_away_ga_pg": 1.25,
-      "season_xg_pg": 2.24,
+      "season_xg_pg": 2.25,
       "season_xga_pg": 1.24
     },
     "SC Heerenveen": {
@@ -3109,7 +3109,7 @@
       "season_home_ga_pg": 1.14,
       "season_away_gf_pg": 2.29,
       "season_away_ga_pg": 1.43,
-      "season_xg_pg": 1.68,
+      "season_xg_pg": 1.66,
       "season_xga_pg": 1.54
     },
     "Feyenoord": {
@@ -3121,7 +3121,7 @@
       "season_home_ga_pg": 1.29,
       "season_away_gf_pg": 3.43,
       "season_away_ga_pg": 1.71,
-      "season_xg_pg": 2.44,
+      "season_xg_pg": 2.46,
       "season_xga_pg": 1.07
     },
     "Fortuna Sittard": {
@@ -3134,7 +3134,7 @@
       "season_away_gf_pg": 1.86,
       "season_away_ga_pg": 1.29,
       "season_xg_pg": 1.03,
-      "season_xga_pg": 2.17
+      "season_xga_pg": 2.15
     },
     "Cambuur": {
       "season_played": 14,
@@ -3193,8 +3193,8 @@
       "season_home_ga_pg": 2.14,
       "season_away_gf_pg": 1.43,
       "season_away_ga_pg": 1.57,
-      "season_xg_pg": 1.13,
-      "season_xga_pg": 1.78
+      "season_xg_pg": 1.12,
+      "season_xga_pg": 1.79
     },
     "FC Utrecht": {
       "season_played": 14,
@@ -3218,7 +3218,7 @@
       "season_away_gf_pg": 1.83,
       "season_away_ga_pg": 1.5,
       "season_xg_pg": 1.75,
-      "season_xga_pg": 1.85
+      "season_xga_pg": 1.86
     },
     "Sparta Rotterdam": {
       "season_played": 14,
@@ -3253,8 +3253,8 @@
       "season_home_ga_pg": 2.43,
       "season_away_gf_pg": 0.71,
       "season_away_ga_pg": 2.14,
-      "season_xg_pg": 1.14,
-      "season_xga_pg": 1.97
+      "season_xg_pg": 1.15,
+      "season_xga_pg": 1.96
     },
     "Willem II": {
       "season_played": 14,
@@ -3702,7 +3702,25 @@
           "text": "Telstar 0 victorias • 1 empates • FC Groningen 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Marc Nagtegaal",
+        "country": "Netherlands",
+        "country_code": "NED",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ned.png",
+        "matches": 38,
+        "yellow_cards_per_match": 2.71,
+        "yellow_cards_total": 103,
+        "yellow_cards_avg_league": 3.14,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 2,
+        "penalties_total": 8,
+        "fouls_per_match": 20.6,
+        "fouls_avg_league": 21.4,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (2.71 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 14,
         "season_pts": 10,
@@ -4176,7 +4194,25 @@
           "text": "Willem II 0 victorias • 2 empates • Feyenoord 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Jeroen Manschot",
+        "country": "Netherlands",
+        "country_code": "NED",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ned.png",
+        "matches": 46,
+        "yellow_cards_per_match": 3.85,
+        "yellow_cards_total": 177,
+        "yellow_cards_avg_league": 3.14,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 6,
+        "penalties_total": 13,
+        "fouls_per_match": 20.1,
+        "fouls_avg_league": 21.4,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 3.85 amarillas y 20.05 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 14,
         "season_pts": 4,
@@ -4198,7 +4234,7 @@
         "season_home_ga_pg": 1.29,
         "season_away_gf_pg": 3.43,
         "season_away_ga_pg": 1.71,
-        "season_xg_pg": 2.44,
+        "season_xg_pg": 2.46,
         "season_xga_pg": 1.07
       },
       "source_api": "FotMob (Scraping Oficial)"
@@ -4650,7 +4686,25 @@
           "text": "Sparta Rotterdam 1 victorias • 2 empates • NEC Nijmegen 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Jannick van der Laan",
+        "country": "Netherlands",
+        "country_code": "NED",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ned.png",
+        "matches": 31,
+        "yellow_cards_per_match": 3.06,
+        "yellow_cards_total": 95,
+        "yellow_cards_avg_league": 3.14,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 3,
+        "penalties_total": 6,
+        "fouls_per_match": 23.2,
+        "fouls_avg_league": 21.4,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.06 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 14,
         "season_pts": 13,
@@ -4673,7 +4727,7 @@
         "season_away_gf_pg": 1.83,
         "season_away_ga_pg": 1.5,
         "season_xg_pg": 1.75,
-        "season_xga_pg": 1.85
+        "season_xga_pg": 1.86
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -5124,7 +5178,25 @@
           "text": "AZ Alkmaar 1 victorias • 1 empates • PSV Eindhoven 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Serdar Gözübüyük",
+        "country": "Netherlands",
+        "country_code": "NED",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ned.png",
+        "matches": 58,
+        "yellow_cards_per_match": 3.55,
+        "yellow_cards_total": 206,
+        "yellow_cards_avg_league": 3.14,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 5,
+        "penalties_total": 11,
+        "fouls_per_match": 21.6,
+        "fouls_avg_league": 21.4,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.55 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 14,
         "season_pts": 27,
@@ -5134,7 +5206,7 @@
         "season_home_ga_pg": 1.33,
         "season_away_gf_pg": 2.12,
         "season_away_ga_pg": 1.25,
-        "season_xg_pg": 2.24,
+        "season_xg_pg": 2.25,
         "season_xga_pg": 1.24
       },
       "away_season_stats": {
@@ -5598,7 +5670,25 @@
           "text": "Fortuna Sittard 2 victorias • 0 empates • PEC Zwolle 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Stan Teuben",
+        "country": "Netherlands",
+        "country_code": "NED",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ned.png",
+        "matches": 48,
+        "yellow_cards_per_match": 3.69,
+        "yellow_cards_total": 177,
+        "yellow_cards_avg_league": 3.33,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 4,
+        "penalties_total": 8,
+        "fouls_per_match": 25.5,
+        "fouls_avg_league": 24.8,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.69 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 14,
         "season_pts": 23,
@@ -5609,7 +5699,7 @@
         "season_away_gf_pg": 1.86,
         "season_away_ga_pg": 1.29,
         "season_xg_pg": 1.03,
-        "season_xga_pg": 2.17
+        "season_xga_pg": 2.15
       },
       "away_season_stats": {
         "season_played": 14,
@@ -5620,8 +5710,8 @@
         "season_home_ga_pg": 2.14,
         "season_away_gf_pg": 1.43,
         "season_away_ga_pg": 1.57,
-        "season_xg_pg": 1.13,
-        "season_xga_pg": 1.78
+        "season_xg_pg": 1.12,
+        "season_xga_pg": 1.79
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -6072,7 +6162,25 @@
           "text": "SC Heerenveen 4 victorias • 1 empates • Cambuur 0 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Danny Makkelie",
+        "country": "Netherlands",
+        "country_code": "NED",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ned.png",
+        "matches": 51,
+        "yellow_cards_per_match": 2.92,
+        "yellow_cards_total": 149,
+        "yellow_cards_avg_league": 3.14,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 3,
+        "penalties_total": 20,
+        "fouls_per_match": 20.8,
+        "fouls_avg_league": 21.4,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (2.92 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 14,
         "season_pts": 27,
@@ -6082,7 +6190,7 @@
         "season_home_ga_pg": 1.14,
         "season_away_gf_pg": 2.29,
         "season_away_ga_pg": 1.43,
-        "season_xg_pg": 1.68,
+        "season_xg_pg": 1.66,
         "season_xga_pg": 1.54
       },
       "away_season_stats": {
@@ -6546,7 +6654,25 @@
           "text": "Ajax 0 victorias • 2 empates • FC Utrecht 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Dennis Higler",
+        "country": "Netherlands",
+        "country_code": "NED",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ned.png",
+        "matches": 32,
+        "yellow_cards_per_match": 3.0,
+        "yellow_cards_total": 96,
+        "yellow_cards_avg_league": 3.14,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 1,
+        "penalties_total": 7,
+        "fouls_per_match": 23.2,
+        "fouls_avg_league": 21.4,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.0 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 14,
         "season_pts": 29,
@@ -6557,7 +6683,7 @@
         "season_away_gf_pg": 3.0,
         "season_away_ga_pg": 1.0,
         "season_xg_pg": 2.07,
-        "season_xga_pg": 1.5
+        "season_xga_pg": 1.52
       },
       "away_season_stats": {
         "season_played": 14,
@@ -7020,7 +7146,25 @@
           "text": "Go Ahead Eagles 1 victorias • 1 empates • FC Twente 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Alex Bos",
+        "country": "Netherlands",
+        "country_code": "NED",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ned.png",
+        "matches": 35,
+        "yellow_cards_per_match": 3.06,
+        "yellow_cards_total": 107,
+        "yellow_cards_avg_league": 3.14,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 4,
+        "penalties_total": 13,
+        "fouls_per_match": 21.6,
+        "fouls_avg_league": 21.4,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.06 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 14,
         "season_pts": 17,
@@ -7494,7 +7638,25 @@
           "text": "ADO Den Haag 0 victorias • 1 empates • Excelsior 4 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Joey Kooij",
+        "country": "Netherlands",
+        "country_code": "NED",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ned.png",
+        "matches": 38,
+        "yellow_cards_per_match": 3.18,
+        "yellow_cards_total": 121,
+        "yellow_cards_avg_league": 3.14,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 2,
+        "penalties_total": 13,
+        "fouls_per_match": 22.7,
+        "fouls_avg_league": 21.4,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.18 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 14,
         "season_pts": 9,
@@ -7504,8 +7666,8 @@
         "season_home_ga_pg": 2.43,
         "season_away_gf_pg": 0.71,
         "season_away_ga_pg": 2.14,
-        "season_xg_pg": 1.14,
-        "season_xga_pg": 1.97
+        "season_xg_pg": 1.15,
+        "season_xga_pg": 1.96
       },
       "away_season_stats": {
         "season_played": 14,
@@ -7991,7 +8153,7 @@
         "season_away_gf_pg": 1.86,
         "season_away_ga_pg": 1.29,
         "season_xg_pg": 1.03,
-        "season_xga_pg": 2.17
+        "season_xga_pg": 2.15
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -8452,7 +8614,7 @@
         "season_home_ga_pg": 1.14,
         "season_away_gf_pg": 2.29,
         "season_away_ga_pg": 1.43,
-        "season_xg_pg": 1.68,
+        "season_xg_pg": 1.66,
         "season_xga_pg": 1.54
       },
       "away_season_stats": {

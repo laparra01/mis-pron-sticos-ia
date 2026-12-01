@@ -3,7 +3,7 @@
   "league_id": 209,
   "country": "Alemania",
   "country_code": "de",
-  "last_updated": "2026-11-29T21:06:25.748354",
+  "last_updated": "2026-12-01T03:25:08.167627",
   "total_fixtures": 8,
   "team_histories": {
     "1. FC Köln": [
@@ -1596,7 +1596,25 @@
           "text": "Holstein Kiel 1 victorias • 1 empates • 1. FC Köln 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Daniel Siebert",
+        "country": "Germany",
+        "country_code": "GER",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ger.png",
+        "matches": 33,
+        "yellow_cards_per_match": 3.73,
+        "yellow_cards_total": 123,
+        "yellow_cards_avg_league": 3.77,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 3,
+        "penalties_total": 9,
+        "fouls_per_match": 22.3,
+        "fouls_avg_league": 21.1,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.73 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -1874,7 +1892,25 @@
           "text": "VfB Stuttgart 3 victorias • 1 empates • Dynamo Dresden 1 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Tobias Stieler",
+        "country": "Germany",
+        "country_code": "GER",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ger.png",
+        "matches": 29,
+        "yellow_cards_per_match": 3.17,
+        "yellow_cards_total": 92,
+        "yellow_cards_avg_league": 3.77,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 4,
+        "penalties_total": 9,
+        "fouls_per_match": 19.8,
+        "fouls_avg_league": 21.1,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.17 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -2152,7 +2188,25 @@
           "text": "Bayern München 5 victorias • 0 empates • Hertha BSC 0 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Sascha Stegemann",
+        "country": "Germany",
+        "country_code": "GER",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ger.png",
+        "matches": 30,
+        "yellow_cards_per_match": 3.47,
+        "yellow_cards_total": 104,
+        "yellow_cards_avg_league": 3.77,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 4,
+        "penalties_total": 8,
+        "fouls_per_match": 20.6,
+        "fouls_avg_league": 21.1,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.47 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -2430,7 +2484,25 @@
           "text": "Borussia Mönchengladbach 0 victorias • 4 empates • Darmstadt 1 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Harm Osmers",
+        "country": "Germany",
+        "country_code": "GER",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ger.png",
+        "matches": 26,
+        "yellow_cards_per_match": 3.85,
+        "yellow_cards_total": 100,
+        "yellow_cards_avg_league": 3.77,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 1,
+        "penalties_total": 9,
+        "fouls_per_match": 20.8,
+        "fouls_avg_league": 21.1,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 3.85 amarillas y 20.77 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -2708,7 +2780,25 @@
           "text": "Bayer Leverkusen 3 victorias • 1 empates • RB Leipzig 1 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Dr. Matthias Jöllenbeck",
+        "country": "Germany",
+        "country_code": "GER",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ger.png",
+        "matches": 26,
+        "yellow_cards_per_match": 4.15,
+        "yellow_cards_total": 108,
+        "yellow_cards_avg_league": 3.77,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 4,
+        "penalties_total": 13,
+        "fouls_per_match": 20.4,
+        "fouls_avg_league": 21.1,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 4.15 amarillas y 20.38 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -2986,7 +3076,25 @@
           "text": "Kaiserslautern 1 victorias • 0 empates • Freiburg 4 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Bastian Dankert",
+        "country": "Germany",
+        "country_code": "GER",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ger.png",
+        "matches": 29,
+        "yellow_cards_per_match": 3.24,
+        "yellow_cards_total": 94,
+        "yellow_cards_avg_league": 3.77,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 2,
+        "penalties_total": 7,
+        "fouls_per_match": 20.7,
+        "fouls_avg_league": 21.1,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.24 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -3264,7 +3372,25 @@
           "text": "Bochum 1 victorias • 2 empates • Augsburg 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Sven Jablonski",
+        "country": "Germany",
+        "country_code": "GER",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ger.png",
+        "matches": 32,
+        "yellow_cards_per_match": 3.03,
+        "yellow_cards_total": 97,
+        "yellow_cards_avg_league": 3.77,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 1,
+        "penalties_total": 4,
+        "fouls_per_match": 20.6,
+        "fouls_avg_league": 21.1,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.03 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -3542,7 +3668,25 @@
           "text": "Eintracht Frankfurt 1 victorias • 2 empates • Borussia Dortmund 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Felix Zwayer",
+        "country": "Germany",
+        "country_code": "GER",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ger.png",
+        "matches": 34,
+        "yellow_cards_per_match": 4.29,
+        "yellow_cards_total": 146,
+        "yellow_cards_avg_league": 3.77,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 3,
+        "penalties_total": 10,
+        "fouls_per_match": 20.5,
+        "fouls_avg_league": 21.1,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 4.29 amarillas y 20.47 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"

@@ -3,7 +3,7 @@
   "league_id": 138,
   "country": "España",
   "country_code": "es",
-  "last_updated": "2026-11-29T21:06:21.525662",
+  "last_updated": "2026-12-01T03:25:04.568054",
   "total_fixtures": 15,
   "team_histories": {
     "AD Ceuta FC": [
@@ -1806,7 +1806,25 @@
           "text": "Antequera 1 victorias • 2 empates • Levante 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Carlos Muñiz Muñoz",
+        "country": "Spain",
+        "country_code": "ESP",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+        "matches": 7,
+        "yellow_cards_per_match": 3.86,
+        "yellow_cards_total": 27,
+        "yellow_cards_avg_league": 4.46,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 0,
+        "penalties_total": 1,
+        "fouls_per_match": 24.3,
+        "fouls_avg_league": 25.0,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.86 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -1981,7 +1999,25 @@
           "text": "Reus 2 victorias • 0 empates • Racing Santander 0 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Alejandro José Hernández Hernández",
+        "country": "Spain",
+        "country_code": "ESP",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+        "matches": 38,
+        "yellow_cards_per_match": 5.79,
+        "yellow_cards_total": 220,
+        "yellow_cards_avg_league": 4.46,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 12,
+        "penalties_total": 21,
+        "fouls_per_match": 24.7,
+        "fouls_avg_league": 25.0,
+        "rigor_level": "Riguroso / Tarjetero",
+        "rigor_color": "rose",
+        "verdict": "Colegiado tarjetero (5.79 🟨/p). Alta probabilidad para superar líneas de tarjetas (+4.5).",
+        "over_cards_favorable": true
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -2201,7 +2237,25 @@
           "text": "SD Huesca 2 victorias • 0 empates • Girona 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Eder Mallo Fernández",
+        "country": "Spain",
+        "country_code": "ESP",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+        "matches": 44,
+        "yellow_cards_per_match": 5.84,
+        "yellow_cards_total": 257,
+        "yellow_cards_avg_league": 5.14,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 2,
+        "penalties_total": 10,
+        "fouls_per_match": 26.4,
+        "fouls_avg_league": 26.6,
+        "rigor_level": "Riguroso / Tarjetero",
+        "rigor_color": "rose",
+        "verdict": "Colegiado tarjetero (5.84 🟨/p). Alta probabilidad para superar líneas de tarjetas (+4.5).",
+        "over_cards_favorable": true
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -2421,7 +2475,25 @@
           "text": "Albacete 2 victorias • 0 empates • Las Palmas 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Gorka Etayo Herrera",
+        "country": "Spain",
+        "country_code": "ESP",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+        "matches": 30,
+        "yellow_cards_per_match": 4.7,
+        "yellow_cards_total": 141,
+        "yellow_cards_avg_league": 5.14,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 4,
+        "penalties_total": 5,
+        "fouls_per_match": 27.2,
+        "fouls_avg_league": 26.6,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 4.7 amarillas y 27.2 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -2641,7 +2713,25 @@
           "text": "Ponferradina 1 victorias • 2 empates • FC Andorra 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Daniel Palencia Caballero",
+        "country": "Spain",
+        "country_code": "ESP",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+        "matches": 42,
+        "yellow_cards_per_match": 5.43,
+        "yellow_cards_total": 228,
+        "yellow_cards_avg_league": 5.14,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 10,
+        "penalties_total": 17,
+        "fouls_per_match": 28.9,
+        "fouls_avg_league": 26.6,
+        "rigor_level": "Riguroso / Tarjetero",
+        "rigor_color": "rose",
+        "verdict": "Colegiado tarjetero (5.43 🟨/p). Alta probabilidad para superar líneas de tarjetas (+4.5).",
+        "over_cards_favorable": true
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -2851,7 +2941,25 @@
           "text": "CD Extremadura 3 victorias • 1 empates • Real Betis 1 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Javier Alberola Rojas",
+        "country": "Spain",
+        "country_code": "ESP",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+        "matches": 41,
+        "yellow_cards_per_match": 4.07,
+        "yellow_cards_total": 167,
+        "yellow_cards_avg_league": 4.46,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 10,
+        "penalties_total": 19,
+        "fouls_per_match": 27.8,
+        "fouls_avg_league": 25.0,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 4.07 amarillas y 27.8 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -3061,7 +3169,25 @@
           "text": "CE Europa 3 victorias • 0 empates • Rayo Vallecano 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "César Soto Grado",
+        "country": "Spain",
+        "country_code": "ESP",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+        "matches": 39,
+        "yellow_cards_per_match": 4.64,
+        "yellow_cards_total": 181,
+        "yellow_cards_avg_league": 4.46,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 10,
+        "penalties_total": 11,
+        "fouls_per_match": 23.3,
+        "fouls_avg_league": 25.0,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 4.64 amarillas y 23.26 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -3281,7 +3407,25 @@
           "text": "Cartagena 1 victorias • 1 empates • Elche 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Jesús Gil Manzano",
+        "country": "Spain",
+        "country_code": "ESP",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+        "matches": 39,
+        "yellow_cards_per_match": 4.9,
+        "yellow_cards_total": 191,
+        "yellow_cards_avg_league": 4.46,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 7,
+        "penalties_total": 12,
+        "fouls_per_match": 24.9,
+        "fouls_avg_league": 25.0,
+        "rigor_level": "Riguroso / Tarjetero",
+        "rigor_color": "rose",
+        "verdict": "Colegiado tarjetero (4.9 🟨/p). Alta probabilidad para superar líneas de tarjetas (+4.5).",
+        "over_cards_favorable": true
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -3491,7 +3635,25 @@
           "text": "Numancia 2 victorias • 0 empates • Athletic Club 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Adrián Cordero Vega",
+        "country": "Spain",
+        "country_code": "ESP",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+        "matches": 36,
+        "yellow_cards_per_match": 4.44,
+        "yellow_cards_total": 160,
+        "yellow_cards_avg_league": 4.46,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 3,
+        "penalties_total": 12,
+        "fouls_per_match": 24.0,
+        "fouls_avg_league": 25.0,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 4.44 amarillas y 23.97 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -3701,7 +3863,25 @@
           "text": "RS Gimnástica 2 victorias • 0 empates • Deportivo Alavés 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Miguel Ángel Ortiz Arias",
+        "country": "Spain",
+        "country_code": "ESP",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+        "matches": 40,
+        "yellow_cards_per_match": 3.95,
+        "yellow_cards_total": 158,
+        "yellow_cards_avg_league": 4.46,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 8,
+        "penalties_total": 8,
+        "fouls_per_match": 21.5,
+        "fouls_avg_league": 25.0,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.95 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"

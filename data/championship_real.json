@@ -3,7 +3,7 @@
   "league_id": 48,
   "country": "Inglaterra",
   "country_code": "gb-eng",
-  "last_updated": "2026-11-29T21:04:11.111211",
+  "last_updated": "2026-12-01T03:23:53.715862",
   "total_fixtures": 12,
   "team_histories": {
     "Birmingham City": [
@@ -4148,7 +4148,7 @@
       "season_away_gf_pg": 1.33,
       "season_away_ga_pg": 1.89,
       "season_xg_pg": 1.63,
-      "season_xga_pg": 1.61
+      "season_xga_pg": 1.62
     },
     "Queens Park Rangers": {
       "season_played": 18,
@@ -4291,8 +4291,8 @@
       "season_home_ga_pg": 1.89,
       "season_away_gf_pg": 0.78,
       "season_away_ga_pg": 2.11,
-      "season_xg_pg": 1.85,
-      "season_xga_pg": 1.9
+      "season_xg_pg": 1.86,
+      "season_xga_pg": 1.91
     },
     "Watford": {
       "season_played": 18,
@@ -4803,7 +4803,25 @@
           "text": "Sheffield United 1 victorias • 1 empates • West Ham United 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Sam Allison",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 43,
+        "yellow_cards_per_match": 3.33,
+        "yellow_cards_total": 143,
+        "yellow_cards_avg_league": 3.81,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 1,
+        "penalties_total": 2,
+        "fouls_per_match": 22.3,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.33 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 27,
@@ -5277,7 +5295,25 @@
           "text": "Bolton Wanderers 1 victorias • 1 empates • Blackburn Rovers 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "James Bell",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 33,
+        "yellow_cards_per_match": 3.61,
+        "yellow_cards_total": 119,
+        "yellow_cards_avg_league": 3.81,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 1,
+        "penalties_total": 4,
+        "fouls_per_match": 21.5,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.61 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 21,
@@ -5751,7 +5787,25 @@
           "text": "Bristol City 2 victorias • 1 empates • Swansea City 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Steve Martin",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 6,
+        "yellow_cards_per_match": 5.33,
+        "yellow_cards_total": 32,
+        "yellow_cards_avg_league": 3.81,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 0,
+        "penalties_total": 3,
+        "fouls_per_match": 24.8,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Riguroso / Tarjetero",
+        "rigor_color": "rose",
+        "verdict": "Colegiado tarjetero (5.33 🟨/p). Alta probabilidad para superar líneas de tarjetas (+4.5).",
+        "over_cards_favorable": true
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 19,
@@ -5774,7 +5828,7 @@
         "season_away_gf_pg": 1.33,
         "season_away_ga_pg": 1.89,
         "season_xg_pg": 1.63,
-        "season_xga_pg": 1.61
+        "season_xga_pg": 1.62
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -6225,7 +6279,25 @@
           "text": "Middlesbrough 3 victorias • 0 empates • Derby County 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Tim Robinson",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 20,
+        "yellow_cards_per_match": 4.95,
+        "yellow_cards_total": 99,
+        "yellow_cards_avg_league": 3.81,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 2,
+        "penalties_total": 3,
+        "fouls_per_match": 25.2,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Riguroso / Tarjetero",
+        "rigor_color": "rose",
+        "verdict": "Colegiado tarjetero (4.95 🟨/p). Alta probabilidad para superar líneas de tarjetas (+4.5).",
+        "over_cards_favorable": true
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 35,
@@ -6699,7 +6771,25 @@
           "text": "Watford 1 victorias • 0 empates • Millwall 4 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Ruebyn Ricardo",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 33,
+        "yellow_cards_per_match": 4.73,
+        "yellow_cards_total": 156,
+        "yellow_cards_avg_league": 3.81,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 2,
+        "penalties_total": 6,
+        "fouls_per_match": 22.4,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Riguroso / Tarjetero",
+        "rigor_color": "rose",
+        "verdict": "Colegiado tarjetero (4.73 🟨/p). Alta probabilidad para superar líneas de tarjetas (+4.5).",
+        "over_cards_favorable": true
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 16,
@@ -7128,7 +7218,25 @@
           "text": "Cardiff City 0 victorias • 0 empates • Lincoln City 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "John Busby",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 46,
+        "yellow_cards_per_match": 3.61,
+        "yellow_cards_total": 166,
+        "yellow_cards_avg_league": 3.81,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 3,
+        "penalties_total": 7,
+        "fouls_per_match": 20.7,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.61 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 18,
@@ -7138,8 +7246,8 @@
         "season_home_ga_pg": 1.89,
         "season_away_gf_pg": 0.78,
         "season_away_ga_pg": 2.11,
-        "season_xg_pg": 1.85,
-        "season_xga_pg": 1.9
+        "season_xg_pg": 1.86,
+        "season_xga_pg": 1.91
       },
       "away_season_stats": {
         "season_played": 18,
@@ -7602,7 +7710,25 @@
           "text": "Charlton Athletic 2 victorias • 1 empates • Birmingham City 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Edward Duckworth",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 31,
+        "yellow_cards_per_match": 3.58,
+        "yellow_cards_total": 111,
+        "yellow_cards_avg_league": 3.77,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 3,
+        "penalties_total": 5,
+        "fouls_per_match": 22.0,
+        "fouls_avg_league": 23.2,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.58 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 20,
@@ -8031,7 +8157,25 @@
           "text": "Norwich City 1 victorias • 0 empates • Wrexham 1 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Will Finnie",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 22,
+        "yellow_cards_per_match": 3.5,
+        "yellow_cards_total": 77,
+        "yellow_cards_avg_league": 3.81,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 3,
+        "penalties_total": 2,
+        "fouls_per_match": 20.8,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.5 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 26,
@@ -8490,7 +8634,25 @@
           "text": "Portsmouth 1 victorias • 1 empates • West Bromwich Albion 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Michael Salisbury",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 30,
+        "yellow_cards_per_match": 3.73,
+        "yellow_cards_total": 112,
+        "yellow_cards_avg_league": 3.88,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 1,
+        "penalties_total": 9,
+        "fouls_per_match": 22.5,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (3.73 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 26,
@@ -8964,7 +9126,25 @@
           "text": "Stoke City 2 victorias • 2 empates • Queens Park Rangers 1 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Farai Hallam",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 40,
+        "yellow_cards_per_match": 3.9,
+        "yellow_cards_total": 156,
+        "yellow_cards_avg_league": 3.81,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 0,
+        "penalties_total": 4,
+        "fouls_per_match": 23.0,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 3.9 amarillas y 23.03 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 35,
@@ -9438,7 +9618,25 @@
           "text": "Wolverhampton Wanderers 5 victorias • 0 empates • Southampton 0 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Robert Jones",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 39,
+        "yellow_cards_per_match": 3.82,
+        "yellow_cards_total": 149,
+        "yellow_cards_avg_league": 3.88,
+        "yellow_cards_tendency": "average",
+        "red_cards_total": 0,
+        "penalties_total": 9,
+        "fouls_per_match": 23.1,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 3.82 amarillas y 23.08 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 35,
@@ -9912,7 +10110,25 @@
           "text": "Burnley 1 victorias • 3 empates • Preston North End 1 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Robert Madley",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 30,
+        "yellow_cards_per_match": 4.37,
+        "yellow_cards_total": 131,
+        "yellow_cards_avg_league": 3.81,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 1,
+        "penalties_total": 7,
+        "fouls_per_match": 21.8,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 4.37 amarillas y 21.8 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 18,
         "season_pts": 14,

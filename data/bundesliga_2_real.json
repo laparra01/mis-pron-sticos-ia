@@ -3,7 +3,7 @@
   "league_id": 146,
   "country": "Alemania",
   "country_code": "de",
-  "last_updated": "2026-11-29T21:04:31.380718",
+  "last_updated": "2026-12-01T03:24:03.000888",
   "total_fixtures": 10,
   "team_histories": {
     "1. FC Nürnberg": [
@@ -3061,7 +3061,7 @@
       "season_home_ga_pg": 0.67,
       "season_away_gf_pg": 2.57,
       "season_away_ga_pg": 0.71,
-      "season_xg_pg": 2.41,
+      "season_xg_pg": 2.45,
       "season_xga_pg": 1.15
     },
     "Magdeburg": {
@@ -3169,7 +3169,7 @@
       "season_home_ga_pg": 1.29,
       "season_away_gf_pg": 1.67,
       "season_away_ga_pg": 1.83,
-      "season_xg_pg": 1.53,
+      "season_xg_pg": 1.52,
       "season_xga_pg": 1.56
     },
     "St. Pauli": {
@@ -3242,7 +3242,7 @@
       "season_away_gf_pg": 0.83,
       "season_away_ga_pg": 2.83,
       "season_xg_pg": 1.27,
-      "season_xga_pg": 1.85
+      "season_xga_pg": 1.89
     },
     "Holstein Kiel": {
       "season_played": 13,
@@ -5150,7 +5150,7 @@
         "season_away_gf_pg": 0.83,
         "season_away_ga_pg": 2.83,
         "season_xg_pg": 1.27,
-        "season_xga_pg": 1.85
+        "season_xga_pg": 1.89
       },
       "away_season_stats": {
         "season_played": 13,
@@ -6109,7 +6109,7 @@
         "season_home_ga_pg": 0.67,
         "season_away_gf_pg": 2.57,
         "season_away_ga_pg": 0.71,
-        "season_xg_pg": 2.41,
+        "season_xg_pg": 2.45,
         "season_xga_pg": 1.15
       },
       "source_api": "FotMob (Scraping Oficial)"
@@ -6583,7 +6583,7 @@
         "season_home_ga_pg": 1.29,
         "season_away_gf_pg": 1.67,
         "season_away_ga_pg": 1.83,
-        "season_xg_pg": 1.53,
+        "season_xg_pg": 1.52,
         "season_xga_pg": 1.56
       },
       "source_api": "FotMob (Scraping Oficial)"

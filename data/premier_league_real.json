@@ -3,7 +3,7 @@
   "league_id": 47,
   "country": "Inglaterra",
   "country_code": "gb-eng",
-  "last_updated": "2026-11-29T21:04:06.846298",
+  "last_updated": "2026-12-01T03:23:51.074160",
   "total_fixtures": 12,
   "team_histories": {
     "AFC Bournemouth": [
@@ -3400,7 +3400,7 @@
       "season_away_gf_pg": 1.17,
       "season_away_ga_pg": 0.83,
       "season_xg_pg": 1.63,
-      "season_xga_pg": 0.87
+      "season_xga_pg": 0.86
     },
     "Manchester City": {
       "season_played": 12,
@@ -3495,8 +3495,8 @@
       "season_home_ga_pg": 0.83,
       "season_away_gf_pg": 1.17,
       "season_away_ga_pg": 1.33,
-      "season_xg_pg": 1.04,
-      "season_xga_pg": 1.46
+      "season_xg_pg": 1.05,
+      "season_xga_pg": 1.49
     },
     "Everton": {
       "season_played": 12,
@@ -3627,7 +3627,7 @@
       "season_home_ga_pg": 2.67,
       "season_away_gf_pg": 0.83,
       "season_away_ga_pg": 2.33,
-      "season_xg_pg": 1.36,
+      "season_xg_pg": 1.39,
       "season_xga_pg": 2.1
     }
   },
@@ -4084,18 +4084,18 @@
         "country": "England",
         "country_code": "ENG",
         "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
-        "matches": 52,
-        "yellow_cards_per_match": 3.06,
-        "yellow_cards_total": 159,
-        "yellow_cards_avg_league": 3.82,
+        "matches": 51,
+        "yellow_cards_per_match": 3.02,
+        "yellow_cards_total": 154,
+        "yellow_cards_avg_league": 3.81,
         "yellow_cards_tendency": "below",
         "red_cards_total": 4,
         "penalties_total": 8,
-        "fouls_per_match": 22.9,
+        "fouls_per_match": 22.8,
         "fouls_avg_league": 22.0,
         "rigor_level": "Permisivo / Dejar Jugar",
         "rigor_color": "emerald",
-        "verdict": "Árbitro dialogante y permisivo (3.06 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "verdict": "Árbitro dialogante y permisivo (3.02 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
         "over_cards_favorable": false
       },
       "home_season_stats": {
@@ -4579,7 +4579,7 @@
         "matches": 34,
         "yellow_cards_per_match": 4.32,
         "yellow_cards_total": 147,
-        "yellow_cards_avg_league": 3.82,
+        "yellow_cards_avg_league": 3.81,
         "yellow_cards_tendency": "above",
         "red_cards_total": 2,
         "penalties_total": 6,
@@ -4611,7 +4611,7 @@
         "season_home_ga_pg": 2.67,
         "season_away_gf_pg": 0.83,
         "season_away_ga_pg": 2.33,
-        "season_xg_pg": 1.36,
+        "season_xg_pg": 1.39,
         "season_xga_pg": 2.1
       },
       "source_api": "FotMob (Scraping Oficial)"
@@ -5071,7 +5071,7 @@
         "matches": 42,
         "yellow_cards_per_match": 3.55,
         "yellow_cards_total": 149,
-        "yellow_cards_avg_league": 3.87,
+        "yellow_cards_avg_league": 3.88,
         "yellow_cards_tendency": "below",
         "red_cards_total": 5,
         "penalties_total": 11,
@@ -5091,8 +5091,8 @@
         "season_home_ga_pg": 0.83,
         "season_away_gf_pg": 1.17,
         "season_away_ga_pg": 1.33,
-        "season_xg_pg": 1.04,
-        "season_xga_pg": 1.46
+        "season_xg_pg": 1.05,
+        "season_xga_pg": 1.49
       },
       "away_season_stats": {
         "season_played": 12,
@@ -5560,18 +5560,18 @@
         "country": "England",
         "country_code": "ENG",
         "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
-        "matches": 42,
-        "yellow_cards_per_match": 3.62,
-        "yellow_cards_total": 152,
-        "yellow_cards_avg_league": 3.82,
+        "matches": 41,
+        "yellow_cards_per_match": 3.61,
+        "yellow_cards_total": 148,
+        "yellow_cards_avg_league": 3.81,
         "yellow_cards_tendency": "average",
         "red_cards_total": 1,
-        "penalties_total": 7,
+        "penalties_total": 6,
         "fouls_per_match": 19.9,
         "fouls_avg_league": 22.0,
         "rigor_level": "Permisivo / Dejar Jugar",
         "rigor_color": "emerald",
-        "verdict": "Árbitro dialogante y permisivo (3.62 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "verdict": "Árbitro dialogante y permisivo (3.61 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
         "over_cards_favorable": false
       },
       "home_season_stats": {
@@ -6055,7 +6055,7 @@
         "matches": 55,
         "yellow_cards_per_match": 4.2,
         "yellow_cards_total": 231,
-        "yellow_cards_avg_league": 3.87,
+        "yellow_cards_avg_league": 3.88,
         "yellow_cards_tendency": "above",
         "red_cards_total": 5,
         "penalties_total": 12,
@@ -6544,13 +6544,13 @@
         "country": "England",
         "country_code": "ENG",
         "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
-        "matches": 29,
+        "matches": 28,
         "yellow_cards_per_match": 3.86,
-        "yellow_cards_total": 112,
-        "yellow_cards_avg_league": 3.87,
+        "yellow_cards_total": 108,
+        "yellow_cards_avg_league": 3.88,
         "yellow_cards_tendency": "average",
         "red_cards_total": 5,
-        "penalties_total": 8,
+        "penalties_total": 7,
         "fouls_per_match": 21.0,
         "fouls_avg_league": 22.0,
         "rigor_level": "Estándar / Moderado",
@@ -7039,7 +7039,7 @@
         "matches": 38,
         "yellow_cards_per_match": 3.66,
         "yellow_cards_total": 139,
-        "yellow_cards_avg_league": 3.87,
+        "yellow_cards_avg_league": 3.88,
         "yellow_cards_tendency": "below",
         "red_cards_total": 5,
         "penalties_total": 11,
@@ -7531,7 +7531,7 @@
         "matches": 47,
         "yellow_cards_per_match": 3.66,
         "yellow_cards_total": 172,
-        "yellow_cards_avg_league": 3.87,
+        "yellow_cards_avg_league": 3.88,
         "yellow_cards_tendency": "below",
         "red_cards_total": 2,
         "penalties_total": 12,
@@ -7564,7 +7564,7 @@
         "season_away_gf_pg": 1.17,
         "season_away_ga_pg": 0.83,
         "season_xg_pg": 1.63,
-        "season_xga_pg": 0.87
+        "season_xga_pg": 0.86
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -8020,18 +8020,18 @@
         "country": "England",
         "country_code": "ENG",
         "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
-        "matches": 46,
-        "yellow_cards_per_match": 4.17,
-        "yellow_cards_total": 192,
-        "yellow_cards_avg_league": 3.87,
+        "matches": 45,
+        "yellow_cards_per_match": 4.13,
+        "yellow_cards_total": 186,
+        "yellow_cards_avg_league": 3.88,
         "yellow_cards_tendency": "above",
         "red_cards_total": 2,
         "penalties_total": 6,
-        "fouls_per_match": 22.3,
+        "fouls_per_match": 22.2,
         "fouls_avg_league": 22.0,
         "rigor_level": "Estándar / Moderado",
         "rigor_color": "amber",
-        "verdict": "Colegiado equilibrado con 4.17 amarillas y 22.26 faltas por encuentro.",
+        "verdict": "Colegiado equilibrado con 4.13 amarillas y 22.24 faltas por encuentro.",
         "over_cards_favorable": false
       },
       "home_season_stats": {
@@ -8515,7 +8515,7 @@
         "matches": 18,
         "yellow_cards_per_match": 3.56,
         "yellow_cards_total": 64,
-        "yellow_cards_avg_league": 3.87,
+        "yellow_cards_avg_league": 3.88,
         "yellow_cards_tendency": "below",
         "red_cards_total": 2,
         "penalties_total": 1,
@@ -8999,7 +8999,25 @@
           "text": "Chelsea 2 victorias • 2 empates • Liverpool 1 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Simon Hooper",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 36,
+        "yellow_cards_per_match": 4.33,
+        "yellow_cards_total": 156,
+        "yellow_cards_avg_league": 3.88,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 2,
+        "penalties_total": 9,
+        "fouls_per_match": 21.5,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Estándar / Moderado",
+        "rigor_color": "amber",
+        "verdict": "Colegiado equilibrado con 4.33 amarillas y 21.5 faltas por encuentro.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": {
         "season_played": 12,
         "season_pts": 16,
@@ -9458,7 +9476,25 @@
           "text": "AFC Bournemouth 1 victorias • 1 empates • Hull City 2 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "John Brooks",
+        "country": "England",
+        "country_code": "ENG",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+        "matches": 31,
+        "yellow_cards_per_match": 4.94,
+        "yellow_cards_total": 153,
+        "yellow_cards_avg_league": 3.88,
+        "yellow_cards_tendency": "above",
+        "red_cards_total": 4,
+        "penalties_total": 9,
+        "fouls_per_match": 21.6,
+        "fouls_avg_league": 22.0,
+        "rigor_level": "Riguroso / Tarjetero",
+        "rigor_color": "rose",
+        "verdict": "Colegiado tarjetero (4.94 🟨/p). Alta probabilidad para superar líneas de tarjetas (+4.5).",
+        "over_cards_favorable": true
+      },
       "home_season_stats": {
         "season_played": 12,
         "season_pts": 21,
@@ -9480,8 +9516,8 @@
         "season_home_ga_pg": 0.83,
         "season_away_gf_pg": 1.17,
         "season_away_ga_pg": 1.33,
-        "season_xg_pg": 1.04,
-        "season_xga_pg": 1.46
+        "season_xg_pg": 1.05,
+        "season_xga_pg": 1.49
       },
       "source_api": "FotMob (Scraping Oficial)"
     }

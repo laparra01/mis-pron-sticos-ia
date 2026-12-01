@@ -3,7 +3,7 @@
   "league_id": 141,
   "country": "Italia",
   "country_code": "it",
-  "last_updated": "2026-11-29T21:06:24.683612",
+  "last_updated": "2026-12-01T03:25:06.757859",
   "total_fixtures": 12,
   "team_histories": {
     "AC Milan/Monza": [],
@@ -1341,7 +1341,25 @@
           "text": "Inter 4 victorias • 1 empates • Genoa 0 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Valerio Crezzini",
+        "country": "Italy",
+        "country_code": "ITA",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ita.png",
+        "matches": 22,
+        "yellow_cards_per_match": 4.0,
+        "yellow_cards_total": 88,
+        "yellow_cards_avg_league": 4.54,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 2,
+        "penalties_total": 5,
+        "fouls_per_match": 28.9,
+        "fouls_avg_league": 29.5,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (4.0 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"
@@ -1560,7 +1578,25 @@
           "text": "Como 1 victorias • 1 empates • Cremonese 3 victorias"
         }
       },
-      "referee": null,
+      "referee": {
+        "name": "Claudio Giuseppe Allegretta",
+        "country": "Italy",
+        "country_code": "ITA",
+        "flag_url": "https://images.fotmob.com/image_resources/logo/teamlogo/ita.png",
+        "matches": 21,
+        "yellow_cards_per_match": 4.0,
+        "yellow_cards_total": 84,
+        "yellow_cards_avg_league": 4.54,
+        "yellow_cards_tendency": "below",
+        "red_cards_total": 2,
+        "penalties_total": 5,
+        "fouls_per_match": 26.2,
+        "fouls_avg_league": 29.5,
+        "rigor_level": "Permisivo / Dejar Jugar",
+        "rigor_color": "emerald",
+        "verdict": "Árbitro dialogante y permisivo (4.0 🟨/p). Favorece el ritmo y mercado Under de tarjetas.",
+        "over_cards_favorable": false
+      },
       "home_season_stats": null,
       "away_season_stats": null,
       "source_api": "FotMob (Scraping Oficial)"

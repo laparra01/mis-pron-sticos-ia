@@ -3,7 +3,7 @@
   "league_id": 135,
   "country": "Grecia",
   "country_code": "gr",
-  "last_updated": "2026-11-29T21:05:22.064217",
+  "last_updated": "2026-12-01T03:24:28.719334",
   "total_fixtures": 12,
   "team_histories": {
     "AEK Athens": [
@@ -2385,7 +2385,7 @@
       "season_home_ga_pg": 0.5,
       "season_away_gf_pg": 1.67,
       "season_away_ga_pg": 0.33,
-      "season_xg_pg": 2.17,
+      "season_xg_pg": 2.16,
       "season_xga_pg": 0.71
     },
     "Olympiacos": {
@@ -2397,7 +2397,7 @@
       "season_home_ga_pg": 0.67,
       "season_away_gf_pg": 1.67,
       "season_away_ga_pg": 0.5,
-      "season_xg_pg": 1.84,
+      "season_xg_pg": 1.92,
       "season_xga_pg": 0.87
     },
     "AEK Athens": {
@@ -2434,7 +2434,7 @@
       "season_away_gf_pg": 1.0,
       "season_away_ga_pg": 2.17,
       "season_xg_pg": 1.44,
-      "season_xga_pg": 1.49
+      "season_xga_pg": 1.57
     },
     "OFI Crete": {
       "season_played": 12,
@@ -2457,7 +2457,7 @@
       "season_home_ga_pg": 1.33,
       "season_away_gf_pg": 1.5,
       "season_away_ga_pg": 2.17,
-      "season_xg_pg": 1.27,
+      "season_xg_pg": 1.25,
       "season_xga_pg": 1.2
     },
     "Iraklis": {
@@ -2469,8 +2469,8 @@
       "season_home_ga_pg": 1.2,
       "season_away_gf_pg": 1.0,
       "season_away_ga_pg": 2.0,
-      "season_xg_pg": 0.85,
-      "season_xga_pg": 1.6
+      "season_xg_pg": 0.87,
+      "season_xga_pg": 1.61
     },
     "Kalamata": {
       "season_played": 12,
@@ -2482,7 +2482,7 @@
       "season_away_gf_pg": 1.17,
       "season_away_ga_pg": 2.0,
       "season_xg_pg": 1.26,
-      "season_xga_pg": 1.57
+      "season_xga_pg": 1.55
     },
     "Panetolikos": {
       "season_played": 12,
@@ -2494,7 +2494,7 @@
       "season_away_gf_pg": 0.33,
       "season_away_ga_pg": 2.67,
       "season_xg_pg": 0.89,
-      "season_xga_pg": 1.93
+      "season_xga_pg": 1.95
     },
     "Asteras Tripolis": {
       "season_played": 12,
@@ -2518,7 +2518,7 @@
       "season_away_gf_pg": 0.67,
       "season_away_ga_pg": 1.33,
       "season_xg_pg": 0.89,
-      "season_xga_pg": 1.39
+      "season_xga_pg": 1.38
     },
     "Levadiakos": {
       "season_played": 12,
@@ -3003,7 +3003,7 @@
         "season_home_ga_pg": 0.67,
         "season_away_gf_pg": 1.67,
         "season_away_ga_pg": 0.5,
-        "season_xg_pg": 1.84,
+        "season_xg_pg": 1.92,
         "season_xga_pg": 0.87
       },
       "away_season_stats": {
@@ -3448,7 +3448,7 @@
         "season_away_gf_pg": 1.17,
         "season_away_ga_pg": 2.0,
         "season_xg_pg": 1.26,
-        "season_xga_pg": 1.57
+        "season_xga_pg": 1.55
       },
       "away_season_stats": {
         "season_played": 12,
@@ -3933,7 +3933,7 @@
         "season_home_ga_pg": 1.33,
         "season_away_gf_pg": 1.5,
         "season_away_ga_pg": 2.17,
-        "season_xg_pg": 1.27,
+        "season_xg_pg": 1.25,
         "season_xga_pg": 1.2
       },
       "source_api": "FotMob (Scraping Oficial)"
@@ -4395,7 +4395,7 @@
         "season_home_ga_pg": 0.5,
         "season_away_gf_pg": 1.67,
         "season_away_ga_pg": 0.33,
-        "season_xg_pg": 2.17,
+        "season_xg_pg": 2.16,
         "season_xga_pg": 0.71
       },
       "away_season_stats": {
@@ -4408,7 +4408,7 @@
         "season_away_gf_pg": 1.0,
         "season_away_ga_pg": 2.17,
         "season_xg_pg": 1.44,
-        "season_xga_pg": 1.49
+        "season_xga_pg": 1.57
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -4836,8 +4836,8 @@
         "season_home_ga_pg": 1.2,
         "season_away_gf_pg": 1.0,
         "season_away_ga_pg": 2.0,
-        "season_xg_pg": 0.85,
-        "season_xga_pg": 1.6
+        "season_xg_pg": 0.87,
+        "season_xga_pg": 1.61
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -5773,7 +5773,7 @@
         "season_away_gf_pg": 0.33,
         "season_away_ga_pg": 2.67,
         "season_xg_pg": 0.89,
-        "season_xga_pg": 1.93
+        "season_xga_pg": 1.95
       },
       "away_season_stats": {
         "season_played": 11,
@@ -5785,7 +5785,7 @@
         "season_away_gf_pg": 0.67,
         "season_away_ga_pg": 1.33,
         "season_xg_pg": 0.89,
-        "season_xga_pg": 1.39
+        "season_xga_pg": 1.38
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -6217,7 +6217,7 @@
         "season_away_gf_pg": 1.17,
         "season_away_ga_pg": 2.0,
         "season_xg_pg": 1.26,
-        "season_xga_pg": 1.57
+        "season_xga_pg": 1.55
       },
       "away_season_stats": {
         "season_played": 12,
@@ -6229,7 +6229,7 @@
         "season_away_gf_pg": 0.33,
         "season_away_ga_pg": 2.67,
         "season_xg_pg": 0.89,
-        "season_xga_pg": 1.93
+        "season_xga_pg": 1.95
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -7134,8 +7134,8 @@
         "season_home_ga_pg": 1.2,
         "season_away_gf_pg": 1.0,
         "season_away_ga_pg": 2.0,
-        "season_xg_pg": 0.85,
-        "season_xga_pg": 1.6
+        "season_xg_pg": 0.87,
+        "season_xga_pg": 1.61
       },
       "away_season_stats": {
         "season_played": 12,
@@ -7147,7 +7147,7 @@
         "season_away_gf_pg": 1.0,
         "season_away_ga_pg": 2.17,
         "season_xg_pg": 1.44,
-        "season_xga_pg": 1.49
+        "season_xga_pg": 1.57
       },
       "source_api": "FotMob (Scraping Oficial)"
     },
@@ -7609,7 +7609,7 @@
         "season_away_gf_pg": 0.67,
         "season_away_ga_pg": 1.33,
         "season_xg_pg": 0.89,
-        "season_xga_pg": 1.39
+        "season_xga_pg": 1.38
       },
       "away_season_stats": {
         "season_played": 12,
@@ -7620,7 +7620,7 @@
         "season_home_ga_pg": 0.67,
         "season_away_gf_pg": 1.67,
         "season_away_ga_pg": 0.5,
-        "season_xg_pg": 1.84,
+        "season_xg_pg": 1.92,
         "season_xga_pg": 0.87
       },
       "source_api": "FotMob (Scraping Oficial)"
