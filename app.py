@@ -319,7 +319,13 @@ def index():
                     root_c = f_r.read()
                 with open(dir_tpl, "r", encoding="utf-8") as f_d:
                     dir_c = f_d.read()
-                if "btn-share-matrix-whatsapp" in root_c and "btn-share-matrix-whatsapp" not in dir_c:
+                root_ok = ("</html>" in root_c and "</script>" in root_c)
+                dir_ok = ("</html>" in dir_c and "</script>" in dir_c)
+                if root_ok and not dir_ok:
+                    target_path = root_tpl
+                elif dir_ok and not root_ok:
+                    target_path = dir_tpl
+                elif "btn-share-matrix-whatsapp" in root_c and "btn-share-matrix-whatsapp" not in dir_c:
                     target_path = root_tpl
                 elif os.path.getmtime(root_tpl) > os.path.getmtime(dir_tpl):
                     target_path = root_tpl
