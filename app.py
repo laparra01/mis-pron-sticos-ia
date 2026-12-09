@@ -50,7 +50,7 @@ def compress_and_secure_response(response):
 
         accept_encoding = request.headers.get('Accept-Encoding', '')
         if 'gzip' in accept_encoding.lower() and response.status_code == 200 and not response.direct_passthrough and len(response.data) > 1024:
-            response.data = gzip.compress(response.data)
+            response.data = gzip.compress(response.data, compresslevel=4)
             response.headers['Content-Encoding'] = 'gzip'
             response.headers['Content-Length'] = len(response.data)
     except Exception as ec:
@@ -196,8 +196,12 @@ def index():
         cfg = get_config()
         live_api_active = bool(cfg and getattr(cfg, "USE_LIVE_API", False))
         force_refresh = bool(request.args.get("refresh") or request.args.get("force"))
-        live_matches = fetch_live_matches_data(force_refresh=force_refresh) or []
-        upcoming_matches = fetch_matches_data() or []
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            f_live = ex.submit(fetch_live_matches_data, "all", force_refresh)
+            f_up = ex.submit(fetch_matches_data)
+            live_matches = f_live.result() or []
+            upcoming_matches = f_up.result() or []
         all_matches = live_matches + upcoming_matches
 
         football_total = sum(1 for m in all_matches if m.get("sport") == "football")
@@ -761,10 +765,14 @@ def admin_api_unblock():
 def prewarm_cache_task():
     try:
         import time
-        time.sleep(1)
+        from concurrent.futures import ThreadPoolExecutor
+        time.sleep(0.2)
         print("[PREWARM] Calentando caché inicial en segundo plano...")
-        fetch_matches_data()
-        fetch_live_matches_data()
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            f_up = ex.submit(fetch_matches_data)
+            f_lv = ex.submit(fetch_live_matches_data)
+            f_up.result()
+            f_lv.result()
         print("[PREWARM] Caché lista. Servidor ultra-rápido en 0.001s.")
     except Exception as e:
         print(f"[PREWARM ERROR]: {e}")

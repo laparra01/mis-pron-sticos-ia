@@ -4775,11 +4775,34 @@ def fetch_matches_data(sport_filter="all"):
     - NBA: Partidos oficiales programados vía ESPN Oficial Scoreboard + Standings.
     - NHL: Partidos oficiales programados vía ESPN NHL Scoreboard + Standings.
     """
-    results = []
+    from concurrent.futures import ThreadPoolExecutor
 
-    # 1. Fútbol oficial: FotMob vigente + ESPN Scoreboards/Standings
-    if sport_filter in ("all", "football"):
-        fotmob_matches = load_scraped_matches() or []
+    want_fb = sport_filter in ("all", "football")
+    want_nba = sport_filter in ("all", "nba")
+    want_nhl = sport_filter in ("all", "nhl")
+
+    fotmob_matches = []
+    espn_fb_matches = []
+    nba_matches = []
+    nhl_matches = []
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        f_fm = ex.submit(load_scraped_matches) if want_fb else None
+        f_ef = ex.submit(fetch_espn_upcoming_football) if want_fb else None
+        f_nba = ex.submit(fetch_espn_upcoming_nba) if want_nba else None
+        f_nhl = ex.submit(fetch_espn_upcoming_nhl) if want_nhl else None
+
+        if f_fm is not None:
+            fotmob_matches = f_fm.result() or []
+        if f_ef is not None:
+            espn_fb_matches = f_ef.result() or []
+        if f_nba is not None:
+            nba_matches = f_nba.result() or []
+        if f_nhl is not None:
+            nhl_matches = f_nhl.result() or []
+
+    results = []
+    if want_fb:
         results.extend(fotmob_matches)
         seen_fb = {
             (
@@ -4789,7 +4812,7 @@ def fetch_matches_data(sport_filter="all"):
             )
             for m in fotmob_matches
         }
-        for em in (fetch_espn_upcoming_football() or []):
+        for em in espn_fb_matches:
             sig = (
                 _strip_accents_key(em.get("home_team", "")),
                 _strip_accents_key(em.get("away_team", "")),
@@ -4799,24 +4822,23 @@ def fetch_matches_data(sport_filter="all"):
                 results.append(em)
                 seen_fb.add(sig)
 
-    # 2. NBA oficial vía ESPN Scoreboard
-    if sport_filter in ("all", "nba"):
-        results.extend(fetch_espn_upcoming_nba())
-
-    # 3. NHL oficial vía ESPN Scoreboard
-    if sport_filter in ("all", "nhl"):
-        results.extend(fetch_espn_upcoming_nhl())
+    if want_nba:
+        results.extend(nba_matches)
+    if want_nhl:
+        results.extend(nhl_matches)
 
     # Ordenar cronológicamente si hay partidos combinados
     if sport_filter == "all":
         results.sort(key=lambda m: (m.get("timestamp") or 0, m.get("date_iso") or "", m.get("time") or ""))
 
     if results:
-        try:
-            from calibration_tracker import record_prematch_snapshots
-            record_prematch_snapshots(results)
-        except Exception:
-            pass
+        def _bg_snap(snap_list):
+            try:
+                from calibration_tracker import record_prematch_snapshots
+                record_prematch_snapshots(snap_list)
+            except Exception:
+                pass
+        threading.Thread(target=_bg_snap, args=(list(results),), daemon=True).start()
 
     return results
 
