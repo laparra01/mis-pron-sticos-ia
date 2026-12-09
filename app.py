@@ -342,6 +342,8 @@ def index():
         elif os.path.exists(dir_tpl):
             target_path = dir_tpl
 
+        if target_path == dir_tpl:
+            return render_template("index.html", **context)
         if target_path:
             from flask import render_template_string
             with open(target_path, "r", encoding="utf-8") as f:
