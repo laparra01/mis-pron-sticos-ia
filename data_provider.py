@@ -600,6 +600,8 @@ ESPN_LEAGUES_BY_ID = {
     "20649": ("UEFA Nations League / Eliminatorias", "Europa", "🇪🇺"),
     "3923": ("Amistoso Internacional", "Internacional", "🌎"),
     "22902": ("Copa Intercontinental FIFA", "Internacional", "🏆"),
+    "18481": ("EFL Trophy", "Inglaterra", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"),
+    "3937": ("Premiership de Sudáfrica", "Sudáfrica", "🇿🇦"),
 }
 
 ESPN_SLUG_PREFIXES = [
@@ -751,7 +753,9 @@ def get_league_and_country_info(comp_name, sport="football", home_team="", away_
         return "English WSL Cup (Femenil)", "Inglaterra", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"
     if "women" in comp_lower or "femenil" in comp_lower or "fem." in comp_lower:
         return "Competición Femenil", "Inglaterra" if ("eng" in comp_lower or "birmingham" in comp_lower) else "Internacional", "⚽"
-    if "premier" in comp_lower:
+    if "south-african" in comp_lower or "south african" in comp_lower or "rsa." in comp_lower:
+        return "Premiership de Sudáfrica", "Sudáfrica", "🇿🇦"
+    if "premier league" in comp_lower or comp_lower == "premier":
         return "Premier League", "Inglaterra", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"
     if "championship" in comp_lower:
         return "Championship", "Inglaterra", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"
@@ -3764,6 +3768,7 @@ def load_scraped_matches(force_reload=False):
     check_and_auto_update_scraped_matches(max_age_hours=6)
 
     scraped_list = []
+    gt_today_iso = datetime.now(timezone(timedelta(hours=-6))).strftime("%Y-%m-%d")
     base_dir = os.path.dirname(os.path.abspath(__file__))
     data_dir = os.path.join(base_dir, "data")
     if not os.path.exists(data_dir):
@@ -3776,13 +3781,29 @@ def load_scraped_matches(force_reload=False):
                 with open(fpath, "r", encoding="utf-8") as f:
                     payload = json.load(f)
 
+                # Ligas de Liguilla con horarios provisionales congelados en FotMob: priorizar ESPN oficial
+                if fname == "liga_mx_femenil_real.json":
+                    try:
+                        upd_dt = datetime.fromisoformat(str(payload.get("last_updated") or ""))
+                        if (datetime.now() - upd_dt.replace(tzinfo=None)).total_seconds() > 48 * 3600:
+                            continue
+                    except Exception:
+                        continue
+
                 upcoming = payload.get("upcoming_matches", [])
                 for item in upcoming:
+                    item_date_iso = str(item.get("date_iso") or "")[:10]
                     item_ts = float(item.get("timestamp") or 0)
-                    if item_ts > 0 and item_ts < (now - 5400):
+                    if item_date_iso and item_date_iso < gt_today_iso:
                         continue
-                    h_name = item.get("home_team")
-                    a_name = item.get("away_team")
+                    elif not item_date_iso and item_ts > 0 and item_ts < (now - 86400):
+                        continue
+                    h_name = str(item.get("home_team") or "").strip()
+                    a_name = str(item.get("away_team") or "").strip()
+                    if not h_name or not a_name or "tbd" in h_name.lower() or "tbd" in a_name.lower():
+                        continue
+                    if ("/" in h_name and len(h_name) > 20) or ("/" in a_name and len(a_name) > 20):
+                        continue
                     h2h_data = item.get("h2h", {})
                     league = item.get("league", "Brasileirão Série A")
                     country = item.get("country", "Brasil")
@@ -4161,13 +4182,13 @@ def fetch_espn_upcoming_nhl(force: bool = False):
 
 
 ESPN_SOCCER_PRIORITY_SLUGS = [
-    "col.1", "per.1", "gua.1", "mex.1", "arg.1", "bra.1", "chi.1", "ecu.1", "uru.1",
+    "col.1", "per.1", "gua.1", "mex.1", "mex.w.1", "arg.1", "bra.1", "chi.1", "ecu.1", "uru.1",
     "eng.1", "esp.1", "esp.2", "ger.1", "ita.1", "fra.1", "por.1", "ned.1", "usa.1",
     "uefa.champions", "uefa.europa", "uefa.europa.conf", "conmebol.libertadores", "conmebol.sudamericana",
 ]
 
 _ESPN_ID_TO_SOCCER_SLUG = {
-    "650": "col.1", "670": "per.1", "3930": "gua.1", "760": "mex.1", "745": "arg.1",
+    "650": "col.1", "670": "per.1", "3930": "gua.1", "760": "mex.1", "23541": "mex.w.1", "745": "arg.1",
     "268": "bra.1", "630": "chi.1", "660": "ecu.1", "680": "uru.1", "620": "bol.1",
     "640": "par.1", "690": "ven.1", "4005": "crc.1", "3929": "hon.1", "3943": "slv.1",
     "3942": "pan.1", "3941": "nic.1", "382": "eng.1", "3914": "eng.2", "740": "esp.1",
@@ -4186,9 +4207,80 @@ _ESPN_UPCOMING_FOOTBALL_LOCK = threading.Lock()
 
 def _strip_accents_key(text: str) -> str:
     import unicodedata
-    s = unicodedata.normalize("NFD", str(text or ""))
+    s = str(text or "")
+    for src, dst in (("ø", "o"), ("Ø", "O"), ("æ", "ae"), ("Æ", "AE"), ("œ", "oe"), ("Œ", "OE"), ("ß", "ss"), ("ł", "l"), ("Ł", "L"), ("đ", "d"), ("Đ", "D")):
+        s = s.replace(src, dst)
+    s = unicodedata.normalize("NFD", s)
     s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
-    return "".join(ch for ch in s.lower() if ch.isalnum() or ch == " ").strip()
+    for sep in ("'", "’", "-", ".", "/", "_"):
+        s = s.replace(sep, " ")
+    return " ".join(ch for ch in "".join(c for c in s.lower() if c.isalnum() or c == " ").split()).strip()
+
+
+_CLUB_NOISE_TOKENS = {
+    "fc", "cf", "sc", "cd", "cs", "ca", "ac", "as", "ss", "us", "sv", "sk",
+    "fk", "bk", "ik", "if", "nk", "gnk", "vfb", "tsg", "kaa", "aif", "rsc",
+    "afc", "club", "de", "del", "la", "el", "d", "f", "linz", "w"
+}
+_TEAM_CORE_ALIASES = {
+    "internazionale": "inter",
+    "inter milan": "inter",
+    "be er": "beer",
+    "bayer 04 leverkusen": "bayer leverkusen",
+    "chivas": "guadalajara",
+}
+
+
+def _canon_football_team(name: str):
+    cleaned = _strip_accents_key(name)
+    for k, v in _TEAM_CORE_ALIASES.items():
+        cleaned = cleaned.replace(k, v)
+    toks = [t for t in cleaned.split() if t and t not in _CLUB_NOISE_TOKENS]
+    if not toks:
+        toks = cleaned.split()
+    return set(toks), " ".join(toks)
+
+
+def _same_football_team(name_a: str, name_b: str) -> bool:
+    ta, ca = _canon_football_team(name_a)
+    tb, cb = _canon_football_team(name_b)
+    if not ca or not cb:
+        return False
+    if ca == cb:
+        return True
+    if (len(ca) >= 4 and ca in cb) or (len(cb) >= 4 and cb in ca):
+        return True
+    if ta and tb and (ta == tb or ta.issubset(tb) or tb.issubset(ta)):
+        return True
+    return False
+
+
+def is_same_football_fixture(m1: dict, m2: dict, allow_live_window: bool = False) -> bool:
+    """
+    Detecta si dos objetos de partido de fútbol (ej. FotMob vs ESPN) corresponden exactamente al mismo duelo.
+    """
+    if not m1 or not m2:
+        return False
+    ts1 = float(m1.get("timestamp") or 0)
+    ts2 = float(m2.get("timestamp") or 0)
+    d1 = str(m1.get("date_iso") or "")[:10]
+    d2 = str(m2.get("date_iso") or "")[:10]
+
+    if not allow_live_window:
+        if d1 and d2 and d1 != d2:
+            if not (ts1 > 0 and ts2 > 0 and abs(ts1 - ts2) <= 7200):
+                return False
+        elif ts1 > 0 and ts2 > 0 and abs(ts1 - ts2) > 10800:
+            return False
+    else:
+        now_ts = time.time()
+        up_ts = ts2 if ts2 > 0 else ts1
+        if up_ts > 0 and abs(now_ts - up_ts) > 18000:
+            return False
+
+    h1, a1 = m1.get("home_team", ""), m1.get("away_team", "")
+    h2, a2 = m2.get("home_team", ""), m2.get("away_team", "")
+    return _same_football_team(h1, h2) and _same_football_team(a1, a2)
 
 
 def _extract_espn_soccer_score(score_obj) -> int:
@@ -4211,7 +4303,7 @@ def _infer_soccer_slug_from_title(league_title: str) -> str:
         ("colombia", "col.1"), ("betplay", "col.1"),
         ("perú", "per.1"), ("peru", "per.1"), ("liga 1", "per.1"),
         ("guatemala", "gua.1"),
-        ("liga mx", "mex.1"), ("argentina", "arg.1"), ("brasileir", "bra.1"),
+        ("liga mx femenil", "mex.w.1"), ("liga mx", "mex.1"), ("argentina", "arg.1"), ("brasileir", "bra.1"),
         ("chile", "chi.1"), ("ecuador", "ecu.1"), ("ligapro", "ecu.1"),
         ("uruguay", "uru.1"), ("premier", "eng.1"), ("championship", "eng.2"),
         ("hypermotion", "esp.2"), ("laliga", "esp.1"), ("bundesliga", "ger.1"),
@@ -4600,12 +4692,13 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
         from concurrent.futures import ThreadPoolExecutor
 
         gt_now = datetime.now(timezone(timedelta(hours=-6)))
+        gt_today_iso = gt_now.strftime("%Y-%m-%d")
         date_strs = [(gt_now + timedelta(days=d)).strftime("%Y%m%d") for d in (0, 1, 2)]
 
         # Consultas a combinar: global por fechas + ligas prioritarias (+ agenda extendida a 6 días para CO/PE/GT)
         queries = [(f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates={ds}", "") for ds in date_strs]
-        latam_extra = {"col.1", "per.1", "gua.1", "mex.1", "arg.1", "bra.1"}
-        latam_week = {"col.1", "per.1", "gua.1"}
+        latam_extra = {"col.1", "per.1", "gua.1", "mex.1", "mex.w.1", "arg.1", "bra.1"}
+        latam_week = {"col.1", "per.1", "gua.1", "mex.w.1"}
         week_strs = [(gt_now + timedelta(days=d)).strftime("%Y%m%d") for d in (1, 2, 3, 4, 5)]
         for slug in ESPN_SOCCER_PRIORITY_SLUGS:
             queries.append((f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard", slug))
@@ -4655,7 +4748,7 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
 
         for eid, (e, hint_slug, hint_lid) in events_by_id.items():
             state = ((e.get("status") or {}).get("type") or {}).get("state")
-            if state != "pre":
+            if state not in ("pre", "post"):
                 continue
 
             comp = (e.get("competitions") or [{}])[0]
@@ -4693,7 +4786,9 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
 
             raw_date = str(e.get("date") or "")
             date_formatted, date_iso, time_str, timestamp = _parse_espn_nba_datetime(raw_date)
-            if timestamp > 0 and timestamp < (now - 1800):
+            if state == "post" and date_iso < gt_today_iso:
+                continue
+            if date_iso < gt_today_iso and timestamp > 0 and timestamp < (now - 1800):
                 continue
 
             h_stand = _lookup_soccer_standing(standings_map, resolved_slug, home_name, home_id)
@@ -4803,24 +4898,14 @@ def fetch_matches_data(sport_filter="all"):
 
     results = []
     if want_fb:
-        results.extend(fotmob_matches)
-        seen_fb = {
-            (
-                _strip_accents_key(m.get("home_team", "")),
-                _strip_accents_key(m.get("away_team", "")),
-                str(m.get("date_iso") or "")[:10],
-            )
-            for m in fotmob_matches
-        }
+        unique_fb = []
+        for fm in fotmob_matches:
+            if not any(is_same_football_fixture(fm, existing) for existing in unique_fb):
+                unique_fb.append(fm)
         for em in espn_fb_matches:
-            sig = (
-                _strip_accents_key(em.get("home_team", "")),
-                _strip_accents_key(em.get("away_team", "")),
-                str(em.get("date_iso") or "")[:10],
-            )
-            if sig not in seen_fb:
-                results.append(em)
-                seen_fb.add(sig)
+            if not any(is_same_football_fixture(em, existing) for existing in unique_fb):
+                unique_fb.append(em)
+        results.extend(unique_fb)
 
     if want_nba:
         results.extend(nba_matches)

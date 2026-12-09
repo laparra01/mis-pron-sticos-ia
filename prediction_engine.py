@@ -544,20 +544,24 @@ def calculate_team_ratings_from_recent_matches(team_name: str, matches: list, ve
             conceded = h_sc
             opp_name = m.get("opponent") or m.get("match_home") or ""
 
-        # Si existe xG real de FotMob/ESPN en el partido reciente, suavizar varianza (60% xG + 40% goles reales)
+        def _cap_single_goals(val: float) -> float:
+            v = max(0.0, float(val))
+            return v if v <= 3.0 else min(4.2, 3.0 + (v - 3.0) * 0.28)
+
+        # Si existe xG real de FotMob/ESPN en el partido reciente, suavizar varianza (60% xG + 40% goles acotados)
         xg_f = m.get("xg_for")
         xg_a = m.get("xg_against")
         if xg_f is not None and xg_a is not None:
             try:
-                eff_scored = (float(xg_f) * 0.60) + (float(scored) * 0.40)
-                eff_conceded = (float(xg_a) * 0.60) + (float(conceded) * 0.40)
+                eff_scored = (min(3.8, float(xg_f)) * 0.60) + (_cap_single_goals(scored) * 0.40)
+                eff_conceded = (min(3.8, float(xg_a)) * 0.60) + (_cap_single_goals(conceded) * 0.40)
                 _xg_hits += 1
             except Exception:
-                eff_scored = scored
-                eff_conceded = conceded
+                eff_scored = _cap_single_goals(scored)
+                eff_conceded = _cap_single_goals(conceded)
         else:
-            eff_scored = scored
-            eff_conceded = conceded
+            eff_scored = _cap_single_goals(scored)
+            eff_conceded = _cap_single_goals(conceded)
 
         # Ajuste SOS acotado según el rival enfrentado (evita distorsiones por 1 goleada)
         opp_att, opp_def = _get_opp_strength(opp_name)
@@ -642,9 +646,9 @@ def calculate_team_ratings_from_recent_matches(team_name: str, matches: list, ve
     # Métricas cuantitativas con decaimiento exponencial + SOS + regresión bayesiana hacia media de liga
     raw_exp_gen_scored = gen_scored_weighted / gen_weight_sum
     raw_exp_gen_conceded = gen_conceded_weighted / gen_weight_sum
-    prior_gen_att = 1.42
-    prior_gen_def = 1.28
-    w_gen_rel = float(gen_count) / (float(gen_count) + 3.0)
+    prior_gen_att = 1.40
+    prior_gen_def = 1.26
+    w_gen_rel = float(gen_count) / (float(gen_count) + 4.0)
     exp_gen_scored = (raw_exp_gen_scored * w_gen_rel) + (prior_gen_att * (1.0 - w_gen_rel))
     exp_gen_conceded = (raw_exp_gen_conceded * w_gen_rel) + (prior_gen_def * (1.0 - w_gen_rel))
 
@@ -654,16 +658,16 @@ def calculate_team_ratings_from_recent_matches(team_name: str, matches: list, ve
     avg_gen_r = round(gen_red / gen_weight_sum, 2)
     avg_gen_f = round(gen_fouls / gen_weight_sum, 1)
 
-    attack_gen = max(0.55, min(2.75, round(exp_gen_scored, 2)))
-    defense_gen = max(0.55, min(2.55, round(exp_gen_conceded, 2)))
+    attack_gen = max(0.60, min(2.45, round(exp_gen_scored, 2)))
+    defense_gen = max(0.55, min(2.35, round(exp_gen_conceded, 2)))
 
     if venue_count > 0 and venue_weight_sum > 0:
         avg_venue_scored = round(venue_raw_scored / float(venue_count), 2)
         avg_venue_conceded = round(venue_raw_conceded / float(venue_count), 2)
         raw_v_scored = venue_scored_weighted / venue_weight_sum
         raw_v_conceded = venue_conceded_weighted / venue_weight_sum
-        # Shrinkage proporcional al tamaño de muestra de condición Local/Visitante (1->29%, 2->44%, 3->55%)
-        w_v_rel = float(venue_count) / (float(venue_count) + 2.5)
+        # Shrinkage proporcional al tamaño de muestra de condición Local/Visitante (1->22%, 2->36%, 3->46%)
+        w_v_rel = float(venue_count) / (float(venue_count) + 3.5)
         gen_v_att = exp_gen_scored * (1.06 if is_seeking_home else (0.94 if is_seeking_away else 1.0))
         gen_v_def = exp_gen_conceded * (0.94 if is_seeking_home else (1.06 if is_seeking_away else 1.0))
         exp_venue_scored = (raw_v_scored * w_v_rel) + (gen_v_att * (1.0 - w_v_rel))
@@ -673,8 +677,8 @@ def calculate_team_ratings_from_recent_matches(team_name: str, matches: list, ve
         avg_venue_y = round(venue_yellow / venue_weight_sum, 1)
         avg_venue_r = round(venue_red / venue_weight_sum, 2)
         avg_venue_f = round(venue_fouls / venue_weight_sum, 1)
-        attack_venue = max(0.55, min(2.75, round(exp_venue_scored, 2)))
-        defense_venue = max(0.55, min(2.55, round(exp_venue_conceded, 2)))
+        attack_venue = max(0.60, min(2.45, round(exp_venue_scored, 2)))
+        defense_venue = max(0.55, min(2.35, round(exp_venue_conceded, 2)))
         sample_venue = venue_count
     else:
         v_att_m = 1.06 if is_seeking_home else (0.94 if is_seeking_away else 1.0)
@@ -891,7 +895,9 @@ def get_football_team_ratings(team_name: str, league_name: str = "", recent_matc
         if is_synthetic_recent:
             res["data_quality"] = "synthetic_hash"
         elif s_info:
-            # Anclar 55% promedio de temporada completa (priorizando xG/xGA si existe) + 45% forma reciente
+            # Regresión bayesiana para muestras cortas (ej. 5 partidos de Champions) + tope suave de goleadas atípicas
+            n_sea = int(s_info.get("season_played", 0) or 0)
+            rel_sea = float(n_sea) / (float(n_sea) + 7.0)
             is_h = venue_role in ("home", "Local", "local")
             is_a = venue_role in ("away", "Visitante", "visitante", "visita")
             split_gf = s_info.get("season_home_gf_pg") if is_h else (s_info.get("season_away_gf_pg") if is_a else s_info.get("season_gf_pg"))
@@ -899,32 +905,46 @@ def get_football_team_ratings(team_name: str, league_name: str = "", recent_matc
             gen_gf = s_info.get("season_gf_pg") or split_gf
             gen_ga = s_info.get("season_ga_pg") or split_ga
 
+            def _shrink_pg(val, prior_v):
+                v = float(val)
+                if v > 2.6:
+                    v = 2.6 + (v - 2.6) * 0.25
+                return (v * rel_sea) + (prior_v * (1.0 - rel_sea))
+
             xg_pg = s_info.get("season_xg_pg")
             xga_pg = s_info.get("season_xga_pg")
             if xg_pg is not None and xga_pg is not None:
-                sea_att = float(xg_pg) * 0.65 + float(split_gf or gen_gf or res["attack"]) * 0.35
-                sea_def = float(xga_pg) * 0.65 + float(split_ga or gen_ga or res["defense"]) * 0.35
-                sea_att_gen = float(xg_pg) * 0.65 + float(gen_gf or res["attack_gen"]) * 0.35
-                sea_def_gen = float(xga_pg) * 0.65 + float(gen_ga or res["defense_gen"]) * 0.35
+                s_xg = _shrink_pg(xg_pg, 1.40)
+                s_xga = _shrink_pg(xga_pg, 1.25)
+                s_sp_gf = _shrink_pg(split_gf if split_gf is not None else (gen_gf or res["attack"]), 1.40)
+                s_sp_ga = _shrink_pg(split_ga if split_ga is not None else (gen_ga or res["defense"]), 1.25)
+                s_gn_gf = _shrink_pg(gen_gf if gen_gf is not None else res["attack_gen"], 1.40)
+                s_gn_ga = _shrink_pg(gen_ga if gen_ga is not None else res["defense_gen"], 1.25)
+                sea_att = s_xg * 0.65 + s_sp_gf * 0.35
+                sea_def = s_xga * 0.65 + s_sp_ga * 0.35
+                sea_att_gen = s_xg * 0.65 + s_gn_gf * 0.35
+                sea_def_gen = s_xga * 0.65 + s_gn_ga * 0.35
                 res["data_quality"] = "real_xg"
                 res["season_xg_pg"] = round(float(xg_pg), 2)
                 res["season_xga_pg"] = round(float(xga_pg), 2)
             elif split_gf is not None and split_ga is not None:
-                sea_att = float(split_gf)
-                sea_def = float(split_ga)
-                sea_att_gen = float(gen_gf or split_gf)
-                sea_def_gen = float(gen_ga or split_ga)
+                sea_att = _shrink_pg(split_gf, 1.40)
+                sea_def = _shrink_pg(split_ga, 1.25)
+                sea_att_gen = _shrink_pg(gen_gf if gen_gf is not None else split_gf, 1.40)
+                sea_def_gen = _shrink_pg(gen_ga if gen_ga is not None else split_ga, 1.25)
             else:
                 sea_att = res["attack"]
                 sea_def = res["defense"]
                 sea_att_gen = res["attack_gen"]
                 sea_def_gen = res["defense_gen"]
 
-            res["attack"] = max(0.40, min(3.80, round(sea_att * 0.55 + res["attack"] * 0.45, 2)))
-            res["defense"] = max(0.35, min(3.50, round(sea_def * 0.55 + res["defense"] * 0.45, 2)))
-            res["attack_gen"] = max(0.40, min(3.80, round(sea_att_gen * 0.55 + res["attack_gen"] * 0.45, 2)))
-            res["defense_gen"] = max(0.35, min(3.50, round(sea_def_gen * 0.55 + res["defense_gen"] * 0.45, 2)))
-            res["season_played"] = int(s_info.get("season_played", 0) or 0)
+            w_season_blend = 0.55 * min(1.0, float(n_sea) / 10.0)
+            w_recent_blend = 1.0 - w_season_blend
+            res["attack"] = max(0.55, min(2.45, round(sea_att * w_season_blend + res["attack"] * w_recent_blend, 2)))
+            res["defense"] = max(0.50, min(2.35, round(sea_def * w_season_blend + res["defense"] * w_recent_blend, 2)))
+            res["attack_gen"] = max(0.55, min(2.45, round(sea_att_gen * w_season_blend + res["attack_gen"] * w_recent_blend, 2)))
+            res["defense_gen"] = max(0.50, min(2.35, round(sea_def_gen * w_season_blend + res["defense_gen"] * w_recent_blend, 2)))
+            res["season_played"] = n_sea
         return res
 
     try:
@@ -6257,16 +6277,16 @@ def calculate_match_probabilities(home_stats: dict, away_stats: dict, league_avg
         - attack: fuerza ofensiva (promedio goles anotados jugando de visitante)
         - defense: fuerza defensiva (promedio goles recibidos jugando de visitante)
     """
-    # Goles esperados amortiguados log-linealmente (evita multiplicar extremos >4 goles en muestras ruidosas)
+    # Goles esperados amortiguados log-linealmente (evita multiplicar extremos en muestras cortas)
     home_att = max(0.35, float(home_stats.get("attack", 1.55) or 1.55) / league_avg_home_goals)
     away_def = max(0.35, float(away_stats.get("defense", 1.40) or 1.40) / league_avg_home_goals)
-    raw_ratio_h = max(0.28, min(2.35, home_att * away_def))
-    lambda_home = max(0.35, min(2.85, league_avg_home_goals * (raw_ratio_h ** 0.78)))
+    raw_ratio_h = max(0.30, min(2.15, home_att * away_def))
+    lambda_home = max(0.40, min(2.40, league_avg_home_goals * (raw_ratio_h ** 0.70)))
 
     away_att = max(0.35, float(away_stats.get("attack", 1.20) or 1.20) / league_avg_away_goals)
     home_def = max(0.35, float(home_stats.get("defense", 1.15) or 1.15) / league_avg_away_goals)
-    raw_ratio_a = max(0.28, min(2.35, away_att * home_def))
-    mu_away = max(0.30, min(2.45, league_avg_away_goals * (raw_ratio_a ** 0.78)))
+    raw_ratio_a = max(0.30, min(2.15, away_att * home_def))
+    mu_away = max(0.35, min(2.10, league_avg_away_goals * (raw_ratio_a ** 0.70)))
 
     # Ajuste por descanso y fatiga de calendario (congestión de partidos)
     if home_stats.get("is_congested") or home_stats.get("is_b2b"):
@@ -6348,24 +6368,24 @@ def calculate_match_probabilities(home_stats: dict, away_stats: dict, league_avg
         prob_draw = prob_draw / total_outcome
         prob_away = prob_away / total_outcome
 
-    t_1x2 = 1.28
+    t_1x2 = 1.40
     p_h_t = max(1e-4, prob_home) ** (1.0 / t_1x2)
     p_d_t = max(1e-4, prob_draw) ** (1.0 / t_1x2)
     p_a_t = max(1e-4, prob_away) ** (1.0 / t_1x2)
     t_sum = p_h_t + p_d_t + p_a_t
     prob_home, prob_draw, prob_away = p_h_t / t_sum, p_d_t / t_sum, p_a_t / t_sum
 
-    def _temp_bin(p, temp=1.32):
+    def _temp_bin(p, temp=1.45):
         p_c = max(0.01, min(0.99, float(p)))
         a = p_c ** (1.0 / temp)
         b = (1.0 - p_c) ** (1.0 / temp)
         return a / (a + b)
 
-    prob_over_15 = _temp_bin(prob_over_15, 1.30)
+    prob_over_15 = _temp_bin(prob_over_15, 1.42)
     prob_under_15 = 1.0 - prob_over_15
-    prob_over_25 = _temp_bin(prob_over_25, 1.32)
+    prob_over_25 = _temp_bin(prob_over_25, 1.52)
     prob_under_25 = 1.0 - prob_over_25
-    prob_btts_yes = _temp_bin(prob_btts_yes, 1.28)
+    prob_btts_yes = _temp_bin(prob_btts_yes, 1.48)
 
     # Marcadores más probables
     score_probs.sort(key=lambda x: x["prob"], reverse=True)
@@ -6387,13 +6407,13 @@ def calculate_match_probabilities(home_stats: dict, away_stats: dict, league_avg
     pct_home_score = round(max(1.0, min(95.0, _temp_bin(prob_home_scores, 1.20) * 100)), 1)
     pct_away_score = round(max(1.0, min(95.0, _temp_bin(prob_away_scores, 1.20) * 100)), 1)
 
-    # Determinación del Pick Principal y Nivel de Riesgo (penaliza ligeramente Victoria Visitante por varianza fuera de casa)
+    # Determinación del Pick Principal y Nivel de Riesgo (calibrado contra historial real Brier: penaliza visitante y Under marginal)
     candidates = [
         {"type": "Victoria Local", "prob": pct_home, "score": pct_home, "fair_odds": round(100 / max(pct_home, 1), 2)},
-        {"type": "Victoria Visitante", "prob": pct_away, "score": pct_away - (4.5 if pct_away < 62.0 else 1.5), "fair_odds": round(100 / max(pct_away, 1), 2)},
+        {"type": "Victoria Visitante", "prob": pct_away, "score": pct_away - (5.5 if pct_away < 62.0 else 2.0), "fair_odds": round(100 / max(pct_away, 1), 2)},
         {"type": "Empate", "prob": pct_draw, "score": pct_draw, "fair_odds": round(100 / max(pct_draw, 1), 2)},
         {"type": "Más de 2.5 Goles", "prob": pct_over, "score": pct_over, "fair_odds": round(100 / max(pct_over, 1), 2)},
-        {"type": "Menos de 2.5 Goles", "prob": pct_under, "score": pct_under, "fair_odds": round(100 / max(pct_under, 1), 2)},
+        {"type": "Menos de 2.5 Goles", "prob": pct_under, "score": pct_under - 2.8, "fair_odds": round(100 / max(pct_under, 1), 2)},
         {"type": "Ambos Anotan", "prob": pct_btts, "score": pct_btts, "fair_odds": round(100 / max(pct_btts, 1), 2)},
     ]
 
@@ -6401,18 +6421,18 @@ def calculate_match_probabilities(home_stats: dict, away_stats: dict, league_avg
     candidates.sort(key=lambda x: x["score"], reverse=True)
     best_pick = candidates[0]
 
-    # Evaluación de riesgo
-    if best_pick["prob"] >= 65:
+    # Evaluación de riesgo calibrada
+    if best_pick["prob"] >= 66:
         risk_level = "Bajo"
         risk_color = "emerald" # verde
-    elif best_pick["prob"] >= 52:
+    elif best_pick["prob"] >= 53:
         risk_level = "Medio"
         risk_color = "amber" # amarillo
     else:
         risk_level = "Alto"
         risk_color = "rose" # rojo
 
-    is_value_bet = best_pick["prob"] >= 60
+    is_value_bet = best_pick["prob"] >= 62
 
     h_c_loc = float(home_stats.get("corners", 4.8) or 4.8)
     h_c_against = float(home_stats.get("corners_against", 4.4) or 4.4)
@@ -7109,10 +7129,14 @@ def calculate_nba_probabilities(home_stats: dict, away_stats: dict, home_team="L
     pts_away = (projected_pace / 100.0) * (off_a * (def_h / league_avg_rtg)) - (home_court_advantage / 2.0) - (delta_oliver / 2.0)
 
     diff = pts_home - pts_away
-    sigma_diff = 12.0  # Desviación calibrada NBA incluyendo varianza de triples y cierres con faltas
+    sigma_diff = 13.8  # Desviación real NBA incluyendo rachas de triples, descansos y cierres con faltas
 
-    # Probabilidad Moneyline (Ganador directo)
-    prob_home = normal_cdf(diff / sigma_diff)
+    # Probabilidad Moneyline calibrada (suavizada contra sobreconfianza >75%)
+    raw_p_home = normal_cdf(diff / sigma_diff)
+    t_nba = 1.24
+    p_nba_h = max(1e-4, raw_p_home) ** (1.0 / t_nba)
+    p_nba_a = max(1e-4, 1.0 - raw_p_home) ** (1.0 / t_nba)
+    prob_home = p_nba_h / (p_nba_h + p_nba_a)
     prob_away = 1.0 - prob_home
 
     pct_home = round(prob_home * 100, 1)
@@ -7124,24 +7148,25 @@ def calculate_nba_probabilities(home_stats: dict, away_stats: dict, home_team="L
     # Hándicap sugerido
     spread = round(-diff * 2) / 2.0
 
-    # Pick recomendado con probabilidad gaussiana real (elige Over o Under según ritmo/total, no siempre Over)
-    if pct_home >= 63.5:
+    # Pick recomendado con desviación real de totales NBA (~19.2 pts)
+    sigma_total = 19.2
+    if pct_home >= 64.0:
         pick = f"Gana Local ({round(pts_home)} - {round(pts_away)})"
         conf = pct_home
-        risk = "Bajo" if conf >= 71 else "Medio"
-    elif pct_away >= 63.5:
+        risk = "Bajo" if conf >= 70 else "Medio"
+    elif pct_away >= 64.0:
         pick = f"Gana Visitante ({round(pts_away)} - {round(pts_home)})"
         conf = pct_away
-        risk = "Bajo" if conf >= 71 else "Medio"
+        risk = "Bajo" if conf >= 70 else "Medio"
     elif total_projected_pts <= 223.0 and projected_pace < 99.5:
         alt_under = round((over_under_line + 4.5) * 2.0) / 2.0
         pick = f"Under {alt_under:.1f} Puntos Totales"
-        conf = round(normal_cdf((alt_under - total_projected_pts) / 15.2) * 100.0, 1)
+        conf = round(normal_cdf((alt_under - total_projected_pts) / sigma_total) * 100.0, 1)
         risk = "Medio"
     else:
         alt_ou = round((over_under_line - 4.5) * 2.0) / 2.0
         pick = f"Over {alt_ou:.1f} Puntos Totales"
-        conf = round(normal_cdf((total_projected_pts - alt_ou) / 15.2) * 100.0, 1)
+        conf = round(normal_cdf((total_projected_pts - alt_ou) / sigma_total) * 100.0, 1)
         risk = "Medio"
 
     # Desglose de Cuartos y Mitades (Pre-Match) unificado con Mercados Rápidos Q1 (0.254 share, 1H 0.506 share)

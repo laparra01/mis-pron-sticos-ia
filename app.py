@@ -3,7 +3,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from flask import Flask, render_template, jsonify, request, session, redirect, url_for
 import security_manager
-from data_provider import fetch_matches_data, fetch_live_matches_data, get_config, load_team_logos
+from data_provider import fetch_matches_data, fetch_live_matches_data, get_config, load_team_logos, is_same_football_fixture
 from dream_parleys_engine import get_or_generate_dream_parleys
 import gzip
 base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -201,7 +201,12 @@ def index():
             f_live = ex.submit(fetch_live_matches_data, "all", force_refresh)
             f_up = ex.submit(fetch_matches_data)
             live_matches = f_live.result() or []
-            upcoming_matches = f_up.result() or []
+            raw_upcoming = f_up.result() or []
+        live_fb = [m for m in live_matches if m.get("sport") == "football"]
+        upcoming_matches = [
+            m for m in raw_upcoming
+            if not (m.get("sport") == "football" and any(is_same_football_fixture(lm, m, allow_live_window=True) for lm in live_fb))
+        ]
         all_matches = live_matches + upcoming_matches
 
         football_total = sum(1 for m in all_matches if m.get("sport") == "football")
