@@ -486,7 +486,7 @@ from ai_analyzer import generate_ai_analysis, generate_live_ai_analysis, generat
 
 @app.route("/api/match/<match_id>")
 def api_match_detail(match_id):
-    from data_provider import get_match_by_id, enrich_nba_match_with_real_h2h, enrich_nhl_match_with_real_h2h
+    from data_provider import get_match_by_id, enrich_nba_match_with_real_h2h, enrich_nhl_match_with_real_h2h, enrich_football_match_with_real_h2h
     match = get_match_by_id(match_id)
     if not match:
         return jsonify({"error": "Partido no encontrado"}), 404
@@ -500,11 +500,16 @@ def api_match_detail(match_id):
             match = enrich_nhl_match_with_real_h2h(match)
         except Exception as e:
             print(f"[NHL H2H ENRICH WARNING]: {e}")
+    elif match.get("sport") == "football" and str(match.get("id", "")).startswith("espn_soc_") and not (match.get("h2h") or {}).get("is_real"):
+        try:
+            match = enrich_football_match_with_real_h2h(match)
+        except Exception as e:
+            print(f"[FOOTBALL H2H ENRICH WARNING]: {e}")
     return jsonify(match)
 
 @app.route("/api/match/<match_id>/gemini_analysis")
 def api_match_gemini(match_id):
-    from data_provider import get_match_by_id, enrich_nba_match_with_real_h2h, enrich_nhl_match_with_real_h2h
+    from data_provider import get_match_by_id, enrich_nba_match_with_real_h2h, enrich_nhl_match_with_real_h2h, enrich_football_match_with_real_h2h
     match = get_match_by_id(match_id)
     if not match:
         return jsonify({"error": "Partido no encontrado"}), 404
@@ -517,6 +522,11 @@ def api_match_gemini(match_id):
     elif match.get("sport") == "nhl" and not (match.get("h2h") or {}).get("is_real"):
         try:
             match = enrich_nhl_match_with_real_h2h(match)
+        except Exception:
+            pass
+    elif match.get("sport") == "football" and str(match.get("id", "")).startswith("espn_soc_") and not (match.get("h2h") or {}).get("is_real"):
+        try:
+            match = enrich_football_match_with_real_h2h(match)
         except Exception:
             pass
 

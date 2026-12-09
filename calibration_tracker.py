@@ -198,6 +198,7 @@ def record_prematch_snapshots(matches: list, allow_update_pending: bool = False)
             records[mid] = {
                 "id": mid,
                 "match_id": str(m.get("match_id") or mid),
+                "espn_league_slug": m.get("espn_league_slug", ""),
                 "sport": m.get("sport", "football"),
                 "league": m.get("league", ""),
                 "home_team": m.get("home_team", ""),
@@ -332,6 +333,8 @@ def _settle_pending_impl(force: bool = False) -> dict:
 
     nba_dates = set()
     nhl_dates = set()
+    soccer_dates = set()
+    soccer_slug_dates = {}
     fotmob_ids = {}
 
     # Priorizar los más antiguos primero
@@ -357,6 +360,11 @@ def _settle_pending_impl(force: bool = False) -> dict:
             nba_dates.update(date_variants)
         elif sp == "nhl":
             nhl_dates.update(date_variants)
+        elif sp == "football" and mid.startswith("espn_soc_"):
+            soccer_dates.update(date_variants)
+            espn_slug = str(rec.get("espn_league_slug") or "").strip()
+            if espn_slug and date_variants:
+                soccer_slug_dates.setdefault(espn_slug, set()).update(date_variants)
         elif mid.startswith("fotmob_"):
             clean_id = str(rec.get("match_id") or "").strip()
             if clean_id.isdigit():
@@ -364,6 +372,12 @@ def _settle_pending_impl(force: bool = False) -> dict:
 
     nba_scores = _fetch_espn_final_scores_for_dates("basketball/nba", sorted(nba_dates)[:6]) if nba_dates else {}
     nhl_scores = _fetch_espn_final_scores_for_dates("hockey/nhl", sorted(nhl_dates)[:6]) if nhl_dates else {}
+    soccer_scores = _fetch_espn_final_scores_for_dates("soccer/all", sorted(soccer_dates)[:6]) if soccer_dates else {}
+    for slug, dset in soccer_slug_dates.items():
+        try:
+            soccer_scores.update(_fetch_espn_final_scores_for_dates(f"soccer/{slug}", sorted(dset)[:4]))
+        except Exception:
+            pass
 
     fotmob_scores = {}
     if fotmob_ids:
@@ -388,11 +402,15 @@ def _settle_pending_impl(force: bool = False) -> dict:
                 continue
             sp = rec.get("sport")
             clean_id = str(rec.get("match_id") or "")
+            if not clean_id and mid.startswith("espn_soc_"):
+                clean_id = mid.replace("espn_soc_", "")
             score_pair = None
             if sp == "nba":
                 score_pair = nba_scores.get(clean_id)
             elif sp == "nhl":
                 score_pair = nhl_scores.get(clean_id)
+            elif sp == "football" and mid.startswith("espn_soc_"):
+                score_pair = soccer_scores.get(clean_id)
             elif mid in fotmob_scores:
                 score_pair = fotmob_scores[mid]
 

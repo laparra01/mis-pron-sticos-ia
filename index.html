@@ -7102,10 +7102,11 @@
                     .catch(e => console.error("Error auto-cargando árbitro:", e));
             }
 
-            // Cargar detalle completo H2H / IA en segundo plano si aún no está en memoria (incluye NBA/NHL con H2H sintético sin datos reales o Q1)
+            // Cargar detalle completo H2H / IA en segundo plano si aún no está en memoria (incluye Fútbol ESPN, NBA y NHL sin H2H real)
             const needsRealNbaH2h = (match.sport === 'nba') && !match._detailFetched && (!match.h2h || !match.h2h.is_real || !match.h2h.has_q1_stats);
             const needsRealNhlH2h = (match.sport === 'nhl') && !match._detailFetched && (!match.h2h || !match.h2h.is_real);
-            if (!match.h2h || !match.h2h.home_last_5 || match.h2h.home_last_5.length === 0 || needsRealNbaH2h || needsRealNhlH2h) {
+            const needsRealFootballH2h = (match.sport === 'football') && String(match.id || '').startsWith('espn_soc_') && !match._detailFetched && (!match.h2h || !match.h2h.is_real);
+            if (!match.h2h || !match.h2h.home_last_5 || match.h2h.home_last_5.length === 0 || needsRealNbaH2h || needsRealNhlH2h || needsRealFootballH2h) {
                 const directList = document.getElementById('h2h-direct-list');
                 const homeList = document.getElementById('h2h-home-list');
                 const awayList = document.getElementById('h2h-away-list');
