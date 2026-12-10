@@ -239,23 +239,29 @@ def index():
             "Brasil": "🇧🇷", "España": "🇪🇸", "Inglaterra": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Italia": "🇮🇹",
             "Alemania": "🇩🇪", "Francia": "🇫🇷", "Portugal": "🇵🇹", "Países Bajos": "🇳🇱",
             "Holanda": "🇳🇱", "Estados Unidos": "🇺🇸", "México": "🇲🇽", "Argentina": "🇦🇷",
-            "Colombia": "🇨🇴", "Guatemala": "🇬🇹", "Noruega": "🇳🇴", "Dinamarca": "🇩🇰",
-            "Bélgica": "🇧🇪", "Suiza": "🇨🇭", "Perú": "🇵🇪", "Bolivia": "🇧🇴",
-            "Japón": "🇯🇵",
+            "Colombia": "🇨🇴", "Guatemala": "🇬🇹", "Costa Rica": "🇨🇷", "Honduras": "🇭🇳",
+            "El Salvador": "🇸🇻", "Panamá": "🇵🇦", "Nicaragua": "🇳🇮", "Noruega": "🇳🇴",
+            "Dinamarca": "🇩🇰", "Bélgica": "🇧🇪", "Suiza": "🇨🇭", "Perú": "🇵🇪",
+            "Bolivia": "🇧🇴", "Ecuador": "🇪🇨", "Paraguay": "🇵🇾", "Venezuela": "🇻🇪",
+            "Japón": "🇯🇵", "Sudáfrica": "🇿🇦", "India": "🇮🇳", "Australia": "🇦🇺",
+            "Turquía": "🇹🇷", "China": "🇨🇳", "Arabia Saudita": "🇸🇦",
             "Norteamérica": "🏒",
             "Europa": "🏆", "Chile": "🇨🇱", "Uruguay": "🇺🇾", "Armenia": "🇦🇲", "Austria": "🇦🇹",
-            "Suecia": "🇸🇪", "Grecia": "🇬🇷", "Sudamérica": "🏆", "Internacional": "🌍"
+            "Suecia": "🇸🇪", "Grecia": "🇬🇷", "Sudamérica": "🏆", "Asia": "🏆", "Internacional": "🌍"
         }
         country_codes = {
             "Brasil": "br", "España": "es", "Inglaterra": "gb-eng", "Italia": "it",
             "Alemania": "de", "Francia": "fr", "Portugal": "pt", "Países Bajos": "nl",
             "Holanda": "nl", "Estados Unidos": "us", "México": "mx", "Argentina": "ar",
-            "Colombia": "co", "Guatemala": "gt", "Noruega": "no", "Dinamarca": "dk",
-            "Bélgica": "be", "Suiza": "ch", "Perú": "pe", "Bolivia": "bo",
-            "Japón": "jp",
+            "Colombia": "co", "Guatemala": "gt", "Costa Rica": "cr", "Honduras": "hn",
+            "El Salvador": "sv", "Panamá": "pa", "Nicaragua": "ni", "Noruega": "no",
+            "Dinamarca": "dk", "Bélgica": "be", "Suiza": "ch", "Perú": "pe",
+            "Bolivia": "bo", "Ecuador": "ec", "Paraguay": "py", "Venezuela": "ve",
+            "Japón": "jp", "Sudáfrica": "za", "India": "in", "Australia": "au",
+            "Turquía": "tr", "China": "cn", "Arabia Saudita": "sa",
             "Norteamérica": "",
             "Europa": "eu", "Chile": "cl", "Uruguay": "uy", "Armenia": "am", "Austria": "at",
-            "Suecia": "se", "Grecia": "gr", "Sudamérica": ""
+            "Suecia": "se", "Grecia": "gr", "Sudamérica": "", "Asia": ""
         }
         country_map = {}
         country_code_map = {}

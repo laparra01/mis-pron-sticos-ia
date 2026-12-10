@@ -596,12 +596,21 @@ ESPN_LEAGUES_BY_ID = {
     # Estados Unidos
     "4002": ("USL Championship", "Estados Unidos", "🇺🇸"),
     "5487": ("NCAA Soccer", "Estados Unidos", "🇺🇸"),
-    # Torneos / Selecciones
+    # Torneos / Selecciones y ligas adicionales
     "20649": ("UEFA Nations League / Eliminatorias", "Europa", "🇪🇺"),
     "3923": ("Amistoso Internacional", "Internacional", "🌎"),
+    "3922": ("Amistoso Internacional", "Internacional", "🌎"),
     "22902": ("Copa Intercontinental FIFA", "Internacional", "🏆"),
+    "5697": ("Copa Mundial Sub-17 FIFA", "Internacional", "🏆"),
     "18481": ("EFL Trophy", "Inglaterra", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"),
     "3937": ("Premiership de Sudáfrica", "Sudáfrica", "🇿🇦"),
+    "20956": ("Liga F (Femenil)", "España", "🇪🇸"),
+    "3921": ("LaLiga Hypermotion", "España", "🇪🇸"),
+    "8316": ("Indian Super League", "India", "🇮🇳"),
+    "18505": ("I-League", "India", "🇮🇳"),
+    "18992": ("A-League Men", "Australia", "🇦🇺"),
+    "5499": ("NCAA Soccer (Femenil)", "Estados Unidos", "🇺🇸"),
+    "2466": ("AFC Champions League Two", "Asia", "🏆"),
 }
 
 ESPN_SLUG_PREFIXES = [
@@ -687,6 +696,8 @@ _COUNTRY_TO_CODE = {
     "Bolivia": "bo", "Argentina": "ar", "Uruguay": "uy", "Chile": "cl",
     "Paraguay": "py", "Venezuela": "ve", "Brasil": "br", "Japón": "jp",
     "China": "cn", "Arabia Saudita": "sa", "Estados Unidos": "us", "Europa": "eu",
+    "Sudáfrica": "za", "India": "in", "Australia": "au", "Armenia": "am",
+    "Austria": "at", "Grecia": "gr",
 }
 
 def _get_country_code(country_name: str) -> str:
@@ -4307,7 +4318,7 @@ def _infer_soccer_slug_from_title(league_title: str) -> str:
         ("guatemala", "gua.1"),
         ("liga mx femenil", "mex.w.1"), ("liga mx", "mex.1"), ("argentina", "arg.1"), ("brasileir", "bra.1"),
         ("chile", "chi.1"), ("ecuador", "ecu.1"), ("ligapro", "ecu.1"),
-        ("uruguay", "uru.1"), ("premier", "eng.1"), ("championship", "eng.2"),
+        ("uruguay", "uru.1"), ("premier league", "eng.1"), ("championship", "eng.2"),
         ("hypermotion", "esp.2"), ("laliga", "esp.1"), ("bundesliga", "ger.1"),
         ("serie a", "ita.1"), ("ligue 1", "fra.1"), ("primeira", "por.1"),
         ("eredivisie", "ned.1"), ("mls", "usa.1"),
