@@ -1,0 +1,20 @@
+# Archivos binarios y ejecutables grandes
+cloudflared.exe
+*.exe
+
+# Cache de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos virtuales
+venv/
+env/
+.env
+
+# Archivos y carpetas de prueba temporal
+scratch/
+test_*.py
+
+# Cache dinamica de partidos en vivo
+data/live_cache_persist.json

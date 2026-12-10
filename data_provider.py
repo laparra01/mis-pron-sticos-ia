@@ -3768,7 +3768,9 @@ def load_scraped_matches(force_reload=False):
     check_and_auto_update_scraped_matches(max_age_hours=6)
 
     scraped_list = []
-    gt_today_iso = datetime.now(timezone(timedelta(hours=-6))).strftime("%Y-%m-%d")
+    gt_now_dt = datetime.now(timezone(timedelta(hours=-6)))
+    gt_today_iso = gt_now_dt.strftime("%Y-%m-%d")
+    gt_max_iso = (gt_now_dt + timedelta(days=10)).strftime("%Y-%m-%d")
     base_dir = os.path.dirname(os.path.abspath(__file__))
     data_dir = os.path.join(base_dir, "data")
     if not os.path.exists(data_dir):
@@ -3794,7 +3796,7 @@ def load_scraped_matches(force_reload=False):
                 for item in upcoming:
                     item_date_iso = str(item.get("date_iso") or "")[:10]
                     item_ts = float(item.get("timestamp") or 0)
-                    if item_date_iso and item_date_iso < gt_today_iso:
+                    if item_date_iso and (item_date_iso < gt_today_iso or item_date_iso > gt_max_iso):
                         continue
                     elif not item_date_iso and item_ts > 0 and item_ts < (now - 86400):
                         continue
@@ -4319,19 +4321,28 @@ def _infer_soccer_slug_from_title(league_title: str) -> str:
     return ""
 
 
-def fetch_espn_soccer_standings_map(force: bool = False) -> dict:
+def fetch_espn_soccer_standings_map(force: bool = False, target_slugs=None) -> dict:
     """
-    Descarga las tablas de posiciones oficiales de las principales ligas de fútbol en ESPN (caché 1h).
+    Descarga las tablas de posiciones oficiales de las ligas activas de fútbol en ESPN (caché 1h).
     Retorna dict indexado por (slug, 'id_' + team_id) y (slug, norm_name) con season_played/season_gf_pg/season_ga_pg.
     """
     now = time.time()
-    if not force and _ESPN_SOCCER_STANDINGS_CACHE["data"] and (now - _ESPN_SOCCER_STANDINGS_CACHE["timestamp"] < 3600):
-        return _ESPN_SOCCER_STANDINGS_CACHE["data"]
+    cached_data = _ESPN_SOCCER_STANDINGS_CACHE.get("data") or {}
+    if not force and cached_data and (now - _ESPN_SOCCER_STANDINGS_CACHE["timestamp"] < 3600):
+        if not target_slugs:
+            return cached_data
+        missing = [s for s in target_slugs if s and not any(k.startswith(f"{s}|") for k in cached_data)]
+        if not missing:
+            return cached_data
 
     with _ESPN_SOCCER_STANDINGS_LOCK:
         now = time.time()
-        if not force and _ESPN_SOCCER_STANDINGS_CACHE["data"] and (now - _ESPN_SOCCER_STANDINGS_CACHE["timestamp"] < 3600):
-            return _ESPN_SOCCER_STANDINGS_CACHE["data"]
+        cached_data = _ESPN_SOCCER_STANDINGS_CACHE.get("data") or {}
+        slugs_to_fetch = list(target_slugs) if target_slugs else list(ESPN_SOCCER_PRIORITY_SLUGS)
+        if not force and cached_data and (now - _ESPN_SOCCER_STANDINGS_CACHE["timestamp"] < 3600):
+            slugs_to_fetch = [s for s in slugs_to_fetch if s and not any(k.startswith(f"{s}|") for k in cached_data)]
+            if not slugs_to_fetch:
+                return cached_data
 
         from concurrent.futures import ThreadPoolExecutor
 
@@ -4339,7 +4350,7 @@ def fetch_espn_soccer_standings_map(force: bool = False) -> dict:
             out = {}
             try:
                 url = f"https://site.api.espn.com/apis/v2/sports/soccer/{slug}/standings"
-                r = requests.get(url, timeout=6)
+                r = requests.get(url, timeout=4.5)
                 if r.status_code != 200:
                     return slug, out
                 data = r.json() or {}
@@ -4381,10 +4392,10 @@ def fetch_espn_soccer_standings_map(force: bool = False) -> dict:
                 pass
             return slug, out
 
-        merged = {}
+        merged = dict(_ESPN_SOCCER_STANDINGS_CACHE.get("data") or {})
         try:
-            with ThreadPoolExecutor(max_workers=10) as ex:
-                for _slug, chunk in ex.map(_fetch_one, ESPN_SOCCER_PRIORITY_SLUGS):
+            with ThreadPoolExecutor(max_workers=8) as ex:
+                for _slug, chunk in ex.map(_fetch_one, slugs_to_fetch):
                     merged.update(chunk)
         except Exception:
             pass
@@ -4695,23 +4706,21 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
         gt_today_iso = gt_now.strftime("%Y-%m-%d")
         date_strs = [(gt_now + timedelta(days=d)).strftime("%Y%m%d") for d in (0, 1, 2)]
 
-        # Consultas a combinar: global por fechas + ligas prioritarias (+ agenda extendida a 6 días para CO/PE/GT)
+        # Consultas ligeras: global (3 días) + ligas Latam/Copa clave (+ agenda 5 días para CO/PE/GT/MX-W)
         queries = [(f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates={ds}", "") for ds in date_strs]
-        latam_extra = {"col.1", "per.1", "gua.1", "mex.1", "mex.w.1", "arg.1", "bra.1"}
+        core_slugs = ("col.1", "per.1", "gua.1", "mex.w.1", "mex.1", "arg.1", "bra.1", "uefa.champions", "uefa.europa", "uefa.europa.conf", "conmebol.libertadores")
         latam_week = {"col.1", "per.1", "gua.1", "mex.w.1"}
         week_strs = [(gt_now + timedelta(days=d)).strftime("%Y%m%d") for d in (1, 2, 3, 4, 5)]
-        for slug in ESPN_SOCCER_PRIORITY_SLUGS:
+        for slug in core_slugs:
             queries.append((f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard", slug))
             if slug in latam_week:
                 for ds_w in week_strs:
                     queries.append((f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={ds_w}", slug))
-            elif slug in latam_extra:
-                queries.append((f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={date_strs[1]}", slug))
 
         def _fetch_q(q):
             url, slug_hint = q
             try:
-                r = requests.get(url, timeout=7)
+                r = requests.get(url, timeout=4.5)
                 if r.status_code != 200:
                     return []
                 payload = r.json() or {}
@@ -4743,7 +4752,22 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
             if _ESPN_UPCOMING_FOOTBALL_CACHE["data"]:
                 return _ESPN_UPCOMING_FOOTBALL_CACHE["data"]
 
-        standings_map = fetch_espn_soccer_standings_map()
+        active_slugs = set()
+        for _eid, (e, hint_slug, hint_lid) in events_by_id.items():
+            if hint_slug:
+                active_slugs.add(hint_slug)
+            elif hint_lid and str(hint_lid) in _ESPN_ID_TO_SOCCER_SLUG:
+                active_slugs.add(_ESPN_ID_TO_SOCCER_SLUG[str(hint_lid)])
+            uid_s = str(e.get("uid") or "")
+            if "~l:" in uid_s:
+                try:
+                    lid_s = uid_s.split("~l:")[1].split("~")[0]
+                    if lid_s in _ESPN_ID_TO_SOCCER_SLUG:
+                        active_slugs.add(_ESPN_ID_TO_SOCCER_SLUG[lid_s])
+                except Exception:
+                    pass
+
+        standings_map = fetch_espn_soccer_standings_map(target_slugs=sorted(active_slugs) if active_slugs else None)
         upcoming_list = []
 
         for eid, (e, hint_slug, hint_lid) in events_by_id.items():

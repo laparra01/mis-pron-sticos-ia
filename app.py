@@ -285,12 +285,9 @@ def index():
         upcoming_initial = today_upcoming if today_upcoming else upcoming_matches[:40]
         team_logos, team_logos_norm = load_team_logos()
 
-        # OPTIMIZACION DE MEMORIA: Enviar en el HTML inicial los partidos de los proximos 3 dias (Hoy, Mañana y Pasado),
-        # reduciendo la carga de memoria de 470 partidos a ~120 (reduccion del 75% en memoria y peso).
-        target_dates = {today_iso, tomorrow_iso, after_tomorrow_iso}
-        initial_upcoming = [m for m in upcoming_matches if m.get("date_iso") in target_dates]
-        if not initial_upcoming:
-            initial_upcoming = upcoming_matches[:60]
+        # OPTIMIZACION DE MEMORIA (Render 512MB): Enviar en HTML inicial solo Hoy (o top 40 si hoy esta vacio);
+        # Mañana y próximos días se cargan silenciosamente en 0.8s vía /api/matches/future.
+        initial_upcoming = today_upcoming if today_upcoming else upcoming_matches[:40]
         initial_all_matches = live_matches + initial_upcoming
         slim_all_matches = [slim_match_for_client(m) for m in initial_all_matches]
 
@@ -435,12 +432,9 @@ def api_matches_future():
     try:
         today_dt = datetime.now(timezone(timedelta(hours=-6)))
         d0 = today_dt.strftime("%Y-%m-%d")
-        d1 = (today_dt + timedelta(days=1)).strftime("%Y-%m-%d")
-        d2 = (today_dt + timedelta(days=2)).strftime("%Y-%m-%d")
-        target_dates = {d0, d1, d2}
 
         upcoming = fetch_matches_data() or []
-        future = [m for m in upcoming if m.get("date_iso") not in target_dates]
+        future = [m for m in upcoming if m.get("date_iso") != d0]
         slim_future = [slim_match_for_client(m) for m in future]
         return jsonify({
             "success": True,

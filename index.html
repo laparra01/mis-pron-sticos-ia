@@ -7561,12 +7561,12 @@
             setTimeout(sendHeartbeat, 1500);
             setInterval(sendHeartbeat, 60000);
 
-            // Carga silenciosa en segundo plano de partidos posteriores (a los 4s)
+            // Carga silenciosa en segundo plano de partidos posteriores (a los 800ms)
             setTimeout(() => {
                 if (typeof loadFutureMatchesIfNeeded === 'function') {
                     loadFutureMatchesIfNeeded();
                 }
-            }, 4000);
+            }, 800);
 
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) sendHeartbeat();
