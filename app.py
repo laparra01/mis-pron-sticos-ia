@@ -50,7 +50,7 @@ def compress_and_secure_response(response):
 
         accept_encoding = request.headers.get('Accept-Encoding', '')
         if 'gzip' in accept_encoding.lower() and response.status_code == 200 and not response.direct_passthrough and len(response.data) > 1024:
-            response.data = gzip.compress(response.data, compresslevel=4)
+            response.data = gzip.compress(response.data, compresslevel=1)
             response.headers['Content-Encoding'] = 'gzip'
             response.headers['Content-Length'] = len(response.data)
     except Exception as ec:

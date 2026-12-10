@@ -4768,6 +4768,7 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
                     pass
 
         standings_map = fetch_espn_soccer_standings_map(target_slugs=sorted(active_slugs) if active_slugs else None)
+        fotmob_existing = _SCRAPED_MATCHES_CACHE or []
         upcoming_list = []
 
         for eid, (e, hint_slug, hint_lid) in events_by_id.items():
@@ -4814,6 +4815,11 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
                 continue
             if date_iso < gt_today_iso and timestamp > 0 and timestamp < (now - 1800):
                 continue
+
+            if fotmob_existing:
+                probe_m = {"home_team": home_name, "away_team": away_name, "date_iso": date_iso, "timestamp": timestamp}
+                if any(is_same_football_fixture(probe_m, fm) for fm in fotmob_existing):
+                    continue
 
             h_stand = _lookup_soccer_standing(standings_map, resolved_slug, home_name, home_id)
             a_stand = _lookup_soccer_standing(standings_map, resolved_slug, away_name, away_id)
