@@ -160,6 +160,11 @@ def slim_match_for_client(m):
         "away_logo": m.get("away_logo", ""),
         "home_record": m.get("home_record", ""),
         "away_record": m.get("away_record", ""),
+        "home_rank": m.get("home_rank"),
+        "away_rank": m.get("away_rank"),
+        "home_is_top": bool(m.get("home_is_top", False)),
+        "away_is_top": bool(m.get("away_is_top", False)),
+        "has_top_team": bool(m.get("has_top_team", False)),
         "date": m.get("date"),
         "date_iso": m.get("date_iso"),
         "time": m.get("time"),
@@ -213,6 +218,7 @@ def index():
         nba_total = sum(1 for m in all_matches if m.get("sport") == "nba")
         nhl_total = sum(1 for m in all_matches if m.get("sport") == "nhl")
         value_picks = sum(1 for m in all_matches if m.get("prediction", {}).get("is_value_bet", False))
+        top_picks = sum(1 for m in all_matches if m.get("has_top_team", False))
         low_risk = sum(1 for m in all_matches if m.get("prediction", {}).get("risk_level") == "Bajo")
 
         stats_summary = {
@@ -222,6 +228,7 @@ def index():
             "nhl_count": nhl_total,
             "live_count": len(live_matches),
             "value_picks": value_picks,
+            "top_picks": top_picks,
             "low_risk": low_risk,
             "historical_accuracy": "78.4%"
         }

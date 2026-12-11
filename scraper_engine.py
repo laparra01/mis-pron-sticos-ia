@@ -912,7 +912,9 @@ def scrape_single_league(cfg, match_cache=None):
                     return int(parts[0]), int(parts[1])
                 return None, None
 
-            for row in (t_root.get("all") or []):
+            all_rows = t_root.get("all") or []
+            grp_size = len(all_rows)
+            for pos, row in enumerate(all_rows, 1):
                 nm = row.get("name") or row.get("shortName")
                 pl = int(row.get("played") or 0)
                 if nm and pl > 0:
@@ -920,6 +922,8 @@ def scrape_single_league(cfg, match_cache=None):
                     st_e = team_season_stats.setdefault(nm, {})
                     st_e["season_played"] = pl
                     st_e["season_pts"] = int(row.get("pts") or 0)
+                    st_e["league_rank"] = int(row.get("idx") or pos)
+                    st_e["league_size"] = grp_size
                     if gf is not None and ga is not None:
                         st_e["season_gf_pg"] = round(gf / float(pl), 2)
                         st_e["season_ga_pg"] = round(ga / float(pl), 2)

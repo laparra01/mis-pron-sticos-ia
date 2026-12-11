@@ -465,7 +465,8 @@
                      data-is-national="{{ 'true' if ('Selecciones' in m.league or 'Nations League' in m.league or 'Eliminatorias' in m.league or 'Clasificatorias' in m.league or 'Amistoso' in m.league or 'AFCON' in m.league or 'World Cup' in m.league or 'Eurocopa' in m.league or 'Copa América' in m.league or 'Copa Oro' in m.league) else 'false' }}"
                      data-league="{{ m.league }}"
                      data-country="{{ m.country }}"
-                     data-value-bet="{{ 'true' if m.prediction.is_value_bet else 'false' }}">
+                     data-value-bet="{{ 'true' if m.prediction.is_value_bet else 'false' }}"
+                     data-has-top="{{ 'true' if m.has_top_team else 'false' }}">
                     
                     <div>
                         <div class="flex items-start sm:items-center justify-between gap-1.5 sm:gap-2 pb-2.5 sm:pb-3 border-b border-gray-800 text-xs min-w-0">
@@ -514,6 +515,7 @@
                                     <h4 class="font-bold text-xs sm:text-sm md:text-base text-white flex items-center gap-1.5 sm:gap-2">
                                         {% if m.home_logo %}<img src="{{ m.home_logo }}" alt="{{ m.home_team }}" class="w-4 h-4 sm:w-5 sm:h-5 object-contain inline-block shrink-0 rounded-xs" onerror="this.style.display='none'">{% endif %}
                                         <span class="truncate" title="{{ m.home_team }}">{{ m.home_team }}</span>
+                                        {% if m.home_is_top %}<span class="inline-flex items-center gap-0.5 text-[9.5px] font-mono font-bold text-amber-300 bg-amber-500/15 border border-amber-500/40 px-1 rounded shrink-0" title="Top {{ m.home_rank }} de su liga">⭐{{ m.home_rank }}</span>{% endif %}
                                     </h4>
                                     <span class="text-[10px] sm:text-[11px] text-gray-400 font-mono">Local{% if (m.sport == 'nba' or m.sport == 'nhl') and m.home_record %} • {{ m.home_record }}{% endif %}</span>
                                     {% if m.home_stats %}
@@ -529,6 +531,7 @@
 
                                 <div class="flex-1 text-right min-w-0">
                                     <h4 class="font-bold text-xs sm:text-sm md:text-base text-white flex items-center justify-end gap-1.5 sm:gap-2">
+                                        {% if m.away_is_top %}<span class="inline-flex items-center gap-0.5 text-[9.5px] font-mono font-bold text-amber-300 bg-amber-500/15 border border-amber-500/40 px-1 rounded shrink-0" title="Top {{ m.away_rank }} de su liga">⭐{{ m.away_rank }}</span>{% endif %}
                                         <span class="truncate" title="{{ m.away_team }}">{{ m.away_team }}</span>
                                         {% if m.away_logo %}<img src="{{ m.away_logo }}" alt="{{ m.away_team }}" class="w-4 h-4 sm:w-5 sm:h-5 object-contain inline-block shrink-0 rounded-xs" onerror="this.style.display='none'">{% endif %}
                                     </h4>
@@ -891,10 +894,17 @@
                         </button>
 
                         <!-- Botón Picks de Alto Valor -->
-                        <button type="button" onclick="toggleValuePicks()" id="btn-value-filter" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-gray-950 border-gray-800 text-cyan-400 hover:border-cyan-500 hover:bg-cyan-950/40 text-xs">
+                        <button type="button" onclick="toggleValuePicks()" id="btn-value-filter" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-gray-950 border-gray-800 text-cyan-400 hover:border-cyan-500 hover:bg-cyan-950/40 text-xs cursor-pointer">
                             <i data-lucide="gem" class="w-3.5 h-3.5 text-cyan-400"></i>
                             <span>💎 Picks Alto Valor</span>
                             <span id="badge-value-count" class="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] px-1.5 py-0.2 rounded-full font-mono">{{ stats.value_picks }}</span>
+                        </button>
+
+                        <!-- Botón Equipos Top de Liga -->
+                        <button type="button" onclick="toggleTopTeams()" id="btn-top-filter" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-gray-950 border-gray-800 text-amber-300 hover:border-amber-500 hover:bg-amber-950/40 text-xs cursor-pointer" title="Mostrar únicamente partidos con equipos en el Top de su liga">
+                            <span>⭐</span>
+                            <span>Top Liga</span>
+                            <span id="badge-top-count" class="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] px-1.5 py-0.2 rounded-full font-mono">{{ stats.top_picks if stats.top_picks is defined else 0 }}</span>
                         </button>
                     </div>
                 </div>
@@ -2318,6 +2328,7 @@
         let currentCountryFilter = 'all';
         let currentLeagueFilter = 'all';
         let onlyValuePicks = false;
+        let onlyTopTeams = false;
         let onlyPendingMatches = true; // Por defecto: solo partidos pendientes que no han comenzado
         let currentSortOrder = 'time-asc';
 
@@ -2341,6 +2352,7 @@
             if (currentCountryFilter !== 'all') parts.push(currentCountryFilter);
             if (currentLeagueFilter !== 'all') parts.push(currentLeagueFilter);
             if (onlyValuePicks) parts.push('💎 Picks de Valor');
+            if (onlyTopTeams) parts.push('⭐ Top Liga');
             if (onlyPendingMatches) parts.push('🕒 Solo por jugar (No iniciados)');
 
             if (parts.length === 0) {
@@ -2596,6 +2608,8 @@
             }
 
             const calcProb = (pred.prob_home && pred.prob_away && pred.prob_home > pred.prob_away) ? pred.prob_home : (pred.prob_away || 50);
+            const homeTopBadge = m.home_is_top ? `<span class="inline-flex items-center gap-0.5 text-[9.5px] font-mono font-bold text-amber-300 bg-amber-500/15 border border-amber-500/40 px-1 rounded shrink-0" title="Top ${m.home_rank || ''} de su liga">⭐${m.home_rank || ''}</span>` : '';
+            const awayTopBadge = m.away_is_top ? `<span class="inline-flex items-center gap-0.5 text-[9.5px] font-mono font-bold text-amber-300 bg-amber-500/15 border border-amber-500/40 px-1 rounded shrink-0" title="Top ${m.away_rank || ''} de su liga">⭐${m.away_rank || ''}</span>` : '';
 
             return `
                 <div class="match-card bg-gray-900/90 border border-gray-800 hover:border-gray-700 transition rounded-2xl p-3.5 sm:p-5 flex flex-col justify-between overflow-hidden"
@@ -2604,6 +2618,7 @@
                      data-league="${m.league || ''}"
                      data-country="${m.country || ''}"
                      data-value-bet="${pred.is_value_bet ? 'true' : 'false'}"
+                     data-has-top="${m.has_top_team ? 'true' : 'false'}"
                      data-date="${m.date_iso || ''}"
                      data-timestamp="${m.timestamp || 0}"
                      data-time="${m.time || '00:00'}"
@@ -2634,12 +2649,14 @@
                                     <span class="font-bold text-xs sm:text-sm md:text-base text-white flex items-center gap-1.5 sm:gap-2">
                                         ${homeLogoImg}
                                         <span class="truncate" title="${m.home_team}">${m.home_team}</span>
+                                        ${homeTopBadge}
                                     </span>
                                     ${homeStatsTxt ? `<span class="text-[9px] sm:text-[10px] text-emerald-400 font-mono block truncate">${homeStatsTxt}</span>` : ''}
                                 </div>
                                 <span class="text-[11px] sm:text-xs font-mono font-bold text-gray-500 px-1.5 sm:px-3 shrink-0">vs</span>
                                 <div class="flex-1 text-right min-w-0">
                                     <span class="font-bold text-xs sm:text-sm md:text-base text-white flex items-center justify-end gap-1.5 sm:gap-2">
+                                        ${awayTopBadge}
                                         <span class="truncate" title="${m.away_team}">${m.away_team}</span>
                                         ${awayLogoImg}
                                     </span>
@@ -2742,9 +2759,10 @@
                 let matchCountry = (currentCountryFilter === 'all') || (cardCountry === currentCountryFilter);
                 let matchLeague = (currentLeagueFilter === 'all') || (cardLeague === currentLeagueFilter);
                 let matchValue = (!onlyValuePicks) || isValue;
+                let matchTop = (!onlyTopTeams) || Boolean(m.has_top_team);
                 let matchPending = (!onlyPendingMatches) || (cardTs === 0 || cardTs >= (nowSeconds - 300));
 
-                return matchCat && matchDate && matchCountry && matchLeague && matchValue && matchPending;
+                return matchCat && matchDate && matchCountry && matchLeague && matchValue && matchTop && matchPending;
             });
 
             sortFilteredMatches(currentFilteredUpcoming);
@@ -2783,6 +2801,7 @@
                 const cardCountry = card.dataset.country;
                 const cardLeague = card.dataset.league;
                 const isValue = card.dataset.valueBet === 'true';
+                const hasTop = card.dataset.hasTop === 'true';
 
                 let matchCat = false;
                 if (currentCategory === 'all') matchCat = true;
@@ -2794,8 +2813,9 @@
                 let matchCountry = (currentCountryFilter === 'all') || (cardCountry === currentCountryFilter);
                 let matchLeague = (currentLeagueFilter === 'all') || (cardLeague === currentLeagueFilter);
                 let matchValue = (!onlyValuePicks) || isValue;
+                let matchTop = (!onlyTopTeams) || hasTop;
 
-                const show = matchCat && matchCountry && matchLeague && matchValue;
+                const show = matchCat && matchCountry && matchLeague && matchValue && matchTop;
                 card.style.display = show ? 'flex' : 'none';
             });
 
@@ -2830,7 +2850,7 @@
             }
 
             // Visibilidad del botón restablecer
-            const hasActiveFilter = (currentCategory !== 'all' || currentDateFilter !== '{{ today_iso }}' || currentCountryFilter !== 'all' || currentLeagueFilter !== 'all' || onlyValuePicks);
+            const hasActiveFilter = (currentCategory !== 'all' || currentDateFilter !== '{{ today_iso }}' || currentCountryFilter !== 'all' || currentLeagueFilter !== 'all' || onlyValuePicks || onlyTopTeams);
             const resetBtn = document.getElementById('btn-reset-filters');
             if (resetBtn) {
                 if (hasActiveFilter) {
@@ -2894,6 +2914,7 @@
             const countryCounts = {};
             const leagueCounts = {};
             let totalAvailable = 0;
+            let topAvailableCount = 0;
             const nowSeconds = Math.floor(Date.now() / 1000);
             const upcomingList = allMatchesData.filter(m => !m.is_live);
 
@@ -2918,11 +2939,18 @@
                 // Picks de valor
                 let matchVal = (!onlyValuePicks) || isValue;
 
+                // Top Liga
+                let matchTop = (!onlyTopTeams) || Boolean(m.has_top_team);
+
                 // Solo pendientes
                 const isStarted = (cardTs > 0) && (cardTs < (nowSeconds - 300));
                 let matchPending = (!onlyPendingMatches) || (!isStarted);
 
-                if (matchCat && matchDate && matchVal && matchPending) {
+                if (matchCat && matchDate && matchVal && matchPending && m.has_top_team) {
+                    topAvailableCount++;
+                }
+
+                if (matchCat && matchDate && matchVal && matchTop && matchPending) {
                     totalAvailable++;
                     const c = m.country || 'Internacional';
                     countryCounts[c] = (countryCounts[c] || 0) + 1;
@@ -2934,6 +2962,9 @@
                     }
                 }
             });
+
+            const badgeTopEl = document.getElementById('badge-top-count');
+            if (badgeTopEl) badgeTopEl.innerText = topAvailableCount;
 
             // Si el país que estaba seleccionado ya no tiene partidos en esta vista, restablecer a 'all'
             if (currentCountryFilter !== 'all' && (!countryCounts[currentCountryFilter] || countryCounts[currentCountryFilter] === 0)) {
@@ -3214,9 +3245,25 @@
             const btn = document.getElementById('btn-value-filter');
             if (btn) {
                 if (onlyValuePicks) {
-                    btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-cyan-950 border-cyan-500 text-cyan-300 shadow-lg shadow-cyan-950 ring-2 ring-cyan-500/30";
+                    btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-cyan-950 border-cyan-500 text-cyan-300 shadow-lg shadow-cyan-950 ring-2 ring-cyan-500/30 text-xs cursor-pointer";
                 } else {
-                    btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-gray-950 border-gray-800 text-cyan-400 hover:border-cyan-500 hover:bg-cyan-950/40";
+                    btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-gray-950 border-gray-800 text-cyan-400 hover:border-cyan-500 hover:bg-cyan-950/40 text-xs cursor-pointer";
+                }
+            }
+            switchTab('upcoming');
+            updateDynamicFilters();
+            applyAllFilters();
+            updateFilterStatusText();
+        }
+
+        function toggleTopTeams() {
+            onlyTopTeams = !onlyTopTeams;
+            const btn = document.getElementById('btn-top-filter');
+            if (btn) {
+                if (onlyTopTeams) {
+                    btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-amber-950/90 border-amber-400 text-amber-200 shadow-lg shadow-amber-950/60 ring-2 ring-amber-400/30 text-xs cursor-pointer";
+                } else {
+                    btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-gray-950 border-gray-800 text-amber-300 hover:border-amber-500 hover:bg-amber-950/40 text-xs cursor-pointer";
                 }
             }
             switchTab('upcoming');
@@ -3240,6 +3287,7 @@
             currentCountryFilter = 'all';
             currentLeagueFilter = 'all';
             onlyValuePicks = false;
+            onlyTopTeams = false;
             currentSortOrder = 'time-asc';
             renderedUpcomingLimit = 40;
 
@@ -3251,7 +3299,11 @@
 
             const btnVal = document.getElementById('btn-value-filter');
             if (btnVal) {
-                btnVal.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-gray-950 border-gray-800 text-cyan-400 hover:border-cyan-500 hover:bg-cyan-950/40";
+                btnVal.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-gray-950 border-gray-800 text-cyan-400 hover:border-cyan-500 hover:bg-cyan-950/40 text-xs cursor-pointer";
+            }
+            const btnTop = document.getElementById('btn-top-filter');
+            if (btnTop) {
+                btnTop.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border transition bg-gray-950 border-gray-800 text-amber-300 hover:border-amber-500 hover:bg-amber-950/40 text-xs cursor-pointer";
             }
 
             document.querySelectorAll('.cat-btn').forEach(b => {

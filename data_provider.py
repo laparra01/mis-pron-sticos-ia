@@ -2454,7 +2454,8 @@ def fetch_espn_nhl_standings(force: bool = False) -> dict:
                 mapping = {}
                 for ch in sd.get("children", []):
                     entries = ch.get("standings", {}).get("entries", [])
-                    for entry in entries:
+                    conf_size = len(entries)
+                    for pos, entry in enumerate(entries, 1):
                         t_obj = entry.get("team", {}) or {}
                         tid = str(t_obj.get("id", "") or "")
                         dname = str(t_obj.get("displayName", "") or "")
@@ -2468,6 +2469,8 @@ def fetch_espn_nhl_standings(force: bool = False) -> dict:
                             "shortDisplayName": sname,
                             "abbreviation": abbr,
                             "logo": logo,
+                            "conference_size": conf_size,
+                            "conf_pos": pos,
                         }
                         for st in entry.get("stats", []):
                             name = st.get("name")
@@ -2475,7 +2478,7 @@ def fetch_espn_nhl_standings(force: bool = False) -> dict:
                                 continue
                             val = st.get("value")
                             disp = st.get("displayValue")
-                            if name in ("gamesPlayed", "pointsFor", "pointsAgainst", "differential", "wins", "losses", "otLosses", "points", "regWins"):
+                            if name in ("gamesPlayed", "pointsFor", "pointsAgainst", "differential", "wins", "losses", "otLosses", "points", "regWins", "playoffSeed"):
                                 try:
                                     info[name] = float(val if val is not None else disp)
                                 except Exception:
@@ -3423,6 +3426,7 @@ def _refresh_live_cache_worker(sport_filter="all"):
                 live_results.extend(fetch_espn_live_nhl() or [])
 
             now = time.time()
+            _attach_league_ranks_to_matches(live_results)
             _live_cache["data"][sport_filter] = live_results
 
             # Sincronizar sub-filtros si se consulto all
@@ -3474,6 +3478,7 @@ def fetch_live_matches_data(sport_filter="all", force_refresh=False):
         # 2. Si memoria esta vacia, cargar cache persistida en disco
         _load_persisted_live_cache()
         if sport_filter in _live_cache.get("data", {}) and _live_cache["data"][sport_filter] is not None:
+            _attach_league_ranks_to_matches(_live_cache["data"][sport_filter])
             if not _live_cache.get("updating"):
                 threading.Thread(target=_refresh_live_cache_worker, args=(sport_filter,), daemon=True).start()
             return _live_cache["data"][sport_filter]
@@ -3896,6 +3901,8 @@ def load_scraped_matches(force_reload=False):
                         "away_logo": a_logo,
                         "home_id": item.get("home_id"),
                         "away_id": item.get("away_id"),
+                        "home_season_stats": item.get("home_season_stats"),
+                        "away_season_stats": item.get("away_season_stats"),
                         "date": item.get("date"),
                         "date_iso": item.get("date_iso"),
                         "time": item.get("time"),
@@ -4482,7 +4489,8 @@ def fetch_espn_soccer_standings_map(force: bool = False, target_slugs=None) -> d
                 groups = data.get("children") or ([data] if data.get("standings") else [])
                 for grp in groups:
                     entries = (grp.get("standings") or {}).get("entries") or []
-                    for ent in entries:
+                    grp_size = len(entries)
+                    for pos, ent in enumerate(entries, 1):
                         t_obj = ent.get("team") or {}
                         tid = str(t_obj.get("id") or "")
                         tname = str(t_obj.get("displayName") or t_obj.get("name") or "").strip()
@@ -4499,6 +4507,7 @@ def fetch_espn_soccer_standings_map(force: bool = False, target_slugs=None) -> d
                             continue
                         gf = float(st.get("pointsFor", 0.0) or 0.0)
                         ga = float(st.get("pointsAgainst", 0.0) or 0.0)
+                        rank_val = int(st.get("rank") or 0) or pos
                         info = {
                             "team_id": tid,
                             "team_name": tname,
@@ -4508,6 +4517,8 @@ def fetch_espn_soccer_standings_map(force: bool = False, target_slugs=None) -> d
                             "wins": int(st.get("wins", 0) or 0),
                             "ties": int(st.get("ties", 0) or 0),
                             "losses": int(st.get("losses", 0) or 0),
+                            "league_rank": rank_val,
+                            "league_size": grp_size,
                         }
                         if tid:
                             out[f"{slug}|id_{tid}"] = info
@@ -5710,6 +5721,81 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
         return upcoming_list
 
 
+def _attach_league_ranks_to_matches(matches: list) -> None:
+    """
+    Adjunta puesto en tabla (`home_rank`, `away_rank`) e indicador de equipo Top de liga
+    (`home_is_top`, `away_is_top`, `has_top_team`) usando únicamente las tablas ya cacheadas
+    en memoria (cero peticiones HTTP extra).
+    - Fútbol: Top 4 de liga con al menos 8 equipos en tabla y >= 5 partidos jugados.
+    - NBA / NHL: Top 6 de conferencia (`playoffSeed <= 6`) con >= 5 partidos jugados.
+    """
+    if not matches:
+        return
+    soc_standings = _ESPN_SOCCER_STANDINGS_CACHE.get("data") or {}
+    nba_standings = _nba_standings_cache.get("data") or {}
+    nhl_standings = _nhl_standings_cache.get("data") or {}
+
+    for m in matches:
+        if not isinstance(m, dict):
+            continue
+        sport = m.get("sport", "football")
+        h_name = m.get("home_team", "")
+        a_name = m.get("away_team", "")
+        h_id = str(m.get("home_id") or "")
+        a_id = str(m.get("away_id") or "")
+        league = str(m.get("league") or "")
+        league_low = league.lower()
+
+        h_rank, a_rank = 0, 0
+        h_top, a_top = False, False
+
+        if sport == "football":
+            is_friendly = ("amistoso" in league_low) or ("friendl" in league_low)
+            if not is_friendly:
+                slug = m.get("espn_league_slug") or _infer_soccer_slug_from_title(league)
+                h_ss = m.get("home_season_stats") or {}
+                a_ss = m.get("away_season_stats") or {}
+                if not h_ss.get("league_rank") and soc_standings and slug:
+                    h_ss = _lookup_soccer_standing(soc_standings, slug, h_name, h_id) or h_ss
+                if not a_ss.get("league_rank") and soc_standings and slug:
+                    a_ss = _lookup_soccer_standing(soc_standings, slug, a_name, a_id) or a_ss
+
+                h_rank = int(h_ss.get("league_rank") or 0)
+                a_rank = int(a_ss.get("league_rank") or 0)
+                h_gp = int(h_ss.get("season_played") or 0)
+                a_gp = int(a_ss.get("season_played") or 0)
+                h_sz = int(h_ss.get("league_size") or 20)
+                a_sz = int(a_ss.get("league_size") or 20)
+                h_top = (1 <= h_rank <= 4) and (h_gp >= 5) and (h_sz >= 8)
+                a_top = (1 <= a_rank <= 4) and (a_gp >= 5) and (a_sz >= 8)
+
+        elif sport == "nba":
+            h_st = get_nba_standing_for_team(nba_standings, h_name, h_id) or {}
+            a_st = get_nba_standing_for_team(nba_standings, a_name, a_id) or {}
+            h_rank = int(h_st.get("playoffSeed") or 0)
+            a_rank = int(a_st.get("playoffSeed") or 0)
+            h_gp = int(h_st.get("wins") or 0) + int(h_st.get("losses") or 0)
+            a_gp = int(a_st.get("wins") or 0) + int(a_st.get("losses") or 0)
+            h_top = (1 <= h_rank <= 6) and (h_gp >= 5)
+            a_top = (1 <= a_rank <= 6) and (a_gp >= 5)
+
+        elif sport == "nhl":
+            h_st = get_nhl_standing_for_team(nhl_standings, h_name, h_id) or {}
+            a_st = get_nhl_standing_for_team(nhl_standings, a_name, a_id) or {}
+            h_rank = int(h_st.get("playoffSeed") or h_st.get("conf_pos") or 0)
+            a_rank = int(a_st.get("playoffSeed") or a_st.get("conf_pos") or 0)
+            h_gp = int(h_st.get("gamesPlayed") or 0)
+            a_gp = int(a_st.get("gamesPlayed") or 0)
+            h_top = (1 <= h_rank <= 6) and (h_gp >= 5)
+            a_top = (1 <= a_rank <= 6) and (a_gp >= 5)
+
+        m["home_rank"] = h_rank if h_rank > 0 else None
+        m["away_rank"] = a_rank if a_rank > 0 else None
+        m["home_is_top"] = bool(h_top)
+        m["away_is_top"] = bool(a_top)
+        m["has_top_team"] = bool(h_top or a_top)
+
+
 def fetch_matches_data(sport_filter="all"):
     """
     Obtiene los partidos programados (pre-match).
@@ -5779,6 +5865,7 @@ def fetch_matches_data(sport_filter="all"):
         results.sort(key=lambda m: (m.get("timestamp") or 0, m.get("date_iso") or "", m.get("time") or ""))
 
     if results:
+        _attach_league_ranks_to_matches(results)
         def _bg_snap(snap_list):
             try:
                 from calibration_tracker import record_prematch_snapshots
