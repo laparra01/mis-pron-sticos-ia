@@ -196,6 +196,13 @@
             </span>
         </div>
     </div>
+    <script>
+        // Respaldo aislado: garantiza que el splash nunca bloquee la vista aunque falle un script externo
+        setTimeout(function () {
+            var sp = document.getElementById('app-splash-screen');
+            if (sp) { sp.style.opacity = '0'; sp.style.pointerEvents = 'none'; setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 500); }
+        }, 2800);
+    </script>
 
 
     <!-- Top Navigation -->
@@ -7285,6 +7292,12 @@
                 if (qTitle) {
                     qTitle.className = "text-[10px] uppercase font-bold text-orange-400 tracking-wider flex items-center gap-1 mb-2";
                     const spn = qTitle.querySelector('span');
+                    if (spn) spn.innerText = "Desglose: Cuartos, Mitades y Juego Completo (NBA)";
+                }
+                qGrid.className = "grid grid-cols-3 sm:grid-cols-6 gap-2 text-center font-mono";
+                qGrid.innerHTML = [
+                    cellHtml('1Q', b.q1, 'text-emerald-400'),
+                    cellHtml('2Q', b.q2, 'text-cyan-400'),
                     cellHtml('1ª Mitad', b.first_half, 'text-amber-400'),
                     cellHtml('3Q', b.q3, 'text-purple-400'),
                     cellHtml('4Q', b.q4, 'text-rose-400'),
