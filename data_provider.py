@@ -4749,7 +4749,7 @@ def fetch_espn_soccer_event_1t_goals(
 
 
 def _compute_football_1t_summary(h2h_data: dict) -> None:
-    """Calcula estadísticas resumidas del Primer Tiempo (1T) para UI y análisis."""
+    """Calcula estadísticas resumidas de 1er Tiempo (1T) y 2do Tiempo (2T) para UI y análisis."""
     if not isinstance(h2h_data, dict):
         return
 
@@ -4762,6 +4762,12 @@ def _compute_football_1t_summary(h2h_data: dict) -> None:
         sum_ag = sum(int(m["ht_opp"]) for m in valid)
         over05 = sum(1 for m in valid if (int(m["ht_team"]) + int(m["ht_opp"])) >= 1)
         scored_games = sum(1 for m in valid if int(m["ht_team"]) >= 1)
+        valid_2t = [m for m in valid if m.get("ht2_team") is not None and m.get("ht2_opp") is not None]
+        n2 = float(len(valid_2t)) if valid_2t else 1.0
+        sum_2t_for = sum(int(m["ht2_team"]) for m in valid_2t) if valid_2t else 0
+        sum_2t_ag = sum(int(m["ht2_opp"]) for m in valid_2t) if valid_2t else 0
+        over05_2t = sum(1 for m in valid_2t if (int(m["ht2_team"]) + int(m["ht2_opp"])) >= 1)
+        scored_2t_games = sum(1 for m in valid_2t if int(m["ht2_team"]) >= 1)
         return {
             "sum_for": sum_for,
             "sum_against": sum_ag,
@@ -4770,6 +4776,13 @@ def _compute_football_1t_summary(h2h_data: dict) -> None:
             "avg_total": round((sum_for + sum_ag) / n, 2),
             "over05": over05,
             "scored_games": scored_games,
+            "sum_2t_for": sum_2t_for,
+            "sum_2t_against": sum_2t_ag,
+            "avg_2t_for": round(sum_2t_for / n2, 2) if valid_2t else 0.0,
+            "avg_2t_against": round(sum_2t_ag / n2, 2) if valid_2t else 0.0,
+            "avg_2t_total": round((sum_2t_for + sum_2t_ag) / n2, 2) if valid_2t else 0.0,
+            "over05_2t": over05_2t,
+            "scored_2t_games": scored_2t_games,
             "sample": len(valid),
         }
 
@@ -4786,12 +4799,23 @@ def _compute_football_1t_summary(h2h_data: dict) -> None:
         tot_a = sum(int(m["ht_away"]) for m in dir_valid)
         over05_d = sum(1 for m in dir_valid if (int(m["ht_home"]) + int(m["ht_away"])) >= 1)
         btts_1t = sum(1 for m in dir_valid if int(m["ht_home"]) >= 1 and int(m["ht_away"]) >= 1)
+        dir_2t = [m for m in dir_valid if m.get("ht2_home") is not None and m.get("ht2_away") is not None]
+        nd2 = float(len(dir_2t)) if dir_2t else 1.0
+        tot_2h = sum(int(m["ht2_home"]) for m in dir_2t) if dir_2t else 0
+        tot_2a = sum(int(m["ht2_away"]) for m in dir_2t) if dir_2t else 0
+        over05_2t_d = sum(1 for m in dir_2t if (int(m["ht2_home"]) + int(m["ht2_away"])) >= 1)
+        btts_2t = sum(1 for m in dir_2t if int(m["ht2_home"]) >= 1 and int(m["ht2_away"]) >= 1)
         dir_stat = {
             "avg_home": round(tot_h / nd, 2),
             "avg_away": round(tot_a / nd, 2),
             "avg_total": round((tot_h + tot_a) / nd, 2),
             "over05": over05_d,
             "btts_1t": btts_1t,
+            "avg_2t_home": round(tot_2h / nd2, 2) if dir_2t else 0.0,
+            "avg_2t_away": round(tot_2a / nd2, 2) if dir_2t else 0.0,
+            "avg_2t_total": round((tot_2h + tot_2a) / nd2, 2) if dir_2t else 0.0,
+            "over05_2t": over05_2t_d,
+            "btts_2t": btts_2t,
             "sample": len(dir_valid),
         }
 
@@ -4852,6 +4876,16 @@ def _populate_football_h2h_with_1t(h2h_data: dict, home_name: str, away_name: st
             item["ht_away"] = a1
             item["ht_score"] = f"{h1} - {a1}"
             item["ht_total"] = h1 + a1
+            ft_h = item.get("home_score")
+            ft_a = item.get("away_score")
+            has_2t = (ft_h is not None and ft_a is not None)
+            if has_2t:
+                h2 = max(0, int(ft_h) - h1)
+                a2 = max(0, int(ft_a) - a1)
+                item["ht2_home"] = h2
+                item["ht2_away"] = a2
+                item["ht2_score"] = f"{h2} - {a2}"
+                item["ht2_total"] = h2 + a2
             if target_name is not None:
                 m_home = item.get("match_home") or ""
                 m_away = item.get("match_away") or ""
@@ -4864,6 +4898,9 @@ def _populate_football_h2h_with_1t(h2h_data: dict, home_name: str, away_name: st
                     is_target_home = ("local" in venue)
                 item["ht_team"] = h1 if is_target_home else a1
                 item["ht_opp"] = a1 if is_target_home else h1
+                if has_2t:
+                    item["ht2_team"] = h2 if is_target_home else a2
+                    item["ht2_opp"] = a2 if is_target_home else h2
 
     _apply_bucket(h2h_data.get("home_last_5"), target_name=home_name)
     _apply_bucket(h2h_data.get("away_last_5"), target_name=away_name)

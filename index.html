@@ -40,6 +40,10 @@
     <!-- html2canvas para compartir foto de la Matriz en WhatsApp -->
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <style>
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
         html {
             font-size: 14.5px;
             font-family: 'Calibri', 'Segoe UI', Candara, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -85,7 +89,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen pb-16">
+<body class="min-h-screen pb-16 overflow-x-hidden">
 
     <!-- ============================================================== -->
     <!-- PANTALLA DE CARGA INICIAL (SPLASH SCREEN NATIVA PICKS 90 GT)  -->
@@ -831,29 +835,19 @@
                             </span>
                         </div>
 
-                        <div class="grid {% if m.sport in ['football', 'nba', 'nhl'] %}grid-cols-6{% else %}grid-cols-5{% endif %} gap-1 sm:gap-2">
-                            <button onclick="openAiModal('{{ m.id }}', 'picks')" title="Picks (Pronósticos)" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-emerald-950/70 text-emerald-400 border border-gray-700/80 hover:border-emerald-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">🎯</span>
+                        <div class="grid grid-cols-4 gap-1.5 text-[10.5px] font-bold">
+                            <button onclick="openAiModal('{{ m.id }}', 'picks')" title="Picks y Semáforo" class="py-2 px-1.5 bg-gray-800/90 hover:bg-emerald-950/70 text-emerald-400 border border-gray-700/80 hover:border-emerald-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>🎯</span><span class="truncate">Picks</span>
                             </button>
-                            <button onclick="openAiModal('{{ m.id }}', 'quick')" title="Mercados Rápidos (1T / 1Q / 1P)" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-amber-950/70 text-amber-400 border border-gray-700/80 hover:border-amber-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">⚡</span>
+                            <button onclick="openAiModal('{{ m.id }}', 'halves')" title="Goles 1T / 2T y Mercados Rápidos" class="py-2 px-1.5 bg-gray-800/90 hover:bg-amber-950/70 text-amber-300 border border-gray-700/80 hover:border-amber-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>⏱️</span><span class="truncate">1T/2T</span>
                             </button>
-                            <button onclick="openAiModal('{{ m.id }}', 'h2h')" title="Historial H2H y Estadísticas" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-cyan-950/70 text-cyan-400 border border-gray-700/80 hover:border-cyan-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">📊</span>
+                            <button onclick="openAiModal('{{ m.id }}', 'h2h')" title="Historial H2H" class="py-2 px-1.5 bg-gray-800/90 hover:bg-cyan-950/70 text-cyan-400 border border-gray-700/80 hover:border-cyan-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>📊</span><span class="truncate">H2H</span>
                             </button>
-                            <button onclick="openAiModal('{{ m.id }}', 'gemini')" title="Análisis Deportivo Google Gemini" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-purple-950/70 text-purple-400 border border-gray-700/80 hover:border-purple-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">🧠</span>
+                            <button onclick="openAiModal('{{ m.id }}', 'momentum')" title="Momentum en Vivo, Matriz e IA" class="py-2 px-1.5 bg-gray-800/90 hover:bg-purple-950/70 text-purple-300 border border-gray-700/80 hover:border-purple-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>📈</span><span class="truncate">Vivo/IA</span>
                             </button>
-                            {% if m.sport in ['football', 'nba', 'nhl'] %}
-                            <button onclick="openAiModal('{{ m.id }}', 'matrix')" title="Matriz Cuantitativa Top 10" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-indigo-950/70 text-indigo-400 border border-gray-700/80 hover:border-indigo-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">🔢</span>
-                            </button>
-                            {% endif %}
-                            {% if m.sport in ['football', 'nba', 'nhl'] %}
-                            <button onclick="openAiModal('{{ m.id }}', 'momentum')" title="Gráfico de Momentum y Presión Ofensiva" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-teal-950/70 text-teal-400 border border-gray-700/80 hover:border-teal-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">📈</span>
-                            </button>
-                            {% endif %}
                         </div>
                     </div>
 
@@ -1107,43 +1101,21 @@
                                 </div>
                             </div>
 
-                            <!-- Probabilidad de Gol por Equipo (Al menos 1 Gol) -->
-                            <div class="grid grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 font-mono text-[11px]">
-                                <div class="bg-gray-950/80 border border-blue-900/40 rounded-xl p-2 flex items-center justify-between gap-1.5 shadow-xs" title="Probabilidad de que {{ m.home_team }} anote por lo menos un gol">
-                                    <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="text-blue-400 text-xs shrink-0">⚽</span>
-                                        <span class="text-gray-300 font-sans text-[10.5px] sm:text-[11px] truncate">{{ m.home_team }} anota:</span>
-                                    </div>
-                                    <span class="font-bold text-blue-400 shrink-0 text-xs">{{ m.prediction.prob_home_score or m.prediction.home_team_over_05 or 75.0 }}%</span>
-                                </div>
-                                <div class="bg-gray-950/80 border border-rose-900/40 rounded-xl p-2 flex items-center justify-between gap-1.5 shadow-xs" title="Probabilidad de que {{ m.away_team }} anote por lo menos un gol">
-                                    <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="text-rose-400 text-xs shrink-0">⚽</span>
-                                        <span class="text-gray-300 font-sans text-[10.5px] sm:text-[11px] truncate">{{ m.away_team }} anota:</span>
-                                    </div>
-                                    <span class="font-bold text-rose-400 shrink-0 text-xs">{{ m.prediction.prob_away_score or m.prediction.away_team_over_05 or 65.0 }}%</span>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2 mt-2 text-center">
-                                <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 sm:p-2 rounded-lg" title="Más de 1.5 Goles">
-                                    <span class="text-[9.5px] sm:text-[10px] text-gray-400 flex items-center justify-center gap-1 mb-0.5"><span>⚽</span><span>+1.5</span></span>
-                                    <span class="text-[11px] sm:text-xs font-bold text-cyan-400 font-mono">{{ m.prediction.prob_over_15 }}%</span>
-                                </div>
-                                <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 sm:p-2 rounded-lg" title="Más de 2.5 Goles">
-                                    <span class="text-[9.5px] sm:text-[10px] text-gray-400 flex items-center justify-center gap-1 mb-0.5"><span>⚽</span><span>+2.5</span></span>
+                            <div class="grid grid-cols-4 gap-1.5 mt-3 text-center">
+                                <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 rounded-lg" title="Más de 2.5 Goles">
+                                    <span class="text-[9.5px] text-gray-400 block">+2.5 Goles</span>
                                     <span class="text-[11px] sm:text-xs font-bold text-emerald-400 font-mono">{{ m.prediction.prob_over_25 }}%</span>
                                 </div>
-                                <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 sm:p-2 rounded-lg" title="Ambos Equipos Anotan">
-                                    <span class="text-[9.5px] sm:text-[10px] text-gray-400 flex items-center justify-center gap-1 mb-0.5"><span>⚽</span><span>Ambos</span></span>
-                                    <span class="text-[11px] sm:text-xs font-bold text-gray-300 font-mono">{{ m.prediction.prob_btts }}%</span>
+                                <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 rounded-lg" title="Ambos Equipos Anotan">
+                                    <span class="text-[9.5px] text-gray-400 block">Ambos</span>
+                                    <span class="text-[11px] sm:text-xs font-bold text-gray-200 font-mono">{{ m.prediction.prob_btts }}%</span>
                                 </div>
-                                <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 sm:p-2 rounded-lg" title="Córners proyectados por IA">
-                                    <span class="text-[9.5px] sm:text-[10px] text-cyan-400 flex items-center justify-center gap-1 mb-0.5"><span>🚩</span><span>Córners</span></span>
+                                <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 rounded-lg" title="Córners proyectados">
+                                    <span class="text-[9.5px] text-cyan-400 block">🚩 Córners</span>
                                     <span class="text-[11px] sm:text-xs font-bold text-cyan-300 font-mono">{{ m.prediction.projected_corners or 9.5 }}</span>
                                 </div>
-                                <div class="col-span-2 sm:col-span-1 bg-gray-950/60 border border-gray-800/80 p-1.5 sm:p-2 rounded-lg" title="Marcador más probable">
-                                    <span class="text-[9.5px] sm:text-[10px] text-amber-400 flex items-center justify-center gap-1 mb-0.5"><span>🎯</span><span>Marcador</span></span>
+                                <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 rounded-lg" title="Marcador más probable">
+                                    <span class="text-[9.5px] text-amber-400 block">🎯 Top</span>
                                     <span class="text-[11px] sm:text-xs font-bold text-amber-400 font-mono">{{ m.prediction.top_scores[0].score }}</span>
                                 </div>
                             </div>
@@ -1178,32 +1150,6 @@
                                     <span class="text-xs font-bold text-cyan-400 font-mono">{% if m.prediction.puck_line_home > 0 %}+{% endif %}{{ m.prediction.puck_line_home }}</span>
                                 </div>
                             </div>
-
-                            {% if m.prediction.quarters_breakdown %}
-                            <div class="bg-gray-950/70 border border-sky-900/40 rounded-xl p-2.5 mt-3">
-                                <span class="text-[10px] uppercase font-bold text-sky-400 tracking-wider block mb-1">
-                                    Periodos & Regulación 60' (NHL):
-                                </span>
-                                <div class="grid grid-cols-4 gap-1 text-center text-[10px] font-mono">
-                                    <div class="bg-gray-900 p-1 rounded">
-                                        <span class="text-gray-400 block">1P</span>
-                                        <span class="font-bold text-emerald-400 truncate block">{{ m.prediction.quarters_breakdown.q1.predicted_winner }}</span>
-                                    </div>
-                                    <div class="bg-gray-900 p-1 rounded">
-                                        <span class="text-gray-400 block">2P</span>
-                                        <span class="font-bold text-cyan-400 truncate block">{{ m.prediction.quarters_breakdown.q2.predicted_winner }}</span>
-                                    </div>
-                                    <div class="bg-gray-900 p-1 rounded">
-                                        <span class="text-gray-400 block">3P</span>
-                                        <span class="font-bold text-purple-400 truncate block">{{ m.prediction.quarters_breakdown.q3.predicted_winner }}</span>
-                                    </div>
-                                    <div class="bg-gray-900 p-1 rounded" title="Probabilidad de empate en 60' y prórroga 3v3">
-                                        <span class="text-gray-400 block">OT 60'</span>
-                                        <span class="text-sky-400 font-bold">{{ m.prediction.prob_draw_reg }}%</span>
-                                    </div>
-                                </div>
-                            </div>
-                            {% endif %}
                             {% else %}
                             <!-- NBA Pre-Match Info -->
                             <div class="space-y-1 mt-3">
@@ -1216,7 +1162,7 @@
                                     <div class="bg-rose-500 prob-bar-fill" style="width: {{ m.prediction.prob_away }}%"></div>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+                            <div class="grid grid-cols-3 gap-2 mt-3 text-center">
                                 <div class="bg-gray-950/60 border border-gray-800/80 p-2 rounded-lg">
                                     <span class="text-[10px] text-gray-400 block">Total Puntos</span>
                                     <span class="text-xs font-bold text-orange-400">{{ m.prediction.total_points }} pts</span>
@@ -1230,33 +1176,6 @@
                                     <span class="text-xs font-bold text-cyan-400 font-mono">{{ m.prediction.spread_home }}</span>
                                 </div>
                             </div>
-
-                            <!-- Desglose de Cuartos Pre-Match (NBA) -->
-                            {% if m.prediction.quarters_breakdown %}
-                            <div class="bg-gray-950/70 border border-gray-800/80 rounded-xl p-2.5 mt-3">
-                                <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider block mb-1">
-                                    Ganador por Cuartos & Mitades:
-                                </span>
-                                <div class="grid grid-cols-4 gap-1 text-center text-[10px] font-mono">
-                                    <div class="bg-gray-900 p-1 rounded">
-                                        <span class="text-gray-400 block">1Q</span>
-                                        <span class="font-bold text-emerald-400">{{ m.prediction.quarters_breakdown.q1.predicted_winner }}</span>
-                                    </div>
-                                    <div class="bg-gray-900 p-1 rounded">
-                                        <span class="text-gray-400 block">1ª Mitad</span>
-                                        <span class="font-bold text-emerald-400">{{ m.prediction.quarters_breakdown.first_half.predicted_winner }}</span>
-                                    </div>
-                                    <div class="bg-gray-900 p-1 rounded">
-                                        <span class="text-gray-400 block">2ª Mitad</span>
-                                        <span class="font-bold text-cyan-400">{{ m.prediction.quarters_breakdown.second_half.predicted_winner }}</span>
-                                    </div>
-                                    <div class="bg-gray-900 p-1 rounded" title="Los cuartos individuales Q2, Q3 y Q4 se recalculan en vivo">
-                                        <span class="text-gray-400 block">Q2 - Q4</span>
-                                        <span class="text-orange-400 font-bold">⏳ Al Jugar</span>
-                                    </div>
-                                </div>
-                            </div>
-                            {% endif %}
                             {% endif %}
                         </div>
                     </div>
@@ -1276,24 +1195,19 @@
                             </span>
                         </div>
 
-                        <div class="grid {% if m.sport in ['football', 'nba', 'nhl'] %}grid-cols-5{% else %}grid-cols-4{% endif %} gap-1 sm:gap-2">
-                            <button onclick="openAiModal('{{ m.id }}', 'picks')" title="Picks (Pronósticos)" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-emerald-950/70 text-emerald-400 border border-gray-700/80 hover:border-emerald-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">🎯</span>
+                        <div class="grid grid-cols-4 gap-1.5 text-[10.5px] font-bold">
+                            <button onclick="openAiModal('{{ m.id }}', 'picks')" title="Picks y Semáforo" class="py-2 px-1.5 bg-gray-800/90 hover:bg-emerald-950/70 text-emerald-400 border border-gray-700/80 hover:border-emerald-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>🎯</span><span class="truncate">Picks</span>
                             </button>
-                            <button onclick="openAiModal('{{ m.id }}', 'quick')" title="Mercados Rápidos (1T / 1Q / 1P)" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-amber-950/70 text-amber-400 border border-gray-700/80 hover:border-amber-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">⚡</span>
+                            <button onclick="openAiModal('{{ m.id }}', 'halves')" title="Goles 1T / 2T y Mercados Rápidos" class="py-2 px-1.5 bg-gray-800/90 hover:bg-amber-950/70 text-amber-300 border border-gray-700/80 hover:border-amber-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>⏱️</span><span class="truncate">1T/2T</span>
                             </button>
-                            <button onclick="openAiModal('{{ m.id }}', 'h2h')" title="Historial H2H y Estadísticas" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-cyan-950/70 text-cyan-400 border border-gray-700/80 hover:border-cyan-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">📊</span>
+                            <button onclick="openAiModal('{{ m.id }}', 'h2h')" title="Historial H2H" class="py-2 px-1.5 bg-gray-800/90 hover:bg-cyan-950/70 text-cyan-400 border border-gray-700/80 hover:border-cyan-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>📊</span><span class="truncate">H2H</span>
                             </button>
-                            <button onclick="openAiModal('{{ m.id }}', 'gemini')" title="Análisis Google Gemini AI" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-purple-950/70 text-purple-400 border border-gray-700/80 hover:border-purple-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">🧠</span>
+                            <button onclick="openAiModal('{{ m.id }}', 'deep')" title="IA Gemini y Matriz Top 10" class="py-2 px-1.5 bg-gray-800/90 hover:bg-purple-950/70 text-purple-300 border border-gray-700/80 hover:border-purple-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>🧠</span><span class="truncate">Profundo</span>
                             </button>
-                            {% if m.sport in ['football', 'nba', 'nhl'] %}
-                            <button onclick="openAiModal('{{ m.id }}', 'matrix')" title="Matriz Cuantitativa Top 10" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-indigo-950/70 text-indigo-400 border border-gray-700/80 hover:border-indigo-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">🔢</span>
-                            </button>
-                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -1549,74 +1463,200 @@
                 </button>
             </div>
 
-            <!-- Modal Sub-Navigation Tabs (Solo Íconos para Evitar Desbordamiento) -->
-            <div class="flex items-center justify-around sm:justify-start px-2 sm:px-6 pt-2.5 border-b border-gray-800 bg-gray-950/70 gap-2 sm:gap-6 text-sm font-bold overflow-x-auto no-scrollbar">
-                <button onclick="switchModalTab('picks')" id="modal-tab-btn-picks" class="pb-2.5 px-3 sm:px-4 border-b-2 border-emerald-500 text-emerald-400 flex items-center justify-center transition cursor-pointer hover:scale-110" title="🎯 Picks (Pronósticos y Probabilidades)">
-                    <span class="text-base sm:text-lg">🎯</span>
+            <!-- Modal Sub-Navigation Tabs (4 Pestañas Claras y Sin Saturación) -->
+            <div class="grid grid-cols-4 px-2 sm:px-6 pt-2 border-b border-gray-800 bg-gray-950/80 gap-1 sm:gap-3 text-[11px] sm:text-xs font-bold">
+                <button onclick="switchModalTab('picks')" id="modal-tab-btn-picks" class="pb-2.5 px-2 sm:px-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="Picks y Semáforo de Mercados">
+                    <span>🎯</span><span>Picks</span>
                 </button>
-                <button onclick="switchModalTab('quick')" id="modal-tab-btn-quick" class="pb-2.5 px-3 sm:px-4 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center transition cursor-pointer hover:scale-110" title="⚡ Mercados Rápidos (1T / 1Q / 1P)">
-                    <span class="text-base sm:text-lg">⚡</span>
+                <button onclick="switchModalTab('halves')" id="modal-tab-btn-halves" class="pb-2.5 px-2 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="Goles 1T y 2T + Mercados Rápidos">
+                    <span>⏱️</span><span>1T / 2T</span>
                 </button>
-                <button onclick="switchModalTab('h2h')" id="modal-tab-btn-h2h" class="pb-2.5 px-3 sm:px-4 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center transition cursor-pointer hover:scale-110" title="📊 Historial H2H y Estadísticas">
-                    <span class="text-base sm:text-lg">📊</span>
+                <button onclick="switchModalTab('h2h')" id="modal-tab-btn-h2h" class="pb-2.5 px-2 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="Últimos 5 Partidos y Cara a Cara">
+                    <span>📊</span><span>H2H</span>
                 </button>
-                <button onclick="switchModalTab('gemini')" id="modal-tab-btn-gemini" class="pb-2.5 px-3 sm:px-4 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center transition cursor-pointer hover:scale-110" title="🧠 Análisis Google Gemini AI">
-                    <span class="text-base sm:text-lg">🧠</span>
-                </button>
-                <button onclick="switchModalTab('matrix')" id="modal-tab-btn-matrix" class="pb-2.5 px-3 sm:px-4 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center transition cursor-pointer hover:scale-110" title="🔢 Matriz Cuantitativa Top 10">
-                    <span class="text-base sm:text-lg">🔢</span>
-                </button>
-                <button onclick="switchModalTab('momentum')" id="modal-tab-btn-momentum" class="pb-2.5 px-3 sm:px-4 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center transition cursor-pointer hover:scale-110" title="📈 Momentum y Presión Ofensiva">
-                    <span class="text-base sm:text-lg">📈</span>
+                <button onclick="switchModalTab('deep')" id="modal-tab-btn-deep" class="pb-2.5 px-2 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="IA Gemini, Matriz Top 10 y Momentum">
+                    <span>🧠</span><span>Profundo</span>
                 </button>
             </div>
 
             <!-- Modal Scrollable Body -->
-            <div class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1 text-xs">
+            <div class="p-3.5 sm:p-5 overflow-y-auto space-y-3.5 flex-1 text-xs">
 
                 <!-- Alerta Contextual Global: Cierre de Temporada / Playoffs / Recta Final -->
                 <div id="modal-season-phase-banner"></div>
                 <!-- Alerta de Bajas / Lesionados y Calidad de Datos -->
                 <div id="modal-injuries-banner" class="hidden"></div>
 
-                <!-- SECCIÓN TAB 1: PRONÓSTICOS DETALLADOS -->
-                <div id="modal-content-picks" class="space-y-4">
-                    <!-- Cabecera de la Pestaña Picks con Confianza del Modelo -->
+                <!-- SECCIÓN TAB 1: PRONÓSTICOS DETALLADOS (LIMPIA Y ENFOCADA) -->
+                <div id="modal-content-picks" class="space-y-3.5">
+                    <!-- Cabecera compacta con Confianza del Modelo -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-1 gap-2">
                         <div>
                             <h4 class="font-bold text-sm text-white flex items-center gap-2">
                                 <span class="text-emerald-400">🎯</span>
-                                Dossier Cuantitativo y Pronósticos Estratégicos
+                                Pronóstico Principal & Señales Clave
                             </h4>
-                            <p class="text-gray-400 text-[11px]">Modelado probabilístico multivariado: BetBuilder correlacionado, semáforo de confianza, timing de goles y alertas de mercados trampa.</p>
+                            <p class="text-gray-400 text-[11px]">Resumen directo del modelo. Toca los apartados inferiores para ver BetBuilder, árbitro y lista completa.</p>
                         </div>
                         <div id="picks-confidence-badge" class="shrink-0"></div>
                     </div>
 
-                    <!-- 1. BetBuilder / Creador de Jugada del Partido (Same-Game Parlay) -->
-                    <div id="picks-betbuilder-container"></div>
-
-                    <!-- 2. Semáforo de Mercados & Mercados Trampa (A Evitar) -->
+                    <!-- 1. Semáforo de Mercados (Siempre visible arriba) -->
                     <div id="picks-traffic-light-container"></div>
 
-                    <!-- 3. Radar de Timing de Gol (1T vs 2T & Tramos Calientes) -->
-                    <div id="picks-timing-container"></div>
-
-                    <!-- 4. Panel de Análisis Arbitral Oficial (Fútbol) -->
-                    <div id="modal-referee-container"></div>
-
-                    <!-- 5. Panel de Probabilidad de Goles por Equipo (Over 0.5) -->
+                    <!-- 2. Panel de Probabilidad de Goles por Equipo -->
                     <div id="modal-team-goals-container"></div>
 
-                    <!-- 6. Desglose Detallado de Mercados Cuantitativos (Vertical Stack) -->
-                    <div id="modal-picks-grid">
-                        <!-- Generado dinámicamente -->
-                    </div>
+                    <!-- 3. BetBuilder / Parleys Sugeridos (Acordeón) -->
+                    <details class="group bg-gray-950/60 border border-gray-800/90 rounded-2xl overflow-hidden">
+                        <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer select-none text-xs font-bold text-cyan-300 hover:bg-gray-900/60 transition list-none">
+                            <span class="flex items-center gap-2"><span>🧩</span><span>BetBuilder & Jugadas Combinadas del Partido</span></span>
+                            <span class="text-[10px] font-mono text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="p-3 pt-1 border-t border-gray-800/60">
+                            <div id="picks-betbuilder-container"></div>
+                        </div>
+                    </details>
+
+                    <!-- 4. Timing de Gol + Árbitro (Acordeón) -->
+                    <details class="group bg-gray-950/60 border border-gray-800/90 rounded-2xl overflow-hidden">
+                        <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer select-none text-xs font-bold text-amber-300 hover:bg-gray-900/60 transition list-none">
+                            <span class="flex items-center gap-2"><span>⏱️</span><span>Radar de Timing (1T vs 2T) & Perfil Arbitral</span></span>
+                            <span class="text-[10px] font-mono text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="p-3 pt-2 border-t border-gray-800/60 space-y-3">
+                            <div id="picks-timing-container"></div>
+                            <div id="modal-referee-container"></div>
+                        </div>
+                    </details>
+
+                    <!-- 5. Todos los Mercados Cuantitativos (Acordeón) -->
+                    <details class="group bg-gray-950/60 border border-gray-800/90 rounded-2xl overflow-hidden">
+                        <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer select-none text-xs font-bold text-emerald-300 hover:bg-gray-900/60 transition list-none">
+                            <span class="flex items-center gap-2"><span>📋</span><span>Ver Todos los Mercados y Probabilidades</span></span>
+                            <span class="text-[10px] font-mono text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="p-3 pt-2 border-t border-gray-800/60">
+                            <div id="modal-picks-grid"></div>
+                        </div>
+                    </details>
                 </div>
 
-                <!-- SECCIÓN TAB: MERCADOS RÁPIDOS (1T / 1Q / 1P) -->
-                <div id="modal-content-quick" class="hidden space-y-4">
-                    <!-- Generado dinámicamente por renderModalQuickMarkets(match) -->
+                <!-- SECCIÓN TAB 2: PESTAÑA DEDICADA 1T / 2T Y MERCADOS RÁPIDOS -->
+                <div id="modal-content-halves" class="hidden space-y-4">
+                    <!-- Tabla de Goles en Primer Tiempo (1T) y Segundo Tiempo (2T) — Últimos 5 y H2H Directo (Fútbol) -->
+                    <div id="h2h-football-1t-card" class="hidden bg-gradient-to-br from-emerald-950/30 via-gray-900/95 to-cyan-950/20 border border-emerald-500/40 rounded-2xl p-3 sm:p-4 space-y-3 shadow-md shadow-emerald-950/20">
+                        <div class="flex items-center justify-between pb-2 border-b border-gray-800/80 flex-wrap gap-1.5">
+                            <div>
+                                <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5 uppercase tracking-wide">
+                                    <span class="text-base">⏱️</span>
+                                    <span>Goles por Mitad: 1er Tiempo (1T) y 2do Tiempo (2T)</span>
+                                </span>
+                                <p class="text-[10.5px] text-gray-400 mt-0.5">Goles a favor y en contra en cada tiempo (GF-GC) en los últimos 5 juegos y los 5 H2H directos.</p>
+                            </div>
+                            <span id="h2h-1t-badge" class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-mono font-bold tracking-wider">
+                                HISTORIAL REAL 1T / 2T
+                            </span>
+                        </div>
+
+                        <!-- Tablas Últimos 5 por Equipo (1T y 2T) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                            <!-- Local 1T / 2T -->
+                            <div class="bg-gray-950/85 border border-gray-800/90 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-inner">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <span class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span>
+                                        <span id="h2h-1t-home-name" class="font-bold text-blue-300 text-xs truncate">Local</span>
+                                    </div>
+                                    <div id="h2h-1t-home-kpis" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse text-[10.5px] sm:text-[11px] font-mono">
+                                        <thead>
+                                            <tr class="text-[9.5px] uppercase text-gray-400 border-b border-gray-800">
+                                                <th class="py-1 pr-2 font-semibold">Fecha</th>
+                                                <th class="py-1 pr-2 font-semibold">Rival</th>
+                                                <th class="py-1 px-1.5 text-center font-semibold text-emerald-300">1T</th>
+                                                <th class="py-1 px-1.5 text-center font-semibold text-cyan-300">2T</th>
+                                                <th class="py-1 pl-1.5 text-right font-semibold">Final</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="h2h-1t-home-tbody" class="divide-y divide-gray-800/60"></tbody>
+                                        <tfoot id="h2h-1t-home-tfoot" class="border-t border-gray-700/80 bg-gray-900/60"></tfoot>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Visitante 1T / 2T -->
+                            <div class="bg-gray-950/85 border border-gray-800/90 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-inner">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+                                        <span id="h2h-1t-away-name" class="font-bold text-rose-300 text-xs truncate">Visitante</span>
+                                    </div>
+                                    <div id="h2h-1t-away-kpis" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse text-[10.5px] sm:text-[11px] font-mono">
+                                        <thead>
+                                            <tr class="text-[9.5px] uppercase text-gray-400 border-b border-gray-800">
+                                                <th class="py-1 pr-2 font-semibold">Fecha</th>
+                                                <th class="py-1 pr-2 font-semibold">Rival</th>
+                                                <th class="py-1 px-1.5 text-center font-semibold text-emerald-300">1T</th>
+                                                <th class="py-1 px-1.5 text-center font-semibold text-cyan-300">2T</th>
+                                                <th class="py-1 pl-1.5 text-right font-semibold">Final</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="h2h-1t-away-tbody" class="divide-y divide-gray-800/60"></tbody>
+                                        <tfoot id="h2h-1t-away-tfoot" class="border-t border-gray-700/80 bg-gray-900/60"></tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabla Últimos 5 Enfrentamientos Directos (H2H 1T y 2T) -->
+                        <div class="bg-gray-950/85 border border-gray-800/90 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-inner">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+                                    <span>🤝</span>
+                                    <span>Últimos 5 Enfrentamientos Directos (1T vs 2T)</span>
+                                </span>
+                                <div id="h2h-1t-direct-kpis" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-[10.5px] sm:text-[11px] font-mono">
+                                    <thead>
+                                        <tr class="text-[9.5px] uppercase text-gray-400 border-b border-gray-800">
+                                            <th class="py-1 pr-2 font-semibold">Fecha</th>
+                                            <th class="py-1 pr-2 font-semibold">Local</th>
+                                            <th class="py-1 px-1.5 text-center font-semibold text-emerald-300">1T</th>
+                                            <th class="py-1 px-1.5 text-center font-semibold text-cyan-300">2T</th>
+                                            <th class="py-1 px-2 font-semibold">Visitante</th>
+                                            <th class="py-1 pl-1.5 text-right font-semibold">Final</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="h2h-1t-direct-tbody" class="divide-y divide-gray-800/60"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="halves-no-football-msg" class="hidden bg-gray-950/70 border border-gray-800 rounded-2xl p-4 text-center text-gray-400 text-xs">
+                        Cargando o sin desglose oficial por mitad (1T/2T) para esta competición. Puedes consultar las proyecciones rápidas abajo.
+                    </div>
+
+                    <!-- Mercados Rápidos (Colapsable en Fútbol; abierto por defecto en NBA/NHL) -->
+                    <details id="halves-quick-details" class="group bg-gray-950/60 border border-gray-800/90 rounded-2xl overflow-hidden">
+                        <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer select-none text-xs font-bold text-amber-300 hover:bg-gray-900/60 transition list-none">
+                            <span class="flex items-center gap-2"><span>⚡</span><span>Proyecciones y Mercados Rápidos (1T / 1Q / 1P)</span></span>
+                            <span class="text-[10px] font-mono text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="p-3 pt-2 border-t border-gray-800/60">
+                            <div id="modal-content-quick" class="space-y-4">
+                                <!-- Generado dinámicamente por renderModalQuickMarkets(match) -->
+                            </div>
+                        </div>
+                    </details>
                 </div>
 
                 <!-- SECCIÓN TAB 2: HISTORIAL H2H -->
@@ -1782,98 +1822,6 @@
                         </div>
                     </div>
 
-                    <!-- Tabla de Goles en el Primer Tiempo (1T) — Últimos 5 Partidos por Equipo y H2H Directo (Fútbol) -->
-                    <div id="h2h-football-1t-card" class="hidden bg-gradient-to-br from-emerald-950/30 via-gray-900/95 to-cyan-950/20 border border-emerald-500/40 rounded-2xl p-3 sm:p-4 space-y-3 shadow-md shadow-emerald-950/20">
-                        <div class="flex items-center justify-between pb-2 border-b border-gray-800/80 flex-wrap gap-1.5">
-                            <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5 uppercase tracking-wide">
-                                <span class="text-base">⏱️</span>
-                                <span>Goles en el Primer Tiempo (1T) — Últimos 5 y H2H</span>
-                            </span>
-                            <span id="h2h-1t-badge" class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-mono font-bold tracking-wider">
-                                HISTORIAL REAL 1T
-                            </span>
-                        </div>
-
-                        <!-- Tablas Últimos 5 por Equipo -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                            <!-- Local 1T -->
-                            <div class="bg-gray-950/85 border border-gray-800/90 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-inner">
-                                <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span>
-                                        <span id="h2h-1t-home-name" class="font-bold text-blue-300 text-xs truncate">Local</span>
-                                    </div>
-                                    <div id="h2h-1t-home-kpis" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
-                                </div>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full text-left border-collapse text-[10.5px] sm:text-[11px] font-mono">
-                                        <thead>
-                                            <tr class="text-[9.5px] uppercase text-gray-400 border-b border-gray-800">
-                                                <th class="py-1 pr-2 font-semibold">Fecha</th>
-                                                <th class="py-1 pr-2 font-semibold">Rival</th>
-                                                <th class="py-1 px-1.5 text-center font-semibold text-emerald-300">1T (GF-GC)</th>
-                                                <th class="py-1 pl-1.5 text-right font-semibold">Final</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="h2h-1t-home-tbody" class="divide-y divide-gray-800/60"></tbody>
-                                        <tfoot id="h2h-1t-home-tfoot" class="border-t border-gray-700/80 bg-gray-900/60"></tfoot>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <!-- Visitante 1T -->
-                            <div class="bg-gray-950/85 border border-gray-800/90 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-inner">
-                                <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
-                                        <span id="h2h-1t-away-name" class="font-bold text-rose-300 text-xs truncate">Visitante</span>
-                                    </div>
-                                    <div id="h2h-1t-away-kpis" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
-                                </div>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full text-left border-collapse text-[10.5px] sm:text-[11px] font-mono">
-                                        <thead>
-                                            <tr class="text-[9.5px] uppercase text-gray-400 border-b border-gray-800">
-                                                <th class="py-1 pr-2 font-semibold">Fecha</th>
-                                                <th class="py-1 pr-2 font-semibold">Rival</th>
-                                                <th class="py-1 px-1.5 text-center font-semibold text-emerald-300">1T (GF-GC)</th>
-                                                <th class="py-1 pl-1.5 text-right font-semibold">Final</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="h2h-1t-away-tbody" class="divide-y divide-gray-800/60"></tbody>
-                                        <tfoot id="h2h-1t-away-tfoot" class="border-t border-gray-700/80 bg-gray-900/60"></tfoot>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Tabla Últimos 5 Enfrentamientos Directos (H2H 1T) -->
-                        <div class="bg-gray-950/85 border border-gray-800/90 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-inner">
-                            <div class="flex items-center justify-between gap-2 flex-wrap">
-                                <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-                                    <span>🤝</span>
-                                    <span>Últimos 5 Enfrentamientos Directos (Detalle 1T)</span>
-                                </span>
-                                <div id="h2h-1t-direct-kpis" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
-                            </div>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left border-collapse text-[10.5px] sm:text-[11px] font-mono">
-                                    <thead>
-                                        <tr class="text-[9.5px] uppercase text-gray-400 border-b border-gray-800">
-                                            <th class="py-1 pr-2 font-semibold">Fecha</th>
-                                            <th class="py-1 pr-2 font-semibold">Local</th>
-                                            <th class="py-1 px-1.5 text-center font-semibold text-emerald-300">1T</th>
-                                            <th class="py-1 px-2 font-semibold">Visitante</th>
-                                            <th class="py-1 px-1.5 text-center font-semibold text-cyan-300">Tot. 1T</th>
-                                            <th class="py-1 pl-1.5 text-right font-semibold">Final</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="h2h-1t-direct-tbody" class="divide-y divide-gray-800/60"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="space-y-4" id="modal-h2h-grid">
                         <!-- Sección 1: Últimos 5 Local -->
                         <div class="bg-gray-950/70 border border-gray-800 rounded-xl p-3 sm:p-4 shadow-sm">
@@ -1923,7 +1871,21 @@
                     </div>
                 </div>
 
-                <!-- SECCIÓN TAB 3: ANÁLISIS GOOGLE GEMINI AI -->
+                <!-- SECCIÓN TAB 4: ANÁLISIS PROFUNDO (IA GEMINI + MATRIZ TOP 10 + MOMENTUM) -->
+                <div id="modal-content-deep" class="hidden space-y-4">
+                    <div class="grid grid-cols-3 gap-1.5 bg-gray-950/90 p-1.5 rounded-xl border border-gray-800 text-[11px] font-bold">
+                        <button type="button" onclick="switchDeepSubTab('gemini')" id="deep-sub-btn-gemini" class="py-1.5 px-2 rounded-lg bg-purple-600/90 text-white flex items-center justify-center gap-1 transition cursor-pointer">
+                            <span>🧠</span><span>Análisis IA</span>
+                        </button>
+                        <button type="button" onclick="switchDeepSubTab('matrix')" id="deep-sub-btn-matrix" class="py-1.5 px-2 rounded-lg text-gray-400 hover:text-white flex items-center justify-center gap-1 transition cursor-pointer">
+                            <span>🔢</span><span>Matriz Top 10</span>
+                        </button>
+                        <button type="button" onclick="switchDeepSubTab('momentum')" id="deep-sub-btn-momentum" class="py-1.5 px-2 rounded-lg text-gray-400 hover:text-white flex items-center justify-center gap-1 transition cursor-pointer">
+                            <span>📈</span><span>Momentum</span>
+                        </button>
+                    </div>
+
+                <!-- SUB-SECCIÓN: ANÁLISIS GOOGLE GEMINI AI -->
                 <div id="modal-content-gemini" class="hidden space-y-4">
                     <!-- Banner de Estado de Gemini -->
                     <div id="modal-gemini-status-card" class="bg-gradient-to-r from-purple-950/60 to-blue-950/60 border border-purple-800/60 p-3.5 rounded-xl flex items-center justify-between gap-3">
@@ -2246,6 +2208,7 @@
                         </div>
                     </div>
                 </div>
+                </div><!-- /modal-content-deep -->
 
             </div>
 
@@ -2538,41 +2501,21 @@
                             <div class="bg-rose-500 prob-bar-fill" style="width: ${pAway}%"></div>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 font-mono text-[11px]">
-                        <div class="bg-gray-950/80 border border-blue-900/40 rounded-xl p-2 flex items-center justify-between gap-1.5 shadow-xs" title="Probabilidad de que ${m.home_team} anote por lo menos un gol">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="text-blue-400 text-xs shrink-0">⚽</span>
-                                <span class="text-gray-300 font-sans text-[10.5px] sm:text-[11px] truncate">${m.home_team} anota:</span>
-                            </div>
-                            <span class="font-bold text-blue-400 shrink-0 text-xs">${pHomeScore}%</span>
-                        </div>
-                        <div class="bg-gray-950/80 border border-rose-900/40 rounded-xl p-2 flex items-center justify-between gap-1.5 shadow-xs" title="Probabilidad de que ${m.away_team} anote por lo menos un gol">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="text-rose-400 text-xs shrink-0">⚽</span>
-                                <span class="text-gray-300 font-sans text-[10.5px] sm:text-[11px] truncate">${m.away_team} anota:</span>
-                            </div>
-                            <span class="font-bold text-rose-400 shrink-0 text-xs">${pAwayScore}%</span>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2 mt-2 text-center">
-                        <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 sm:p-2 rounded-lg" title="Más de 1.5 Goles">
-                            <span class="text-[9.5px] sm:text-[10px] text-gray-400 flex items-center justify-center gap-1 mb-0.5"><span>⚽</span><span>+1.5</span></span>
-                            <span class="text-[11px] sm:text-xs font-bold text-cyan-400 font-mono">${pOver15}%</span>
-                        </div>
-                        <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 sm:p-2 rounded-lg" title="Más de 2.5 Goles">
-                            <span class="text-[9.5px] sm:text-[10px] text-gray-400 flex items-center justify-center gap-1 mb-0.5"><span>⚽</span><span>+2.5</span></span>
+                    <div class="grid grid-cols-4 gap-1.5 mt-3 text-center">
+                        <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 rounded-lg" title="Más de 2.5 Goles">
+                            <span class="text-[9.5px] text-gray-400 block">+2.5 Goles</span>
                             <span class="text-[11px] sm:text-xs font-bold text-emerald-400 font-mono">${pOver25}%</span>
                         </div>
-                        <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 sm:p-2 rounded-lg" title="Ambos Equipos Anotan">
-                            <span class="text-[9.5px] sm:text-[10px] text-gray-400 flex items-center justify-center gap-1 mb-0.5"><span>⚽</span><span>Ambos</span></span>
-                            <span class="text-[11px] sm:text-xs font-bold text-gray-300 font-mono">${pBtts}%</span>
+                        <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 rounded-lg" title="Ambos Equipos Anotan">
+                            <span class="text-[9.5px] text-gray-400 block">Ambos</span>
+                            <span class="text-[11px] sm:text-xs font-bold text-gray-200 font-mono">${pBtts}%</span>
                         </div>
-                        <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 sm:p-2 rounded-lg" title="Córners proyectados por IA">
-                            <span class="text-[9.5px] sm:text-[10px] text-cyan-400 flex items-center justify-center gap-1 mb-0.5"><span>🚩</span><span>Córners</span></span>
+                        <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 rounded-lg" title="Córners proyectados">
+                            <span class="text-[9.5px] text-cyan-400 block">🚩 Córners</span>
                             <span class="text-[11px] sm:text-xs font-bold text-cyan-300 font-mono">${cornProj}</span>
                         </div>
-                        <div class="col-span-2 sm:col-span-1 bg-gray-950/60 border border-gray-800/80 p-1.5 sm:p-2 rounded-lg" title="Marcador más probable">
-                            <span class="text-[9.5px] sm:text-[10px] text-amber-400 flex items-center justify-center gap-1 mb-0.5"><span>🎯</span><span>Marcador</span></span>
+                        <div class="bg-gray-950/60 border border-gray-800/80 p-1.5 rounded-lg" title="Marcador más probable">
+                            <span class="text-[9.5px] text-amber-400 block">🎯 Top</span>
                             <span class="text-[11px] sm:text-xs font-bold text-amber-400 font-mono">${topScore}</span>
                         </div>
                     </div>
@@ -2587,35 +2530,6 @@
                 const pO55 = pred.prob_over_55 || 55;
                 const plNum = pred.puck_line_home !== undefined && pred.puck_line_home !== null ? pred.puck_line_home : -1.5;
                 const plTxt = Number(plNum) > 0 ? `+${plNum}` : `${plNum}`;
-                let perBreak = '';
-                if (pred.quarters_breakdown) {
-                    const q = pred.quarters_breakdown;
-                    perBreak = `
-                        <div class="bg-gray-950/70 border border-sky-900/40 rounded-xl p-2.5 mt-3">
-                            <span class="text-[10px] uppercase font-bold text-sky-400 tracking-wider block mb-1">
-                                Periodos & Regulación 60' (NHL):
-                            </span>
-                            <div class="grid grid-cols-4 gap-1 text-center text-[10px] font-mono">
-                                <div class="bg-gray-900 p-1 rounded">
-                                    <span class="text-gray-400 block">1P</span>
-                                    <span class="font-bold text-emerald-400 truncate block">${q.q1 ? (q.q1.predicted_winner || q.q1.winner) : '-'}</span>
-                                </div>
-                                <div class="bg-gray-900 p-1 rounded">
-                                    <span class="text-gray-400 block">2P</span>
-                                    <span class="font-bold text-cyan-400 truncate block">${q.q2 ? (q.q2.predicted_winner || q.q2.winner) : '-'}</span>
-                                </div>
-                                <div class="bg-gray-900 p-1 rounded">
-                                    <span class="text-gray-400 block">3P</span>
-                                    <span class="font-bold text-purple-400 truncate block">${q.q3 ? (q.q3.predicted_winner || q.q3.winner) : '-'}</span>
-                                </div>
-                                <div class="bg-gray-900 p-1 rounded" title="Probabilidad de empate en 60' y prórroga 3v3">
-                                    <span class="text-gray-400 block">OT 60'</span>
-                                    <span class="text-sky-400 font-bold">${pDReg}%</span>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
                 midContentHtml = `
                     <div class="space-y-1 mt-3">
                         <div class="flex justify-between text-[11px] text-gray-400 font-mono gap-2">
@@ -2646,7 +2560,6 @@
                             <span class="text-xs font-bold text-cyan-400 font-mono">${plTxt}</span>
                         </div>
                     </div>
-                    ${perBreak}
                 `;
             } else {
                 const pHome = pred.prob_home || 50;
@@ -2654,35 +2567,6 @@
                 const totPts = pred.total_points || 220;
                 const ouLine = pred.over_under_line || 'O 218.5';
                 const spread = pred.spread_home || '-3.5';
-                let qBreak = '';
-                if (pred.quarters_breakdown) {
-                    const q = pred.quarters_breakdown;
-                    qBreak = `
-                        <div class="bg-gray-950/70 border border-gray-800/80 rounded-xl p-2.5 mt-3">
-                            <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider block mb-1">
-                                Ganador por Cuartos & Mitades:
-                            </span>
-                            <div class="grid grid-cols-4 gap-1 text-center text-[10px] font-mono">
-                                <div class="bg-gray-900 p-1 rounded">
-                                    <span class="text-gray-400 block">1Q</span>
-                                    <span class="font-bold text-emerald-400">${q.q1 ? (q.q1.predicted_winner || q.q1.winner) : '-'}</span>
-                                </div>
-                                <div class="bg-gray-900 p-1 rounded">
-                                    <span class="text-gray-400 block">1ª Mitad</span>
-                                    <span class="font-bold text-emerald-400">${q.first_half ? (q.first_half.predicted_winner || q.first_half.winner) : '-'}</span>
-                                </div>
-                                <div class="bg-gray-900 p-1 rounded">
-                                    <span class="text-gray-400 block">2ª Mitad</span>
-                                    <span class="font-bold text-cyan-400">${q.second_half ? (q.second_half.predicted_winner || q.second_half.winner) : '-'}</span>
-                                </div>
-                                <div class="bg-gray-900 p-1 rounded" title="Los cuartos individuales Q2, Q3 y Q4 se recalculan en vivo">
-                                    <span class="text-gray-400 block">Q2 - Q4</span>
-                                    <span class="text-orange-400 font-bold">⏳ Al Jugar</span>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
                 midContentHtml = `
                     <div class="space-y-1 mt-3">
                         <div class="flex justify-between text-[11px] text-gray-400 font-mono gap-2">
@@ -2694,7 +2578,7 @@
                             <div class="bg-rose-500 prob-bar-fill" style="width: ${pAway}%"></div>
                         </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+                    <div class="grid grid-cols-3 gap-2 mt-3 text-center">
                         <div class="bg-gray-950/60 border border-gray-800/80 p-2 rounded-lg">
                             <span class="text-[10px] text-gray-400 block">Total Puntos</span>
                             <span class="text-xs font-bold text-orange-400">${totPts} pts</span>
@@ -2708,7 +2592,6 @@
                             <span class="text-xs font-bold text-cyan-400 font-mono">${spread}</span>
                         </div>
                     </div>
-                    ${qBreak}
                 `;
             }
 
@@ -2782,24 +2665,19 @@
                             </span>
                         </div>
 
-                        <div class="grid ${(m.sport === 'football' || m.sport === 'nba' || m.sport === 'nhl') ? 'grid-cols-5' : 'grid-cols-4'} gap-1 sm:gap-2">
-                            <button onclick="openAiModal('${m.id}', 'picks')" title="Picks (Pronósticos)" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-emerald-950/70 text-emerald-400 border border-gray-700/80 hover:border-emerald-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">🎯</span>
+                        <div class="grid grid-cols-4 gap-1.5 text-[10.5px] font-bold">
+                            <button onclick="openAiModal('${m.id}', 'picks')" title="Picks y Semáforo" class="py-2 px-1.5 bg-gray-800/90 hover:bg-emerald-950/70 text-emerald-400 border border-gray-700/80 hover:border-emerald-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>🎯</span><span class="truncate">Picks</span>
                             </button>
-                            <button onclick="openAiModal('${m.id}', 'quick')" title="Mercados Rápidos (1T / 1Q / 1P)" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-amber-950/70 text-amber-400 border border-gray-700/80 hover:border-amber-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">⚡</span>
+                            <button onclick="openAiModal('${m.id}', 'halves')" title="Goles 1T / 2T y Mercados Rápidos" class="py-2 px-1.5 bg-gray-800/90 hover:bg-amber-950/70 text-amber-300 border border-gray-700/80 hover:border-amber-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>⏱️</span><span class="truncate">1T/2T</span>
                             </button>
-                            <button onclick="openAiModal('${m.id}', 'h2h')" title="Historial H2H y Estadísticas" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-cyan-950/70 text-cyan-400 border border-gray-700/80 hover:border-cyan-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">📊</span>
+                            <button onclick="openAiModal('${m.id}', 'h2h')" title="Historial H2H" class="py-2 px-1.5 bg-gray-800/90 hover:bg-cyan-950/70 text-cyan-400 border border-gray-700/80 hover:border-cyan-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>📊</span><span class="truncate">H2H</span>
                             </button>
-                            <button onclick="openAiModal('${m.id}', 'gemini')" title="Análisis Deportivo Google Gemini" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-purple-950/70 text-purple-400 border border-gray-700/80 hover:border-purple-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">🧠</span>
+                            <button onclick="openAiModal('${m.id}', 'deep')" title="IA Gemini y Matriz Top 10" class="py-2 px-1.5 bg-gray-800/90 hover:bg-purple-950/70 text-purple-300 border border-gray-700/80 hover:border-purple-500/60 rounded-xl flex items-center justify-center gap-1 transition shadow cursor-pointer active:scale-95">
+                                <span>🧠</span><span class="truncate">Profundo</span>
                             </button>
-                            ${(m.sport === 'football' || m.sport === 'nba' || m.sport === 'nhl') ? `
-                            <button onclick="openAiModal('${m.id}', 'matrix')" title="Matriz Cuantitativa Top 10" class="py-2 px-1 sm:px-2 bg-gray-800/90 hover:bg-indigo-950/70 text-indigo-400 border border-gray-700/80 hover:border-indigo-500/60 rounded-xl flex items-center justify-center transition shadow group cursor-pointer active:scale-95">
-                                <span class="text-sm sm:text-base">🔢</span>
-                            </button>
-                            ` : ''}
                         </div>
                     </div>
                 </div>
@@ -3453,79 +3331,93 @@
 
         let activeMatchId = null;
         let currentModalTab = 'picks';
+        let currentDeepSubTab = 'gemini';
 
-        function switchModalTab(tab) {
-            if (tab === 'momentum') {
-                const curMatch = findMatchById(activeMatchId);
-                if (curMatch && !curMatch.is_live) {
-                    tab = 'picks';
-                }
+        function switchDeepSubTab(subTab) {
+            const curMatch = findMatchById(activeMatchId);
+            const isLive = Boolean(curMatch && curMatch.is_live);
+            if (subTab === 'momentum' && !isLive) {
+                subTab = 'gemini';
             }
-            currentModalTab = tab;
-            const btnPicks = document.getElementById('modal-tab-btn-picks');
-            const btnQuick = document.getElementById('modal-tab-btn-quick');
-            const btnH2h = document.getElementById('modal-tab-btn-h2h');
-            const btnGemini = document.getElementById('modal-tab-btn-gemini');
-            const btnMatrix = document.getElementById('modal-tab-btn-matrix');
-            const btnMomentum = document.getElementById('modal-tab-btn-momentum');
+            currentDeepSubTab = subTab;
 
-            const contentPicks = document.getElementById('modal-content-picks');
-            const contentQuick = document.getElementById('modal-content-quick');
-            const contentH2h = document.getElementById('modal-content-h2h');
+            const btnGemini = document.getElementById('deep-sub-btn-gemini');
+            const btnMatrix = document.getElementById('deep-sub-btn-matrix');
+            const btnMomentum = document.getElementById('deep-sub-btn-momentum');
             const contentGemini = document.getElementById('modal-content-gemini');
             const contentMatrix = document.getElementById('modal-content-matrix');
             const contentMomentum = document.getElementById('modal-content-momentum');
 
-            const activeClass = "pb-2.5 px-3 sm:px-4 border-b-2 border-emerald-500 text-emerald-400 flex items-center justify-center transition cursor-pointer hover:scale-110";
-            const inactiveClass = "pb-2.5 px-3 sm:px-4 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center transition cursor-pointer hover:scale-110";
+            const actCls = "py-1.5 px-2 rounded-lg bg-purple-600/90 text-white flex items-center justify-center gap-1 transition cursor-pointer shadow-sm";
+            const inactCls = "py-1.5 px-2 rounded-lg text-gray-400 hover:text-white flex items-center justify-center gap-1 transition cursor-pointer";
+
+            if (btnGemini) btnGemini.className = (subTab === 'gemini') ? actCls : inactCls;
+            if (btnMatrix) btnMatrix.className = (subTab === 'matrix') ? actCls : inactCls;
+            if (btnMomentum) {
+                btnMomentum.style.display = isLive ? 'flex' : 'none';
+                btnMomentum.className = (subTab === 'momentum') ? actCls : inactCls;
+            }
+
+            if (contentGemini) contentGemini.classList.toggle('hidden', subTab !== 'gemini');
+            if (contentMatrix) contentMatrix.classList.toggle('hidden', subTab !== 'matrix');
+            if (contentMomentum) contentMomentum.classList.toggle('hidden', subTab !== 'momentum');
+
+            if (subTab === 'momentum' && curMatch) renderModalMomentum(curMatch);
+            if (subTab === 'gemini' && curMatch && (!curMatch.ai_analysis || !curMatch.ai_analysis.is_gemini)) {
+                fetch(`/api/match/${activeMatchId}/gemini_analysis`)
+                    .then(r => r.json())
+                    .then(geminiData => {
+                        curMatch.ai_analysis = geminiData;
+                        if (activeMatchId === curMatch.id) updateGeminiUI(geminiData);
+                    })
+                    .catch(e => console.error("Error cargando Gemini:", e));
+            }
+        }
+
+        function switchModalTab(tab) {
+            let deepTarget = null;
+            if (tab === 'quick') {
+                tab = 'halves';
+            } else if (tab === 'gemini' || tab === 'matrix' || tab === 'momentum') {
+                deepTarget = tab;
+                tab = 'deep';
+            }
+
+            currentModalTab = tab;
+            const btnPicks = document.getElementById('modal-tab-btn-picks');
+            const btnHalves = document.getElementById('modal-tab-btn-halves');
+            const btnH2h = document.getElementById('modal-tab-btn-h2h');
+            const btnDeep = document.getElementById('modal-tab-btn-deep');
+
+            const contentPicks = document.getElementById('modal-content-picks');
+            const contentHalves = document.getElementById('modal-content-halves');
+            const contentH2h = document.getElementById('modal-content-h2h');
+            const contentDeep = document.getElementById('modal-content-deep');
+
+            const activeClass = "pb-2.5 px-2 sm:px-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap";
+            const inactiveClass = "pb-2.5 px-2 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap";
 
             if (btnPicks) btnPicks.className = (tab === 'picks') ? activeClass : inactiveClass;
-            if (btnQuick) btnQuick.className = (tab === 'quick') ? activeClass : inactiveClass;
+            if (btnHalves) btnHalves.className = (tab === 'halves') ? activeClass : inactiveClass;
             if (btnH2h) btnH2h.className = (tab === 'h2h') ? activeClass : inactiveClass;
-            if (btnGemini) btnGemini.className = (tab === 'gemini') ? activeClass : inactiveClass;
-            if (btnMatrix) btnMatrix.className = (tab === 'matrix') ? activeClass : inactiveClass;
-            if (btnMomentum) {
-                const curMatch = findMatchById(activeMatchId);
-                const isLive = Boolean(curMatch && curMatch.is_live);
-                if (isLive) {
-                    btnMomentum.className = (tab === 'momentum') ? activeClass : inactiveClass;
-                    btnMomentum.style.display = 'flex';
-                } else {
-                    btnMomentum.className = inactiveClass + ' hidden';
-                    btnMomentum.style.display = 'none';
-                }
-            }
+            if (btnDeep) btnDeep.className = (tab === 'deep') ? activeClass : inactiveClass;
 
             if (contentPicks) contentPicks.classList.toggle('hidden', tab !== 'picks');
-            if (contentQuick) contentQuick.classList.toggle('hidden', tab !== 'quick');
+            if (contentHalves) contentHalves.classList.toggle('hidden', tab !== 'halves');
             if (contentH2h) contentH2h.classList.toggle('hidden', tab !== 'h2h');
-            if (contentGemini) contentGemini.classList.toggle('hidden', tab !== 'gemini');
-            if (contentMatrix) contentMatrix.classList.toggle('hidden', tab !== 'matrix');
-            if (contentMomentum) contentMomentum.classList.toggle('hidden', tab !== 'momentum');
+            if (contentDeep) contentDeep.classList.toggle('hidden', tab !== 'deep');
 
-            if (tab === 'quick' && activeMatchId) {
+            if (tab === 'halves' && activeMatchId) {
                 const match = findMatchById(activeMatchId);
-                if (match) renderModalQuickMarkets(match);
-            }
-
-            if (tab === 'momentum' && activeMatchId) {
-                const match = findMatchById(activeMatchId);
-                if (match) renderModalMomentum(match);
-            }
-
-            if (tab === 'gemini' && activeMatchId) {
-                const match = findMatchById(activeMatchId);
-                if (match && (!match.ai_analysis || !match.ai_analysis.is_gemini)) {
-                    fetch(`/api/match/${activeMatchId}/gemini_analysis`)
-                        .then(r => r.json())
-                        .then(geminiData => {
-                            match.ai_analysis = geminiData;
-                            if (activeMatchId === match.id) {
-                                updateGeminiUI(geminiData);
-                            }
-                        })
-                        .catch(e => console.error("Error cargando Gemini:", e));
+                if (match) {
+                    renderModalQuickMarkets(match);
+                    const qDet = document.getElementById('halves-quick-details');
+                    if (qDet) qDet.open = (match.sport !== 'football');
                 }
+            }
+
+            if (tab === 'deep') {
+                switchDeepSubTab(deepTarget || currentDeepSubTab || 'gemini');
             }
         }
 
@@ -4677,8 +4569,9 @@
                 }
             }
 
-            // Tabla de Goles en el Primer Tiempo (1T) — Últimos 5 Partidos por Equipo & H2H Directo (Fútbol)
+            // Tabla de Goles por Mitad: 1er Tiempo (1T) y 2do Tiempo (2T) — Últimos 5 y H2H Directo (Fútbol)
             const fb1tCard = document.getElementById('h2h-football-1t-card');
+            const halvesNoFbMsg = document.getElementById('halves-no-football-msg');
             if (fb1tCard) {
                 const hList = h2h.home_last_5 || [];
                 const aList = h2h.away_last_5 || [];
@@ -4691,6 +4584,7 @@
 
                 if (match.sport === 'football' && hasAny1t) {
                     fb1tCard.classList.remove('hidden');
+                    if (halvesNoFbMsg) halvesNoFbMsg.classList.add('hidden');
 
                     const _renderTeam1tTable = (nameId, kpisId, tbodyId, tfootId, list, teamName, accentCls) => {
                         const nameEl = document.getElementById(nameId);
@@ -4704,66 +4598,77 @@
 
                         const rows = (list || []).slice(0, 5);
                         if (!rows.length) {
-                            tbody.innerHTML = '<tr><td colspan="4" class="py-2 text-center text-gray-500">Sin historial reciente</td></tr>';
+                            tbody.innerHTML = '<tr><td colspan="5" class="py-2 text-center text-gray-500">Sin historial reciente</td></tr>';
                             if (kpisEl) kpisEl.innerHTML = '';
                             return;
                         }
 
-                        let validCnt = 0, sumFor = 0, sumAg = 0, scoredGames = 0;
+                        let validCnt = 0, sumFor1 = 0, sumAg1 = 0, scored1 = 0;
+                        let sumFor2 = 0, sumAg2 = 0, scored2 = 0;
                         rows.forEach(m => {
                             const hasHt = m && m.ht_home !== undefined && m.ht_home !== null;
-                            let gf1t = null, ga1t = null;
+                            let gf1 = null, ga1 = null, gf2 = null, ga2 = null;
                             if (hasHt) {
                                 const h1 = Number(m.ht_home);
                                 const a1 = Number(m.ht_away);
                                 const isLoc = m.match_home
                                     ? (m.match_home === teamName || (m.match_home || '').toLowerCase().includes((teamName || '').toLowerCase()))
                                     : (String(m.venue || '').toLowerCase().includes('local'));
-                                gf1t = (m.ht_team !== undefined && m.ht_team !== null) ? Number(m.ht_team) : (isLoc ? h1 : a1);
-                                ga1t = (m.ht_opp !== undefined && m.ht_opp !== null) ? Number(m.ht_opp) : (isLoc ? a1 : h1);
+                                gf1 = (m.ht_team !== undefined && m.ht_team !== null) ? Number(m.ht_team) : (isLoc ? h1 : a1);
+                                ga1 = (m.ht_opp !== undefined && m.ht_opp !== null) ? Number(m.ht_opp) : (isLoc ? a1 : h1);
+                                const finH = Number(m.home_score ?? 0);
+                                const finA = Number(m.away_score ?? 0);
+                                const h2 = (m.ht2_home !== undefined && m.ht2_home !== null) ? Number(m.ht2_home) : Math.max(0, finH - h1);
+                                const a2 = (m.ht2_away !== undefined && m.ht2_away !== null) ? Number(m.ht2_away) : Math.max(0, finA - a1);
+                                gf2 = (m.ht2_team !== undefined && m.ht2_team !== null) ? Number(m.ht2_team) : (isLoc ? h2 : a2);
+                                ga2 = (m.ht2_opp !== undefined && m.ht2_opp !== null) ? Number(m.ht2_opp) : (isLoc ? a2 : h2);
+
                                 validCnt += 1;
-                                sumFor += gf1t;
-                                sumAg += ga1t;
-                                if (gf1t >= 1) scoredGames += 1;
+                                sumFor1 += gf1; sumAg1 += ga1;
+                                if (gf1 >= 1) scored1 += 1;
+                                sumFor2 += gf2; sumAg2 += ga2;
+                                if (gf2 >= 1) scored2 += 1;
                             }
 
                             const oppName = m.opponent || (m.match_home === teamName ? m.match_away : m.match_home) || '-';
                             const venueTag = (String(m.venue || '').toLowerCase().includes('local') || m.match_home === teamName) ? 'L' : 'V';
                             const scoreFin = m.score || `${m.home_score ?? 0} - ${m.away_score ?? 0}`;
-                            const htCell = hasHt
-                                ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded ${gf1t >= 2 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 font-extrabold' : (gf1t >= 1 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold' : 'bg-gray-800/80 text-gray-400 border border-gray-700/60')}">${gf1t}</span><span class="text-gray-500 mx-0.5">-</span><span class="text-gray-300">${ga1t}</span>`
-                                : '<span class="text-gray-600">--</span>';
+                            const fmtPill = (gf, ga, hiCls) => `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded ${gf >= 2 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 font-extrabold' : (gf >= 1 ? hiCls : 'bg-gray-800/80 text-gray-400 border border-gray-700/60')}">${gf}</span><span class="text-gray-500 mx-0.5">-</span><span class="text-gray-300">${ga}</span>`;
+                            const htCell = hasHt ? fmtPill(gf1, ga1, 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold') : '<span class="text-gray-600">--</span>';
+                            const ht2Cell = hasHt ? fmtPill(gf2, ga2, 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold') : '<span class="text-gray-600">--</span>';
 
                             tbody.insertAdjacentHTML('beforeend', `
                                 <tr class="hover:bg-gray-900/50 transition">
                                     <td class="py-1.5 pr-2 text-gray-400 whitespace-nowrap">${m.date || '-'}</td>
-                                    <td class="py-1.5 pr-2 text-gray-200 max-w-[140px] truncate font-sans" title="${oppName} (${venueTag})"><span class="text-[9px] font-mono text-gray-500 mr-1">[${venueTag}]</span>${oppName}</td>
+                                    <td class="py-1.5 pr-2 text-gray-200 max-w-[120px] truncate font-sans" title="${oppName} (${venueTag})"><span class="text-[9px] font-mono text-gray-500 mr-1">[${venueTag}]</span>${oppName}</td>
                                     <td class="py-1.5 px-1.5 text-center whitespace-nowrap">${htCell}</td>
+                                    <td class="py-1.5 px-1.5 text-center whitespace-nowrap">${ht2Cell}</td>
                                     <td class="py-1.5 pl-1.5 text-right text-gray-300 whitespace-nowrap">${scoreFin}</td>
                                 </tr>
                             `);
                         });
 
                         if (validCnt > 0) {
-                            const avgF = (sumFor / validCnt).toFixed(2);
-                            const avgA = (sumAg / validCnt).toFixed(2);
+                            const avgF1 = (sumFor1 / validCnt).toFixed(2);
+                            const avgF2 = (sumFor2 / validCnt).toFixed(2);
                             if (kpisEl) {
                                 kpisEl.innerHTML = `
-                                    <span class="px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/60 ${accentCls} font-bold" title="Promedio de goles anotados en el 1er Tiempo">Prom: ${avgF}</span>
-                                    <span class="px-1.5 py-0.5 rounded bg-gray-900 border border-gray-700 text-gray-300" title="Partidos marcando al menos 1 gol en 1T">Marcó 1T: ${scoredGames}/${validCnt}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/60 ${accentCls} font-bold" title="Promedio y partidos marcando en 1T">1T: ${avgF1} (${scored1}/${validCnt})</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-cyan-950/70 border border-cyan-700/60 text-cyan-300 font-bold" title="Promedio y partidos marcando en 2T">2T: ${avgF2} (${scored2}/${validCnt})</span>
                                 `;
                             }
                             if (tfoot) {
                                 tfoot.innerHTML = `
                                     <tr class="text-[10px] font-bold">
-                                        <td colspan="2" class="py-1.5 pr-2 text-gray-300 font-sans">Total / Promedio (${validCnt}J)</td>
-                                        <td class="py-1.5 px-1.5 text-center text-emerald-300 whitespace-nowrap">${sumFor}-${sumAg} <span class="text-gray-400 font-normal">(${avgF}/p)</span></td>
-                                        <td class="py-1.5 pl-1.5 text-right text-gray-400 font-normal">Rec: ${avgA}/p</td>
+                                        <td colspan="2" class="py-1.5 pr-2 text-gray-300 font-sans">Tot/Prom (${validCnt}J)</td>
+                                        <td class="py-1.5 px-1.5 text-center text-emerald-300 whitespace-nowrap">${sumFor1}-${sumAg1} <span class="text-gray-400 font-normal">(${avgF1})</span></td>
+                                        <td class="py-1.5 px-1.5 text-center text-cyan-300 whitespace-nowrap">${sumFor2}-${sumAg2} <span class="text-gray-400 font-normal">(${avgF2})</span></td>
+                                        <td class="py-1.5 pl-1.5 text-right text-gray-400 font-normal">GF/GC</td>
                                     </tr>
                                 `;
                             }
                         } else if (kpisEl) {
-                            kpisEl.innerHTML = '<span class="text-gray-500">Sin datos 1T</span>';
+                            kpisEl.innerHTML = '<span class="text-gray-500">Sin datos 1T/2T</span>';
                         }
                     };
 
@@ -4779,19 +4684,25 @@
                             dirTbody.innerHTML = '<tr><td colspan="6" class="py-2 text-center text-gray-500">Sin enfrentamientos directos recientes</td></tr>';
                             if (dirKpis) dirKpis.innerHTML = '';
                         } else {
-                            let dValid = 0, dSum = 0, dOver05 = 0, dBtts = 0;
+                            let dValid = 0, dSum1 = 0, dOver05_1 = 0, dSum2 = 0, dOver05_2 = 0;
                             dRows.forEach(d => {
                                 const lNm = d.match_home || d.home_team || match.home_team;
                                 const vNm = d.match_away || d.away_team || match.away_team;
                                 const hasHt = d.ht_home !== undefined && d.ht_home !== null;
                                 const h1 = hasHt ? Number(d.ht_home) : null;
                                 const a1 = hasHt ? Number(d.ht_away) : null;
+                                const finH = Number(d.home_score ?? 0);
+                                const finA = Number(d.away_score ?? 0);
+                                const h2 = hasHt ? ((d.ht2_home !== undefined && d.ht2_home !== null) ? Number(d.ht2_home) : Math.max(0, finH - h1)) : null;
+                                const a2 = hasHt ? ((d.ht2_away !== undefined && d.ht2_away !== null) ? Number(d.ht2_away) : Math.max(0, finA - a1)) : null;
                                 const tot1 = hasHt ? (h1 + a1) : null;
+                                const tot2 = hasHt ? (h2 + a2) : null;
                                 if (hasHt) {
                                     dValid += 1;
-                                    dSum += tot1;
-                                    if (tot1 >= 1) dOver05 += 1;
-                                    if (h1 >= 1 && a1 >= 1) dBtts += 1;
+                                    dSum1 += tot1;
+                                    dSum2 += tot2;
+                                    if (tot1 >= 1) dOver05_1 += 1;
+                                    if (tot2 >= 1) dOver05_2 += 1;
                                 }
                                 const isLHome = (lNm === match.home_team || (lNm || '').toLowerCase().includes((match.home_team || '').toLowerCase()));
                                 const isLAway = (lNm === match.away_team || (lNm || '').toLowerCase().includes((match.away_team || '').toLowerCase()));
@@ -4801,16 +4712,16 @@
                                 const lCls = isLHome ? 'text-blue-300 font-bold' : (isLAway ? 'text-rose-300 font-bold' : 'text-gray-200');
                                 const vCls = isVHome ? 'text-blue-300 font-bold' : (isVAway ? 'text-rose-300 font-bold' : 'text-gray-200');
                                 const htStr = hasHt ? `<span class="px-1.5 py-0.5 rounded ${tot1 >= 1 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold' : 'bg-gray-800/80 text-gray-400 border border-gray-700/60'}">${h1} - ${a1}</span>` : '<span class="text-gray-600">--</span>';
-                                const totCell = hasHt ? `<span class="${tot1 >= 2 ? 'text-amber-300 font-extrabold' : (tot1 >= 1 ? 'text-cyan-300 font-bold' : 'text-gray-500')}">${tot1}</span>` : '<span class="text-gray-600">--</span>';
+                                const ht2Str = hasHt ? `<span class="px-1.5 py-0.5 rounded ${tot2 >= 1 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold' : 'bg-gray-800/80 text-gray-400 border border-gray-700/60'}">${h2} - ${a2}</span>` : '<span class="text-gray-600">--</span>';
                                 const finStr = d.score || `${d.home_score ?? 0} - ${d.away_score ?? 0}`;
 
                                 dirTbody.insertAdjacentHTML('beforeend', `
                                     <tr class="hover:bg-gray-900/50 transition">
                                         <td class="py-1.5 pr-2 text-gray-400 whitespace-nowrap">${d.date || '-'}</td>
-                                        <td class="py-1.5 pr-2 max-w-[120px] truncate font-sans ${lCls}" title="${lNm}">${lNm}</td>
+                                        <td class="py-1.5 pr-2 max-w-[110px] truncate font-sans ${lCls}" title="${lNm}">${lNm}</td>
                                         <td class="py-1.5 px-1.5 text-center whitespace-nowrap">${htStr}</td>
-                                        <td class="py-1.5 px-2 max-w-[120px] truncate font-sans ${vCls}" title="${vNm}">${vNm}</td>
-                                        <td class="py-1.5 px-1.5 text-center whitespace-nowrap">${totCell}</td>
+                                        <td class="py-1.5 px-1.5 text-center whitespace-nowrap">${ht2Str}</td>
+                                        <td class="py-1.5 px-2 max-w-[110px] truncate font-sans ${vCls}" title="${vNm}">${vNm}</td>
                                         <td class="py-1.5 pl-1.5 text-right text-gray-300 whitespace-nowrap">${finStr}</td>
                                     </tr>
                                 `);
@@ -4818,18 +4729,18 @@
                             if (dirKpis) {
                                 if (dValid > 0) {
                                     dirKpis.innerHTML = `
-                                        <span class="px-1.5 py-0.5 rounded bg-cyan-950/70 border border-cyan-700/60 text-cyan-300 font-bold">Prom 1T: ${(dSum / dValid).toFixed(2)}</span>
-                                        <span class="px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 font-bold">+0.5 1T: ${dOver05}/${dValid}</span>
-                                        <span class="px-1.5 py-0.5 rounded bg-gray-900 border border-gray-700 text-amber-300">Ambos 1T: ${dBtts}/${dValid}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 font-bold">1T: ${(dSum1 / dValid).toFixed(2)} (+0.5: ${dOver05_1}/${dValid})</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-cyan-950/70 border border-cyan-700/60 text-cyan-300 font-bold">2T: ${(dSum2 / dValid).toFixed(2)} (+0.5: ${dOver05_2}/${dValid})</span>
                                     `;
                                 } else {
-                                    dirKpis.innerHTML = '<span class="text-gray-500">Sin datos 1T en cruces previos</span>';
+                                    dirKpis.innerHTML = '<span class="text-gray-500">Sin datos 1T/2T en cruces previos</span>';
                                 }
                             }
                         }
                     }
                 } else {
                     fb1tCard.classList.add('hidden');
+                    if (halvesNoFbMsg) halvesNoFbMsg.classList.toggle('hidden', match.sport !== 'football');
                 }
             }
 
@@ -4912,8 +4823,10 @@
 
                     let extraStatsHtml = '';
                     const hasHtMatch = (m.ht_home !== undefined && m.ht_home !== null);
+                    const ht2H = hasHtMatch ? ((m.ht2_home !== undefined && m.ht2_home !== null) ? Number(m.ht2_home) : Math.max(0, Number(m.home_score ?? 0) - Number(m.ht_home))) : null;
+                    const ht2A = hasHtMatch ? ((m.ht2_away !== undefined && m.ht2_away !== null) ? Number(m.ht2_away) : Math.max(0, Number(m.away_score ?? 0) - Number(m.ht_away))) : null;
                     const htBadgeSpan = hasHtMatch
-                        ? `<span class="text-emerald-300 flex items-center gap-1 font-semibold">⏱️ 1T: <strong class="text-white">${m.ht_home} - ${m.ht_away}</strong>${(m.ht_team !== undefined && m.ht_team !== null) ? ` <span class="text-gray-400 font-normal">(${targetTeam}: ${m.ht_team})</span>` : ''}</span>`
+                        ? `<span class="text-emerald-300 flex items-center gap-1 font-semibold">⏱️ 1T: <strong class="text-white">${m.ht_home}-${m.ht_away}</strong> <span class="text-cyan-300">• 2T: <strong class="text-white">${ht2H}-${ht2A}</strong></span></span>`
                         : '';
                     if (m.corners_for !== undefined && m.corners_for !== null) {
                         const totCorn = m.total_corners !== undefined ? m.total_corners : (m.corners_for + (m.corners_against || 0));
@@ -4935,7 +4848,7 @@
                         extraStatsHtml = `
                             <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-400 font-mono pt-1.5 border-t border-gray-800/80 mt-1 flex-wrap gap-2">
                                 ${htBadgeSpan}
-                                <span class="text-cyan-300 font-semibold">Total 1T: ${m.ht_total !== undefined ? m.ht_total : (Number(m.ht_home) + Number(m.ht_away))} goles</span>
+                                <span class="text-gray-400 font-semibold">Mitades: 1T (${Number(m.ht_home) + Number(m.ht_away)}) / 2T (${ht2H + ht2A})</span>
                             </div>
                         `;
                     } else if (m.q1_home !== undefined && m.q1_home !== null) {
@@ -5123,11 +5036,14 @@
                                 <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-400 font-mono pt-1.5 border-t border-gray-800/80 mt-1 flex-wrap gap-2">
                                     <span class="text-cyan-300 font-semibold">⏱️ 1º Cuarto (Q1): <strong class="text-white">${d.q1_home} - ${d.q1_away}</strong></span>
                                     <span class="text-amber-300 font-semibold">Total Q1: ${d.q1_total !== undefined ? d.q1_total : (Number(d.q1_home) + Number(d.q1_away))} pts</span>
-                                </div>` : (d.ht_home !== undefined && d.ht_home !== null ? `
-                                <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-400 font-mono pt-1.5 border-t border-gray-800/80 mt-1 flex-wrap gap-2">
-                                    <span class="text-emerald-300 font-semibold">⏱️ Primer Tiempo (1T): <strong class="text-white">${d.ht_home} - ${d.ht_away}</strong></span>
-                                    <span class="text-cyan-300 font-semibold">Total 1T: ${d.ht_total !== undefined ? d.ht_total : (Number(d.ht_home) + Number(d.ht_away))} goles</span>
-                                </div>` : '')}
+                                </div>` : (d.ht_home !== undefined && d.ht_home !== null ? (() => {
+                                    const d2H = (d.ht2_home !== undefined && d.ht2_home !== null) ? Number(d.ht2_home) : Math.max(0, Number(d.home_score ?? 0) - Number(d.ht_home));
+                                    const d2A = (d.ht2_away !== undefined && d.ht2_away !== null) ? Number(d.ht2_away) : Math.max(0, Number(d.away_score ?? 0) - Number(d.ht_away));
+                                    return `<div class="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-400 font-mono pt-1.5 border-t border-gray-800/80 mt-1 flex-wrap gap-2">
+                                        <span class="text-emerald-300 font-semibold">⏱️ 1T: <strong class="text-white">${d.ht_home}-${d.ht_away}</strong></span>
+                                        <span class="text-cyan-300 font-semibold">⏱️ 2T: <strong class="text-white">${d2H}-${d2A}</strong></span>
+                                    </div>`;
+                                })() : '')}
                             </div>
                         `;
                         directList.insertAdjacentHTML('beforeend', directHtml);
@@ -6943,13 +6859,6 @@
                     }
 
                     const hs = (match && match.home_stats) || {};
-                    const as = (match && match.away_stats) || {};
-                    const pred = (match && match.prediction) || {};
-                    const sogH = pred.projected_sog_home || hs.sog_pg || 30.0;
-                    const sogA = pred.projected_sog_away || as.sog_pg || 29.0;
-                    const totGoals = pred.projected_total || pred.total_points || 6.0;
-                    const ouLine = pred.over_under_line || 5.5;
-
                     let nhlText = ai.analisis_ritmo_tiros;
                     if (!nhlText && match) {
                         nhlText = `Proyección de ${sogH} Tiros a Puerta (SOG) para ${match.home_team} y ${sogA} para ${match.away_team}. Total estimado ~${totGoals} goles (Línea O/U ${ouLine}), con Power Play ${hs.pp_pct || 21.5}% vs ${as.pp_pct || 21.5}% y portería SV% ${hs.sv_pct || 90.5}% vs ${as.sv_pct || 90.4}%.`;
@@ -7367,24 +7276,14 @@
             renderModalQuarters(match);
             updateGeminiUI(match.ai_analysis || {});
 
-            const btnMatrix = document.getElementById('modal-tab-btn-matrix');
-            if (btnMatrix) {
-                btnMatrix.classList.remove('hidden');
-            }
-
             const isLiveMatch = Boolean(match.is_live);
-            const btnMomentumTab = document.getElementById('modal-tab-btn-momentum');
-            if (btnMomentumTab) {
-                btnMomentumTab.style.display = isLiveMatch ? 'flex' : 'none';
-                if (isLiveMatch) {
-                    btnMomentumTab.classList.remove('hidden');
-                } else {
-                    btnMomentumTab.classList.add('hidden');
-                }
+            const btnMomentumSub = document.getElementById('deep-sub-btn-momentum');
+            if (btnMomentumSub) {
+                btnMomentumSub.style.display = isLiveMatch ? 'flex' : 'none';
             }
 
             if (!isLiveMatch && initialTab === 'momentum') {
-                initialTab = 'picks';
+                initialTab = 'deep';
             }
 
             // Consultar árbitro en segundo plano si aún no tiene datos y es fútbol
