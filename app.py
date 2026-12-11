@@ -522,7 +522,7 @@ def api_match_detail(match_id):
             match = enrich_nhl_match_with_real_h2h(match)
         except Exception as e:
             print(f"[NHL H2H ENRICH WARNING]: {e}")
-    elif match.get("sport") == "football" and str(match.get("id", "")).startswith("espn_soc_") and not (match.get("h2h") or {}).get("is_real"):
+    elif match.get("sport") == "football" and not ((match.get("h2h") or {}).get("is_real") and (match.get("h2h") or {}).get("has_ht_stats")):
         try:
             match = enrich_football_match_with_real_h2h(match)
         except Exception as e:
@@ -561,7 +561,7 @@ def api_match_gemini(match_id):
             match = enrich_nhl_match_with_real_h2h(match)
         except Exception:
             pass
-    elif match.get("sport") == "football" and str(match.get("id", "")).startswith("espn_soc_") and not (match.get("h2h") or {}).get("is_real"):
+    elif match.get("sport") == "football" and not ((match.get("h2h") or {}).get("is_real") and (match.get("h2h") or {}).get("has_ht_stats")):
         try:
             match = enrich_football_match_with_real_h2h(match)
         except Exception:

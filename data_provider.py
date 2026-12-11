@@ -4282,6 +4282,11 @@ _ESPN_SOCCER_STANDINGS_CACHE = {"data": {}, "timestamp": 0}
 _ESPN_SOCCER_STANDINGS_LOCK = threading.Lock()
 _ESPN_SOCCER_SCHEDULE_CACHE = {}
 _ESPN_SOCCER_SCHEDULE_LOCK = threading.Lock()
+_ESPN_SOCCER_1T_CACHE = {}
+_ESPN_SOCCER_1T_LOCK = threading.Lock()
+_ESPN_SOCCER_TEAMS_CACHE = {}
+_ESPN_SOCCER_TEAMS_LOCK = threading.Lock()
+_ESPN_SOCCER_TEAM_SEARCH_CACHE = {}
 _ESPN_UPCOMING_FOOTBALL_CACHE = {"data": None, "timestamp": 0}
 _ESPN_UPCOMING_FOOTBALL_LOCK = threading.Lock()
 
@@ -4309,6 +4314,11 @@ _TEAM_CORE_ALIASES = {
     "be er": "beer",
     "bayer 04 leverkusen": "bayer leverkusen",
     "chivas": "guadalajara",
+    "oud heverlee leuven": "oh leuven",
+    "hertha berlin": "hertha bsc",
+    "rapid vienna": "rapid wien",
+    "sk rapid wien": "rapid wien",
+    "austria vienna": "austria wien",
 }
 
 
@@ -4537,27 +4547,358 @@ def _lookup_soccer_standing(standings_map: dict, slug: str, team_name: str, team
     return None
 
 
-def fetch_espn_soccer_team_schedule(league_slug: str, team_id: str, force: bool = False) -> list:
+def _parse_espn_date_iso_from_str(date_str: str) -> str:
+    s = str(date_str or "").strip()
+    if not s:
+        return ""
+    if len(s) >= 10 and s[4] == "-" and s[7] == "-":
+        return s[:10]
+    if len(s) >= 10 and s[2] == "/" and s[5] == "/":
+        return f"{s[6:10]}-{s[3:5]}-{s[0:2]}"
+    return ""
+
+
+def _resolve_espn_soccer_team_id(team_name: str, slug_hint: str = "", is_women: bool = False) -> str:
+    """Busca el ID oficial de ESPN para un club de fútbol (vía liga/teams en caché o búsqueda global)."""
+    t_str = str(team_name or "").strip()
+    if not t_str:
+        return ""
+    slug = str(slug_hint or "").strip().lower()
+    cache_key = f"{slug}|{'w' if is_women else 'm'}|{_strip_accents_key(t_str)}"
+    if cache_key in _ESPN_SOCCER_TEAM_SEARCH_CACHE:
+        return _ESPN_SOCCER_TEAM_SEARCH_CACHE[cache_key]
+
+    sess = _get_espn_session()
+
+    # 1. Buscar primero en la lista de equipos de la liga ESPN (caché 24h)
+    if slug:
+        now = time.time()
+        with _ESPN_SOCCER_TEAMS_LOCK:
+            cached = _ESPN_SOCCER_TEAMS_CACHE.get(slug)
+        team_entries = cached.get("teams") if (cached and now - cached.get("timestamp", 0) < 86400) else None
+        if team_entries is None:
+            team_entries = []
+            try:
+                r = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams", timeout=4.5)
+                if r.status_code == 200:
+                    d = r.json() or {}
+                    raw_t = (((d.get("sports") or [{}])[0].get("leagues") or [{}])[0].get("teams") or [])
+                    for item in raw_t:
+                        t_obj = item.get("team") or item or {}
+                        tid = str(t_obj.get("id") or "").strip()
+                        if tid:
+                            team_entries.append({
+                                "id": tid,
+                                "name": str(t_obj.get("displayName") or t_obj.get("name") or ""),
+                                "short": str(t_obj.get("shortDisplayName") or ""),
+                            })
+            except Exception:
+                pass
+            if team_entries:
+                with _ESPN_SOCCER_TEAMS_LOCK:
+                    _ESPN_SOCCER_TEAMS_CACHE[slug] = {"teams": team_entries, "timestamp": now}
+        for te in (team_entries or []):
+            if _same_football_team(te["name"], t_str) or (te["short"] and _same_football_team(te["short"], t_str)):
+                _ESPN_SOCCER_TEAM_SEARCH_CACHE[cache_key] = te["id"]
+                return te["id"]
+
+    # 2. Fallback: búsqueda global ESPN Soccer (cubre Copas, Champions, Suiza, Austria, Armenia, etc.)
+    try:
+        r = sess.get(
+            "https://site.web.api.espn.com/apis/common/v3/search",
+            params={"query": t_str, "limit": 8, "type": "team", "sport": "soccer"},
+            timeout=4.0,
+        )
+        if r.status_code == 200:
+            items = (r.json() or {}).get("items") or []
+            best_id = ""
+            best_score = -1
+            for it in items:
+                lg_s = str(it.get("league") or "").lower()
+                is_w_item = (".w." in lg_s) or ("wchampions" in lg_s) or ("women" in lg_s) or ("femen" in str(it.get("displayName") or "").lower())
+                if is_w_item != is_women:
+                    continue
+                disp = str(it.get("displayName") or "")
+                if not _same_football_team(disp, t_str):
+                    continue
+                sc = 10 if (slug and lg_s == slug) else 5
+                if _strip_accents_key(disp) == _strip_accents_key(t_str):
+                    sc += 4
+                if sc > best_score:
+                    best_score = sc
+                    best_id = str(it.get("id") or "")
+            if best_id:
+                _ESPN_SOCCER_TEAM_SEARCH_CACHE[cache_key] = best_id
+                return best_id
+    except Exception:
+        pass
+
+    _ESPN_SOCCER_TEAM_SEARCH_CACHE[cache_key] = ""
+    return ""
+
+
+def _is_espn_1t_clock(clock_obj) -> bool:
+    if not isinstance(clock_obj, dict):
+        return False
+    disp = str(clock_obj.get("displayValue") or "").strip()
+    if disp:
+        m = re.match(r"^\s*(\d+)", disp)
+        if m:
+            try:
+                return int(m.group(1)) <= 45
+            except Exception:
+                pass
+    try:
+        val = float(clock_obj.get("value") or 0)
+        return 0 < val <= 2700
+    except Exception:
+        return False
+
+
+def fetch_espn_soccer_event_1t_goals(
+    event_id: str,
+    home_name: str = "",
+    away_name: str = "",
+    home_id: str = "",
+    away_id: str = "",
+    ft_home=None,
+    ft_away=None,
+):
+    """
+    Obtiene los goles reales del Primer Tiempo (1T) para un partido finalizado en ESPN (`summary?event={id}`).
+    Prioriza goles por minuto (`details` <= 45'+) cuando coinciden con el total final, o `linescores[0]`.
+    Retorna `(ht_home, ht_away)` o `None` si no está disponible.
+    """
+    eid = str(event_id or "").strip()
+    if not eid or not eid.isdigit():
+        return None
+    if ft_home == 0 and ft_away == 0:
+        return (0, 0)
+
+    with _ESPN_SOCCER_1T_LOCK:
+        if eid in _ESPN_SOCCER_1T_CACHE:
+            return _ESPN_SOCCER_1T_CACHE[eid]
+
+    sess = _get_espn_session()
+    try:
+        resp = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event={eid}", timeout=3.5)
+        if resp.status_code != 200:
+            return None
+        data = resp.json() or {}
+        header_comp = ((data.get("header") or {}).get("competitions") or [{}])[0]
+        comps = header_comp.get("competitors") or []
+        if len(comps) < 2:
+            return None
+        h_comp = next((c for c in comps if c.get("homeAway") == "home"), comps[0])
+        a_comp = next((c for c in comps if c.get("homeAway") == "away"), comps[1])
+        h_tid = str((h_comp.get("team") or {}).get("id") or h_comp.get("id") or home_id or "")
+        a_tid = str((a_comp.get("team") or {}).get("id") or a_comp.get("id") or away_id or "")
+        h_nm = str((h_comp.get("team") or {}).get("displayName") or home_name or "")
+        a_nm = str((a_comp.get("team") or {}).get("displayName") or away_name or "")
+        fin_h = _extract_espn_soccer_score(h_comp.get("score")) if ft_home is None else int(ft_home)
+        fin_a = _extract_espn_soccer_score(a_comp.get("score")) if ft_away is None else int(ft_away)
+        if fin_h == 0 and fin_a == 0:
+            with _ESPN_SOCCER_1T_LOCK:
+                _ESPN_SOCCER_1T_CACHE[eid] = (0, 0)
+            return (0, 0)
+
+        # 1. Intentar conteo exacto por minuto desde `details` o `keyEvents` (evita fallo de linescores en ligas MX/W)
+        details = header_comp.get("details") or []
+        if not details:
+            details = [k for k in (data.get("keyEvents") or []) if k.get("scoringPlay")]
+        scoring_plays = [d for d in details if d.get("scoringPlay")]
+        if scoring_plays and len(scoring_plays) >= (fin_h + fin_a):
+            d_h1, d_a1, unresolved = 0, 0, False
+            for sp in scoring_plays:
+                if not _is_espn_1t_clock(sp.get("clock")):
+                    continue
+                t_obj = sp.get("team") or {}
+                sp_tid = str(t_obj.get("id") or "")
+                sp_nm = str(t_obj.get("displayName") or "")
+                if sp_tid and sp_tid == h_tid:
+                    d_h1 += 1
+                elif sp_tid and sp_tid == a_tid:
+                    d_a1 += 1
+                elif sp_nm and _same_football_team(sp_nm, h_nm):
+                    d_h1 += 1
+                elif sp_nm and _same_football_team(sp_nm, a_nm):
+                    d_a1 += 1
+                else:
+                    unresolved = True
+                    break
+            if not unresolved and 0 <= d_h1 <= fin_h and 0 <= d_a1 <= fin_a:
+                res = (d_h1, d_a1)
+                with _ESPN_SOCCER_1T_LOCK:
+                    _ESPN_SOCCER_1T_CACHE[eid] = res
+                return res
+
+        # 2. Fallback directo a linescores[0] (1er Tiempo)
+        h_ls = h_comp.get("linescores") or []
+        a_ls = a_comp.get("linescores") or []
+        if h_ls and a_ls:
+            ls_h1 = _extract_espn_soccer_score(h_ls[0])
+            ls_a1 = _extract_espn_soccer_score(a_ls[0])
+            if 0 <= ls_h1 <= fin_h and 0 <= ls_a1 <= fin_a:
+                res = (ls_h1, ls_a1)
+                with _ESPN_SOCCER_1T_LOCK:
+                    _ESPN_SOCCER_1T_CACHE[eid] = res
+                return res
+    except Exception:
+        pass
+    return None
+
+
+def _compute_football_1t_summary(h2h_data: dict) -> None:
+    """Calcula estadísticas resumidas del Primer Tiempo (1T) para UI y análisis."""
+    if not isinstance(h2h_data, dict):
+        return
+
+    def _agg_team(items):
+        valid = [m for m in (items or []) if isinstance(m, dict) and m.get("ht_team") is not None and m.get("ht_opp") is not None]
+        if not valid:
+            return None
+        n = float(len(valid))
+        sum_for = sum(int(m["ht_team"]) for m in valid)
+        sum_ag = sum(int(m["ht_opp"]) for m in valid)
+        over05 = sum(1 for m in valid if (int(m["ht_team"]) + int(m["ht_opp"])) >= 1)
+        scored_games = sum(1 for m in valid if int(m["ht_team"]) >= 1)
+        return {
+            "sum_for": sum_for,
+            "sum_against": sum_ag,
+            "avg_for": round(sum_for / n, 2),
+            "avg_against": round(sum_ag / n, 2),
+            "avg_total": round((sum_for + sum_ag) / n, 2),
+            "over05": over05,
+            "scored_games": scored_games,
+            "sample": len(valid),
+        }
+
+    h_stat = _agg_team(h2h_data.get("home_last_5"))
+    a_stat = _agg_team(h2h_data.get("away_last_5"))
+    dir_valid = [
+        m for m in (h2h_data.get("head_to_head") or [])
+        if isinstance(m, dict) and m.get("ht_home") is not None and m.get("ht_away") is not None
+    ]
+    dir_stat = None
+    if dir_valid:
+        nd = float(len(dir_valid))
+        tot_h = sum(int(m["ht_home"]) for m in dir_valid)
+        tot_a = sum(int(m["ht_away"]) for m in dir_valid)
+        over05_d = sum(1 for m in dir_valid if (int(m["ht_home"]) + int(m["ht_away"])) >= 1)
+        btts_1t = sum(1 for m in dir_valid if int(m["ht_home"]) >= 1 and int(m["ht_away"]) >= 1)
+        dir_stat = {
+            "avg_home": round(tot_h / nd, 2),
+            "avg_away": round(tot_a / nd, 2),
+            "avg_total": round((tot_h + tot_a) / nd, 2),
+            "over05": over05_d,
+            "btts_1t": btts_1t,
+            "sample": len(dir_valid),
+        }
+
+    if h_stat or a_stat or dir_stat:
+        h2h_data["has_ht_stats"] = True
+        h2h_data["ht_summary"] = {
+            "home": h_stat,
+            "away": a_stat,
+            "h2h": dir_stat,
+        }
+
+
+def _populate_football_h2h_with_1t(h2h_data: dict, home_name: str, away_name: str) -> None:
+    """Descarga en paralelo los marcadores 1T de los eventos ESPN asociados a `home_last_5`, `away_last_5` y `head_to_head`."""
+    if not isinstance(h2h_data, dict):
+        return
+    jobs = {}
+    for bucket in ("home_last_5", "away_last_5", "head_to_head"):
+        for item in (h2h_data.get(bucket) or []):
+            if not isinstance(item, dict) or item.get("ht_home") is not None:
+                continue
+            eid = str(item.get("espn_event_id") or "").strip()
+            if not eid or not eid.isdigit():
+                continue
+            if eid not in jobs:
+                jobs[eid] = (
+                    item.get("match_home") or item.get("home_team") or "",
+                    item.get("match_away") or item.get("away_team") or "",
+                    item.get("home_id") or "",
+                    item.get("away_id") or "",
+                    item.get("home_score"),
+                    item.get("away_score"),
+                )
+
+    results = {}
+    if jobs:
+        from concurrent.futures import ThreadPoolExecutor
+        def _run(kv):
+            eid, args = kv
+            return eid, fetch_espn_soccer_event_1t_goals(eid, *args)
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            for eid, res in ex.map(_run, jobs.items()):
+                if res is not None:
+                    results[eid] = res
+
+    def _apply_bucket(items, target_name=None):
+        for item in (items or []):
+            if not isinstance(item, dict):
+                continue
+            eid = str(item.get("espn_event_id") or "").strip()
+            res = results.get(eid)
+            if res is None and item.get("ht_home") is not None and item.get("ht_away") is not None:
+                res = (int(item["ht_home"]), int(item["ht_away"]))
+            if res is None:
+                continue
+            h1, a1 = int(res[0]), int(res[1])
+            item["ht_home"] = h1
+            item["ht_away"] = a1
+            item["ht_score"] = f"{h1} - {a1}"
+            item["ht_total"] = h1 + a1
+            if target_name is not None:
+                m_home = item.get("match_home") or ""
+                m_away = item.get("match_away") or ""
+                venue = str(item.get("venue") or "").lower()
+                if m_home and _same_football_team(m_home, target_name):
+                    is_target_home = True
+                elif m_away and _same_football_team(m_away, target_name):
+                    is_target_home = False
+                else:
+                    is_target_home = ("local" in venue)
+                item["ht_team"] = h1 if is_target_home else a1
+                item["ht_opp"] = a1 if is_target_home else h1
+
+    _apply_bucket(h2h_data.get("home_last_5"), target_name=home_name)
+    _apply_bucket(h2h_data.get("away_last_5"), target_name=away_name)
+    _apply_bucket(h2h_data.get("head_to_head"), target_name=None)
+    _compute_football_1t_summary(h2h_data)
+
+
+def fetch_espn_soccer_team_schedule(league_slug: str, team_id: str, force: bool = False, season=None, all_comps: bool = True) -> list:
     """
     Consulta el calendario oficial de un club en ESPN Soccer (`teams/{id}/schedule`, caché 30 min)
     y retorna sus partidos finalizados ordenados del más reciente al más antiguo.
     """
     slug = str(league_slug or "").strip()
     tid = str(team_id or "").strip()
-    if not slug or not tid:
+    if (not slug and not all_comps) or not tid:
         return []
 
-    cache_key = f"{slug}:{tid}"
+    ep_slug = "all" if all_comps else (slug or "all")
+    season_str = str(season or "").strip()
+    cache_key = f"{ep_slug}:{tid}:{season_str}"
     now = time.time()
     with _ESPN_SOCCER_SCHEDULE_LOCK:
         cached = _ESPN_SOCCER_SCHEDULE_CACHE.get(cache_key)
         if not force and cached and (now - cached.get("timestamp", 0) < 1800):
             return cached.get("events", [])
 
+    sess = _get_espn_session()
     parsed = []
     try:
-        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams/{tid}/schedule"
-        resp = requests.get(url, timeout=6)
+        q_sfx = f"?season={season_str}" if season_str else ""
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ep_slug}/teams/{tid}/schedule{q_sfx}"
+        resp = sess.get(url, timeout=5.5)
+        if (resp.status_code != 200 or not (resp.json() or {}).get("events")) and all_comps and slug and slug != "all":
+            url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams/{tid}/schedule{q_sfx}"
+            resp = sess.get(url, timeout=5.5)
         if resp.status_code == 200:
             data = resp.json() or {}
             default_comp = ((data.get("team") or {}).get("defaultLeague") or {}).get("name") or slug
@@ -4582,10 +4923,12 @@ def fetch_espn_soccer_team_schedule(league_slug: str, team_id: str, force: bool 
 
                 raw_date = str(ev.get("date") or "")
                 date_ddmm = raw_date[:10]
+                date_iso = raw_date[:10]
                 try:
                     dt_utc = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
                     dt_gt = dt_utc.astimezone(timezone(timedelta(hours=-6)))
                     date_ddmm = dt_gt.strftime("%d/%m/%Y")
+                    date_iso = dt_gt.strftime("%Y-%m-%d")
                 except Exception:
                     pass
 
@@ -4603,6 +4946,7 @@ def fetch_espn_soccer_team_schedule(league_slug: str, team_id: str, force: bool 
                 parsed.append({
                     "id": str(ev.get("id") or ""),
                     "date": date_ddmm,
+                    "date_iso": date_iso,
                     "raw_date": raw_date,
                     "competition": comp_label,
                     "home_id": h_id,
@@ -4619,7 +4963,7 @@ def fetch_espn_soccer_team_schedule(league_slug: str, team_id: str, force: bool 
             with _ESPN_SOCCER_SCHEDULE_LOCK:
                 _ESPN_SOCCER_SCHEDULE_CACHE[cache_key] = {"events": parsed, "timestamp": now}
     except Exception as ex:
-        print(f"[ESPN SOCCER SCHEDULE] Error consultando {slug}/{tid}: {ex}")
+        print(f"[ESPN SOCCER SCHEDULE] Error consultando {ep_slug}/{tid}: {ex}")
         if cached:
             return cached.get("events", [])
     return parsed
@@ -4627,10 +4971,11 @@ def fetch_espn_soccer_team_schedule(league_slug: str, team_id: str, force: bool 
 
 def fetch_espn_soccer_team_h2h(league_slug: str, home_id: str, away_id: str, home_name: str, away_name: str, league_title: str = "Fútbol") -> dict:
     """
-    Construye últimos 5 partidos oficiales y Cara a Cara directo para fútbol desde ESPN.
+    Construye últimos 5 partidos oficiales y Cara a Cara directo para fútbol desde ESPN,
+    incluyendo goles reales en el Primer Tiempo (1T).
     """
     fallback = generate_match_h2h(home_name, away_name, "football", league_title)
-    if not league_slug or not home_id or not away_id:
+    if not home_id or not away_id:
         return fallback
 
     from concurrent.futures import ThreadPoolExecutor
@@ -4650,11 +4995,15 @@ def fetch_espn_soccer_team_h2h(league_slug: str, home_id: str, away_id: str, hom
             opp_sc = ev["away_score"] if is_h else ev["home_score"]
             res = "W" if my_sc > opp_sc else ("D" if my_sc == opp_sc else "L")
             out.append({
+                "espn_event_id": ev.get("id", ""),
                 "date": ev["date"],
+                "date_iso": ev.get("date_iso", ""),
                 "opponent": opp,
                 "venue": "Local" if is_h else "Visitante",
                 "match_home": ev["home_team"],
                 "match_away": ev["away_team"],
+                "home_id": ev.get("home_id", ""),
+                "away_id": ev.get("away_id", ""),
                 "home_score": ev["home_score"],
                 "away_score": ev["away_score"],
                 "score": f"{ev['home_score']} - {ev['away_score']}",
@@ -4670,29 +5019,53 @@ def fetch_espn_soccer_team_h2h(league_slug: str, home_id: str, away_id: str, hom
 
     h_key = _strip_accents_key(home_name)
     a_key = _strip_accents_key(away_name)
-    direct_evs = []
-    seen_direct = set()
-    for ev in (home_sched + away_sched):
-        eid = ev.get("id")
-        if eid and eid in seen_direct:
-            continue
-        ids = {ev.get("home_id"), ev.get("away_id")}
-        names = {_strip_accents_key(ev.get("home_team")), _strip_accents_key(ev.get("away_team"))}
-        if (str(home_id) in ids and str(away_id) in ids) or (h_key in names and a_key in names):
-            seen_direct.add(eid)
-            direct_evs.append(ev)
+
+    def _collect_direct(evs_pool):
+        out_dir = []
+        seen_d = set()
+        for ev in evs_pool:
+            eid = ev.get("id")
+            if eid and eid in seen_d:
+                continue
+            ids = {ev.get("home_id"), ev.get("away_id")}
+            names = {_strip_accents_key(ev.get("home_team")), _strip_accents_key(ev.get("away_team"))}
+            if (str(home_id) in ids and str(away_id) in ids) or (h_key in names and a_key in names) or (
+                _same_football_team(ev.get("home_team", ""), home_name) and _same_football_team(ev.get("away_team", ""), away_name)
+            ) or (
+                _same_football_team(ev.get("home_team", ""), away_name) and _same_football_team(ev.get("away_team", ""), home_name)
+            ):
+                if eid:
+                    seen_d.add(eid)
+                out_dir.append(ev)
+        return out_dir
+
+    all_pool = home_sched + away_sched
+    direct_evs = _collect_direct(all_pool)
+    if len(direct_evs) < 5:
+        cur_y = datetime.now(timezone(timedelta(hours=-6))).year
+        prior_ev = fetch_espn_soccer_team_schedule(league_slug, str(home_id), season=cur_y - 1)
+        if prior_ev:
+            direct_evs = _collect_direct(all_pool + prior_ev)
+        if len(direct_evs) < 5:
+            prior_ev2 = fetch_espn_soccer_team_schedule(league_slug, str(home_id), season=cur_y - 2)
+            if prior_ev2:
+                direct_evs = _collect_direct(all_pool + prior_ev + prior_ev2)
     direct_evs.sort(key=lambda x: x.get("raw_date", ""), reverse=True)
 
     direct_list = []
     for ev in direct_evs[:5]:
         direct_list.append({
+            "espn_event_id": ev.get("id", ""),
             "date": ev["date"],
+            "date_iso": ev.get("date_iso", ""),
             "competition": ev.get("competition") or league_title,
             "tournament": ev.get("competition") or league_title,
             "match_home": ev["home_team"],
             "match_away": ev["away_team"],
             "home_team": ev["home_team"],
             "away_team": ev["away_team"],
+            "home_id": ev.get("home_id", ""),
+            "away_id": ev.get("away_id", ""),
             "home_score": ev["home_score"],
             "away_score": ev["away_score"],
             "score": f"{ev['home_score']} - {ev['away_score']}",
@@ -4711,7 +5084,7 @@ def fetch_espn_soccer_team_h2h(league_slug: str, home_id: str, away_id: str, hom
     w_a = sum(1 for m in final_direct if m.get("winner") == away_name or (away_name.lower() in str(m.get("winner", "")).lower()))
     avg_g = round(sum((m.get("home_score", 0) + m.get("away_score", 0)) for m in final_direct) / float(len(final_direct) or 1), 1)
 
-    return {
+    h2h_res = {
         "home_last_5": final_home_5,
         "away_last_5": final_away_5,
         "head_to_head": final_direct,
@@ -4725,26 +5098,91 @@ def fetch_espn_soccer_team_h2h(league_slug: str, home_id: str, away_id: str, hom
             "text": f"{home_name} {w_h}V • {w_d}E • {away_name} {w_a}V (últimos {len(final_direct)})"
         }
     }
+    _populate_football_h2h_with_1t(h2h_res, home_name, away_name)
+    return h2h_res
+
+
+def _match_espn_event_for_item(item: dict, pool: list, default_home: str = "", default_away: str = "", single_team_sched: bool = False) -> str:
+    """Empareja un partido histórico (p. ej. de FotMob) con su `espn_event_id` en el calendario ESPN."""
+    if not item or not pool:
+        return ""
+    ih = item.get("match_home") or item.get("home_team") or default_home
+    ia = item.get("match_away") or item.get("away_team") or default_away
+    if (not ih or not ia) and item.get("opponent"):
+        is_loc = "local" in str(item.get("venue") or "").lower()
+        ih = default_home if is_loc else item["opponent"]
+        ia = item["opponent"] if is_loc else default_home
+    if not ih or not ia:
+        return ""
+    try:
+        sc_h = int(item.get("home_score")) if item.get("home_score") is not None else None
+        sc_a = int(item.get("away_score")) if item.get("away_score") is not None else None
+    except Exception:
+        sc_h, sc_a = None, None
+    item_iso = item.get("date_iso") or _parse_espn_date_iso_from_str(item.get("date", ""))
+
+    # Pasada 1: Coincidencia exacta de ambos equipos + marcador + fecha (±4d)
+    best_eid = ""
+    best_diff = 9999
+    for ev in pool:
+        if not (_same_football_team(ev.get("home_team", ""), ih) and _same_football_team(ev.get("away_team", ""), ia)):
+            continue
+        if sc_h is not None and sc_a is not None:
+            if int(ev.get("home_score", -1)) != sc_h or int(ev.get("away_score", -1)) != sc_a:
+                continue
+        ev_iso = ev.get("date_iso") or ""
+        if item_iso and ev_iso:
+            try:
+                d_diff = abs((datetime.strptime(item_iso, "%Y-%m-%d") - datetime.strptime(ev_iso, "%Y-%m-%d")).days)
+            except Exception:
+                d_diff = 10
+            if d_diff <= 4 and d_diff < best_diff:
+                best_diff = d_diff
+                best_eid = str(ev.get("id") or "")
+        elif not best_eid:
+            best_eid = str(ev.get("id") or "")
+    if best_eid:
+        return best_eid
+
+    # Pasada 2: Dentro del calendario propio de un club (`single_team_sched`), fecha (±1d) + marcador exacto son únicos
+    if single_team_sched and item_iso and sc_h is not None and sc_a is not None:
+        for ev in pool:
+            if int(ev.get("home_score", -1)) != sc_h or int(ev.get("away_score", -1)) != sc_a:
+                continue
+            ev_iso = ev.get("date_iso") or ""
+            if not ev_iso:
+                continue
+            try:
+                d_diff = abs((datetime.strptime(item_iso, "%Y-%m-%d") - datetime.strptime(ev_iso, "%Y-%m-%d")).days)
+            except Exception:
+                continue
+            if d_diff <= 1:
+                return str(ev.get("id") or "")
+    return ""
 
 
 def enrich_football_match_with_real_h2h(match: dict) -> dict:
     """
-    Enriquece bajo demanda un partido ESPN de fútbol (/api/match/<id>) con últimos 5 partidos reales
-    y H2H oficial directo desde ESPN, recalibrando ratings/probabilidades con sus goles reales.
+    Enriquece bajo demanda cualquier partido de fútbol (/api/match/<id>) — tanto ESPN como FotMob —
+    con historial real y goles del Primer Tiempo (1T) en los últimos 5 partidos y H2H directo.
     """
     if not match or match.get("sport") != "football":
         return match
-    if (match.get("h2h") or {}).get("is_real"):
+    h2h_cur = match.get("h2h") or {}
+    if h2h_cur.get("has_ht_stats"):
         return match
 
-    slug = match.get("espn_league_slug") or _infer_soccer_slug_from_title(match.get("league", ""))
-    home_id = str(match.get("home_id") or "")
-    away_id = str(match.get("away_id") or "")
     home_name = match.get("home_team", "")
     away_name = match.get("away_team", "")
     league_title = match.get("league", "Fútbol")
+    slug = match.get("espn_league_slug") or _infer_soccer_slug_from_title(league_title)
+    is_espn_match = str(match.get("id", "")).startswith("espn_soc_")
+    is_women = ("femenil" in league_title.lower()) or (".w." in str(slug).lower())
 
-    if not slug or not home_id or not away_id:
+    home_id = str(match.get("home_id") or "") if is_espn_match else ""
+    away_id = str(match.get("away_id") or "") if is_espn_match else ""
+
+    if is_espn_match and (not slug or not home_id or not away_id):
         eid = str(match.get("match_id") or str(match.get("id", "")).replace("espn_soc_", "")).strip()
         if eid.isdigit():
             try:
@@ -4754,46 +5192,114 @@ def enrich_football_match_with_real_h2h(match: dict) -> dict:
                     match["espn_league_slug"] = slug
             except Exception:
                 pass
-    if not slug:
+
+    if not home_id or not away_id:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            fh = ex.submit(_resolve_espn_soccer_team_id, home_name, slug, is_women) if not home_id else None
+            fa = ex.submit(_resolve_espn_soccer_team_id, away_name, slug, is_women) if not away_id else None
+            if fh:
+                home_id = fh.result()
+            if fa:
+                away_id = fa.result()
+
+    # Caso A: partido ESPN sin H2H real todavía -> construir H2H completo + 1T y recalibrar
+    if is_espn_match and not h2h_cur.get("is_real") and (home_id and away_id):
+        h2h_data = fetch_espn_soccer_team_h2h(slug, home_id, away_id, home_name, away_name, league_title=league_title)
+        enrich_h2h_with_logos(
+            h2h_data,
+            home_team=home_name,
+            away_team=away_name,
+            home_logo=match.get("home_logo", ""),
+            away_logo=match.get("away_logo", "")
+        )
+        match["h2h"] = h2h_data
+
+        if h2h_data.get("is_real_recent"):
+            standings = fetch_espn_soccer_standings_map()
+            h_stand = match.get("home_season_stats") or _lookup_soccer_standing(standings, slug, home_name, home_id)
+            a_stand = match.get("away_season_stats") or _lookup_soccer_standing(standings, slug, away_name, away_id)
+            h_ratings = get_football_team_ratings(
+                home_name, league_title, recent_matches=h2h_data.get("home_last_5"),
+                venue_role="home", target_date=match.get("date_iso"), season_stats=h_stand
+            )
+            a_ratings = get_football_team_ratings(
+                away_name, league_title, recent_matches=h2h_data.get("away_last_5"),
+                venue_role="away", target_date=match.get("date_iso"), season_stats=a_stand
+            )
+            match["home_stats"] = h_ratings
+            match["away_stats"] = a_ratings
+            if not match.get("is_live"):
+                pred = calculate_match_probabilities(h_ratings, a_ratings, home_team=home_name, away_team=away_name, referee=match.get("referee"))
+                match["prediction"] = pred
+                match["data_quality"] = pred.get("data_quality", "real_stats")
+                if not (match.get("ai_analysis") or {}).get("is_gemini"):
+                    match["ai_analysis"] = generate_ai_analysis({
+                        "home_team": home_name,
+                        "away_team": away_name,
+                        "league": league_title,
+                        "home_stats": h_ratings,
+                        "away_stats": a_ratings,
+                        "h2h": h2h_data
+                    }, pred)
         return match
 
-    h2h_data = fetch_espn_soccer_team_h2h(slug, home_id, away_id, home_name, away_name, league_title=league_title)
-    enrich_h2h_with_logos(
-        h2h_data,
-        home_team=home_name,
-        away_team=away_name,
-        home_logo=match.get("home_logo", ""),
-        away_logo=match.get("away_logo", "")
-    )
-    match["h2h"] = h2h_data
+    # Caso B: partido FotMob o ESPN en caché -> vincular eventos ESPN existentes y poblar goles 1T
+    if not home_id and not away_id:
+        return match
 
-    if h2h_data.get("is_real_recent"):
-        standings = fetch_espn_soccer_standings_map()
-        h_stand = match.get("home_season_stats") or _lookup_soccer_standing(standings, slug, home_name, home_id)
-        a_stand = match.get("away_season_stats") or _lookup_soccer_standing(standings, slug, away_name, away_id)
-        h_ratings = get_football_team_ratings(
-            home_name, league_title, recent_matches=h2h_data.get("home_last_5"),
-            venue_role="home", target_date=match.get("date_iso"), season_stats=h_stand
-        )
-        a_ratings = get_football_team_ratings(
-            away_name, league_title, recent_matches=h2h_data.get("away_last_5"),
-            venue_role="away", target_date=match.get("date_iso"), season_stats=a_stand
-        )
-        match["home_stats"] = h_ratings
-        match["away_stats"] = a_ratings
-        if not match.get("is_live"):
-            pred = calculate_match_probabilities(h_ratings, a_ratings, home_team=home_name, away_team=away_name, referee=match.get("referee"))
-            match["prediction"] = pred
-            match["data_quality"] = pred.get("data_quality", "real_stats")
-            if not (match.get("ai_analysis") or {}).get("is_gemini"):
-                match["ai_analysis"] = generate_ai_analysis({
-                    "home_team": home_name,
-                    "away_team": away_name,
-                    "league": league_title,
-                    "home_stats": h_ratings,
-                    "away_stats": a_ratings,
-                    "h2h": h2h_data
-                }, pred)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        fh = ex.submit(fetch_espn_soccer_team_schedule, slug, home_id) if home_id else None
+        fa = ex.submit(fetch_espn_soccer_team_schedule, slug, away_id) if away_id else None
+        h_sched = fh.result() if fh else []
+        a_sched = fa.result() if fa else []
+
+    # Si hay partidos de últimos 5 o H2H de temporadas anteriores, descargar esas temporadas puntuales
+    extra_seasons = set()
+    all_sched_dates = {ev.get("date_iso") for ev in (h_sched + a_sched) if ev.get("date_iso")}
+    min_cur_date = min(all_sched_dates) if all_sched_dates else ""
+    for item in (h2h_cur.get("home_last_5") or []) + (h2h_cur.get("away_last_5") or []) + (h2h_cur.get("head_to_head") or []):
+        iso = item.get("date_iso") or _parse_espn_date_iso_from_str(item.get("date", ""))
+        if iso and (not min_cur_date or iso < min_cur_date):
+            try:
+                yr, mo = int(iso[:4]), int(iso[5:7])
+                extra_seasons.add(yr if mo >= 7 else yr - 1)
+                extra_seasons.add(yr - 1)
+            except Exception:
+                pass
+    if extra_seasons:
+        cur_y = datetime.now(timezone(timedelta(hours=-6))).year
+        seasons_to_fetch = sorted([y for y in extra_seasons if (cur_y - 3) <= y <= cur_y], reverse=True)[:2]
+        tid_ref = home_id or away_id
+        for sy in seasons_to_fetch:
+            more = fetch_espn_soccer_team_schedule(slug, tid_ref, season=sy)
+            if more:
+                h_sched = h_sched + more
+
+    comb_sched = h_sched + a_sched
+    for item in (h2h_cur.get("home_last_5") or []):
+        if isinstance(item, dict) and not item.get("espn_event_id"):
+            eid = _match_espn_event_for_item(item, h_sched, default_home=home_name, single_team_sched=bool(h_sched))
+            if not eid and comb_sched:
+                eid = _match_espn_event_for_item(item, comb_sched, default_home=home_name)
+            if eid:
+                item["espn_event_id"] = eid
+    for item in (h2h_cur.get("away_last_5") or []):
+        if isinstance(item, dict) and not item.get("espn_event_id"):
+            eid = _match_espn_event_for_item(item, a_sched, default_home=away_name, single_team_sched=bool(a_sched))
+            if not eid and comb_sched:
+                eid = _match_espn_event_for_item(item, comb_sched, default_home=away_name)
+            if eid:
+                item["espn_event_id"] = eid
+    for item in (h2h_cur.get("head_to_head") or []):
+        if isinstance(item, dict) and not item.get("espn_event_id"):
+            eid = _match_espn_event_for_item(item, comb_sched, single_team_sched=bool(h_sched and a_sched))
+            if eid:
+                item["espn_event_id"] = eid
+
+    _populate_football_h2h_with_1t(h2h_cur, home_name, away_name)
+    match["h2h"] = h2h_cur
     return match
 
 

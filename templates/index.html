@@ -1775,6 +1775,98 @@
                         </div>
                     </div>
 
+                    <!-- Tabla de Goles en el Primer Tiempo (1T) — Últimos 5 Partidos por Equipo y H2H Directo (Fútbol) -->
+                    <div id="h2h-football-1t-card" class="hidden bg-gradient-to-br from-emerald-950/30 via-gray-900/95 to-cyan-950/20 border border-emerald-500/40 rounded-2xl p-3 sm:p-4 space-y-3 shadow-md shadow-emerald-950/20">
+                        <div class="flex items-center justify-between pb-2 border-b border-gray-800/80 flex-wrap gap-1.5">
+                            <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5 uppercase tracking-wide">
+                                <span class="text-base">⏱️</span>
+                                <span>Goles en el Primer Tiempo (1T) — Últimos 5 y H2H</span>
+                            </span>
+                            <span id="h2h-1t-badge" class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-mono font-bold tracking-wider">
+                                HISTORIAL REAL 1T
+                            </span>
+                        </div>
+
+                        <!-- Tablas Últimos 5 por Equipo -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                            <!-- Local 1T -->
+                            <div class="bg-gray-950/85 border border-gray-800/90 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-inner">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <span class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span>
+                                        <span id="h2h-1t-home-name" class="font-bold text-blue-300 text-xs truncate">Local</span>
+                                    </div>
+                                    <div id="h2h-1t-home-kpis" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse text-[10.5px] sm:text-[11px] font-mono">
+                                        <thead>
+                                            <tr class="text-[9.5px] uppercase text-gray-400 border-b border-gray-800">
+                                                <th class="py-1 pr-2 font-semibold">Fecha</th>
+                                                <th class="py-1 pr-2 font-semibold">Rival</th>
+                                                <th class="py-1 px-1.5 text-center font-semibold text-emerald-300">1T (GF-GC)</th>
+                                                <th class="py-1 pl-1.5 text-right font-semibold">Final</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="h2h-1t-home-tbody" class="divide-y divide-gray-800/60"></tbody>
+                                        <tfoot id="h2h-1t-home-tfoot" class="border-t border-gray-700/80 bg-gray-900/60"></tfoot>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Visitante 1T -->
+                            <div class="bg-gray-950/85 border border-gray-800/90 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-inner">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+                                        <span id="h2h-1t-away-name" class="font-bold text-rose-300 text-xs truncate">Visitante</span>
+                                    </div>
+                                    <div id="h2h-1t-away-kpis" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse text-[10.5px] sm:text-[11px] font-mono">
+                                        <thead>
+                                            <tr class="text-[9.5px] uppercase text-gray-400 border-b border-gray-800">
+                                                <th class="py-1 pr-2 font-semibold">Fecha</th>
+                                                <th class="py-1 pr-2 font-semibold">Rival</th>
+                                                <th class="py-1 px-1.5 text-center font-semibold text-emerald-300">1T (GF-GC)</th>
+                                                <th class="py-1 pl-1.5 text-right font-semibold">Final</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="h2h-1t-away-tbody" class="divide-y divide-gray-800/60"></tbody>
+                                        <tfoot id="h2h-1t-away-tfoot" class="border-t border-gray-700/80 bg-gray-900/60"></tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabla Últimos 5 Enfrentamientos Directos (H2H 1T) -->
+                        <div class="bg-gray-950/85 border border-gray-800/90 rounded-xl p-2.5 sm:p-3 space-y-2 shadow-inner">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+                                    <span>🤝</span>
+                                    <span>Últimos 5 Enfrentamientos Directos (Detalle 1T)</span>
+                                </span>
+                                <div id="h2h-1t-direct-kpis" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-[10.5px] sm:text-[11px] font-mono">
+                                    <thead>
+                                        <tr class="text-[9.5px] uppercase text-gray-400 border-b border-gray-800">
+                                            <th class="py-1 pr-2 font-semibold">Fecha</th>
+                                            <th class="py-1 pr-2 font-semibold">Local</th>
+                                            <th class="py-1 px-1.5 text-center font-semibold text-emerald-300">1T</th>
+                                            <th class="py-1 px-2 font-semibold">Visitante</th>
+                                            <th class="py-1 px-1.5 text-center font-semibold text-cyan-300">Tot. 1T</th>
+                                            <th class="py-1 pl-1.5 text-right font-semibold">Final</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="h2h-1t-direct-tbody" class="divide-y divide-gray-800/60"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="space-y-4" id="modal-h2h-grid">
                         <!-- Sección 1: Últimos 5 Local -->
                         <div class="bg-gray-950/70 border border-gray-800 rounded-xl p-3 sm:p-4 shadow-sm">
@@ -4578,6 +4670,162 @@
                 }
             }
 
+            // Tabla de Goles en el Primer Tiempo (1T) — Últimos 5 Partidos por Equipo & H2H Directo (Fútbol)
+            const fb1tCard = document.getElementById('h2h-football-1t-card');
+            if (fb1tCard) {
+                const hList = h2h.home_last_5 || [];
+                const aList = h2h.away_last_5 || [];
+                const dList = h2h.head_to_head || [];
+                const hasAny1t = (
+                    hList.some(m => m && m.ht_home !== undefined && m.ht_home !== null) ||
+                    aList.some(m => m && m.ht_home !== undefined && m.ht_home !== null) ||
+                    dList.some(m => m && m.ht_home !== undefined && m.ht_home !== null)
+                );
+
+                if (match.sport === 'football' && hasAny1t) {
+                    fb1tCard.classList.remove('hidden');
+
+                    const _renderTeam1tTable = (nameId, kpisId, tbodyId, tfootId, list, teamName, accentCls) => {
+                        const nameEl = document.getElementById(nameId);
+                        const kpisEl = document.getElementById(kpisId);
+                        const tbody = document.getElementById(tbodyId);
+                        const tfoot = document.getElementById(tfootId);
+                        if (nameEl) nameEl.innerText = teamName;
+                        if (!tbody) return;
+                        tbody.innerHTML = '';
+                        if (tfoot) tfoot.innerHTML = '';
+
+                        const rows = (list || []).slice(0, 5);
+                        if (!rows.length) {
+                            tbody.innerHTML = '<tr><td colspan="4" class="py-2 text-center text-gray-500">Sin historial reciente</td></tr>';
+                            if (kpisEl) kpisEl.innerHTML = '';
+                            return;
+                        }
+
+                        let validCnt = 0, sumFor = 0, sumAg = 0, scoredGames = 0;
+                        rows.forEach(m => {
+                            const hasHt = m && m.ht_home !== undefined && m.ht_home !== null;
+                            let gf1t = null, ga1t = null;
+                            if (hasHt) {
+                                const h1 = Number(m.ht_home);
+                                const a1 = Number(m.ht_away);
+                                const isLoc = m.match_home
+                                    ? (m.match_home === teamName || (m.match_home || '').toLowerCase().includes((teamName || '').toLowerCase()))
+                                    : (String(m.venue || '').toLowerCase().includes('local'));
+                                gf1t = (m.ht_team !== undefined && m.ht_team !== null) ? Number(m.ht_team) : (isLoc ? h1 : a1);
+                                ga1t = (m.ht_opp !== undefined && m.ht_opp !== null) ? Number(m.ht_opp) : (isLoc ? a1 : h1);
+                                validCnt += 1;
+                                sumFor += gf1t;
+                                sumAg += ga1t;
+                                if (gf1t >= 1) scoredGames += 1;
+                            }
+
+                            const oppName = m.opponent || (m.match_home === teamName ? m.match_away : m.match_home) || '-';
+                            const venueTag = (String(m.venue || '').toLowerCase().includes('local') || m.match_home === teamName) ? 'L' : 'V';
+                            const scoreFin = m.score || `${m.home_score ?? 0} - ${m.away_score ?? 0}`;
+                            const htCell = hasHt
+                                ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded ${gf1t >= 2 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 font-extrabold' : (gf1t >= 1 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold' : 'bg-gray-800/80 text-gray-400 border border-gray-700/60')}">${gf1t}</span><span class="text-gray-500 mx-0.5">-</span><span class="text-gray-300">${ga1t}</span>`
+                                : '<span class="text-gray-600">--</span>';
+
+                            tbody.insertAdjacentHTML('beforeend', `
+                                <tr class="hover:bg-gray-900/50 transition">
+                                    <td class="py-1.5 pr-2 text-gray-400 whitespace-nowrap">${m.date || '-'}</td>
+                                    <td class="py-1.5 pr-2 text-gray-200 max-w-[140px] truncate font-sans" title="${oppName} (${venueTag})"><span class="text-[9px] font-mono text-gray-500 mr-1">[${venueTag}]</span>${oppName}</td>
+                                    <td class="py-1.5 px-1.5 text-center whitespace-nowrap">${htCell}</td>
+                                    <td class="py-1.5 pl-1.5 text-right text-gray-300 whitespace-nowrap">${scoreFin}</td>
+                                </tr>
+                            `);
+                        });
+
+                        if (validCnt > 0) {
+                            const avgF = (sumFor / validCnt).toFixed(2);
+                            const avgA = (sumAg / validCnt).toFixed(2);
+                            if (kpisEl) {
+                                kpisEl.innerHTML = `
+                                    <span class="px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/60 ${accentCls} font-bold" title="Promedio de goles anotados en el 1er Tiempo">Prom: ${avgF}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-gray-900 border border-gray-700 text-gray-300" title="Partidos marcando al menos 1 gol en 1T">Marcó 1T: ${scoredGames}/${validCnt}</span>
+                                `;
+                            }
+                            if (tfoot) {
+                                tfoot.innerHTML = `
+                                    <tr class="text-[10px] font-bold">
+                                        <td colspan="2" class="py-1.5 pr-2 text-gray-300 font-sans">Total / Promedio (${validCnt}J)</td>
+                                        <td class="py-1.5 px-1.5 text-center text-emerald-300 whitespace-nowrap">${sumFor}-${sumAg} <span class="text-gray-400 font-normal">(${avgF}/p)</span></td>
+                                        <td class="py-1.5 pl-1.5 text-right text-gray-400 font-normal">Rec: ${avgA}/p</td>
+                                    </tr>
+                                `;
+                            }
+                        } else if (kpisEl) {
+                            kpisEl.innerHTML = '<span class="text-gray-500">Sin datos 1T</span>';
+                        }
+                    };
+
+                    _renderTeam1tTable('h2h-1t-home-name', 'h2h-1t-home-kpis', 'h2h-1t-home-tbody', 'h2h-1t-home-tfoot', hList, match.home_team, 'text-blue-300');
+                    _renderTeam1tTable('h2h-1t-away-name', 'h2h-1t-away-kpis', 'h2h-1t-away-tbody', 'h2h-1t-away-tfoot', aList, match.away_team, 'text-rose-300');
+
+                    const dirTbody = document.getElementById('h2h-1t-direct-tbody');
+                    const dirKpis = document.getElementById('h2h-1t-direct-kpis');
+                    if (dirTbody) {
+                        dirTbody.innerHTML = '';
+                        const dRows = dList.slice(0, 5);
+                        if (!dRows.length) {
+                            dirTbody.innerHTML = '<tr><td colspan="6" class="py-2 text-center text-gray-500">Sin enfrentamientos directos recientes</td></tr>';
+                            if (dirKpis) dirKpis.innerHTML = '';
+                        } else {
+                            let dValid = 0, dSum = 0, dOver05 = 0, dBtts = 0;
+                            dRows.forEach(d => {
+                                const lNm = d.match_home || d.home_team || match.home_team;
+                                const vNm = d.match_away || d.away_team || match.away_team;
+                                const hasHt = d.ht_home !== undefined && d.ht_home !== null;
+                                const h1 = hasHt ? Number(d.ht_home) : null;
+                                const a1 = hasHt ? Number(d.ht_away) : null;
+                                const tot1 = hasHt ? (h1 + a1) : null;
+                                if (hasHt) {
+                                    dValid += 1;
+                                    dSum += tot1;
+                                    if (tot1 >= 1) dOver05 += 1;
+                                    if (h1 >= 1 && a1 >= 1) dBtts += 1;
+                                }
+                                const isLHome = (lNm === match.home_team || (lNm || '').toLowerCase().includes((match.home_team || '').toLowerCase()));
+                                const isLAway = (lNm === match.away_team || (lNm || '').toLowerCase().includes((match.away_team || '').toLowerCase()));
+                                const isVHome = (vNm === match.home_team || (vNm || '').toLowerCase().includes((match.home_team || '').toLowerCase()));
+                                const isVAway = (vNm === match.away_team || (vNm || '').toLowerCase().includes((match.away_team || '').toLowerCase()));
+
+                                const lCls = isLHome ? 'text-blue-300 font-bold' : (isLAway ? 'text-rose-300 font-bold' : 'text-gray-200');
+                                const vCls = isVHome ? 'text-blue-300 font-bold' : (isVAway ? 'text-rose-300 font-bold' : 'text-gray-200');
+                                const htStr = hasHt ? `<span class="px-1.5 py-0.5 rounded ${tot1 >= 1 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold' : 'bg-gray-800/80 text-gray-400 border border-gray-700/60'}">${h1} - ${a1}</span>` : '<span class="text-gray-600">--</span>';
+                                const totCell = hasHt ? `<span class="${tot1 >= 2 ? 'text-amber-300 font-extrabold' : (tot1 >= 1 ? 'text-cyan-300 font-bold' : 'text-gray-500')}">${tot1}</span>` : '<span class="text-gray-600">--</span>';
+                                const finStr = d.score || `${d.home_score ?? 0} - ${d.away_score ?? 0}`;
+
+                                dirTbody.insertAdjacentHTML('beforeend', `
+                                    <tr class="hover:bg-gray-900/50 transition">
+                                        <td class="py-1.5 pr-2 text-gray-400 whitespace-nowrap">${d.date || '-'}</td>
+                                        <td class="py-1.5 pr-2 max-w-[120px] truncate font-sans ${lCls}" title="${lNm}">${lNm}</td>
+                                        <td class="py-1.5 px-1.5 text-center whitespace-nowrap">${htStr}</td>
+                                        <td class="py-1.5 px-2 max-w-[120px] truncate font-sans ${vCls}" title="${vNm}">${vNm}</td>
+                                        <td class="py-1.5 px-1.5 text-center whitespace-nowrap">${totCell}</td>
+                                        <td class="py-1.5 pl-1.5 text-right text-gray-300 whitespace-nowrap">${finStr}</td>
+                                    </tr>
+                                `);
+                            });
+                            if (dirKpis) {
+                                if (dValid > 0) {
+                                    dirKpis.innerHTML = `
+                                        <span class="px-1.5 py-0.5 rounded bg-cyan-950/70 border border-cyan-700/60 text-cyan-300 font-bold">Prom 1T: ${(dSum / dValid).toFixed(2)}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 font-bold">+0.5 1T: ${dOver05}/${dValid}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-gray-900 border border-gray-700 text-amber-300">Ambos 1T: ${dBtts}/${dValid}</span>
+                                    `;
+                                } else {
+                                    dirKpis.innerHTML = '<span class="text-gray-500">Sin datos 1T en cruces previos</span>';
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    fb1tCard.classList.add('hidden');
+                }
+            }
+
             const homeStreakEl = document.getElementById('h2h-home-streak');
             const awayStreakEl = document.getElementById('h2h-away-streak');
             if (homeStreakEl) {
@@ -4656,6 +4904,10 @@
                     const scoreText = m.score || `${m.home_score || 0} - ${m.away_score || 0}`;
 
                     let extraStatsHtml = '';
+                    const hasHtMatch = (m.ht_home !== undefined && m.ht_home !== null);
+                    const htBadgeSpan = hasHtMatch
+                        ? `<span class="text-emerald-300 flex items-center gap-1 font-semibold">⏱️ 1T: <strong class="text-white">${m.ht_home} - ${m.ht_away}</strong>${(m.ht_team !== undefined && m.ht_team !== null) ? ` <span class="text-gray-400 font-normal">(${targetTeam}: ${m.ht_team})</span>` : ''}</span>`
+                        : '';
                     if (m.corners_for !== undefined && m.corners_for !== null) {
                         const totCorn = m.total_corners !== undefined ? m.total_corners : (m.corners_for + (m.corners_against || 0));
                         const sot = m.shots_on_target !== undefined ? m.shots_on_target : '-';
@@ -4665,10 +4917,18 @@
                         const foulsSpan = fls !== null ? `<span class="text-amber-300 flex items-center gap-1 font-semibold">⚠️ ${fls} faltas</span>` : '';
                         extraStatsHtml = `
                             <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-400 font-mono pt-1.5 border-t border-gray-800/80 mt-1 flex-wrap gap-2">
+                                ${htBadgeSpan}
                                 <span class="text-cyan-400 flex items-center gap-1 font-semibold">🚩 ${m.corners_for} córners <span class="text-gray-500 font-normal">(${totCorn} tot)</span></span>
                                 <span class="text-amber-400 flex items-center gap-1 font-semibold">🟨 ${yCards} <span class="text-rose-400">🟥 ${rCards}</span></span>
                                 ${foulsSpan}
                                 <span class="text-emerald-400 flex items-center gap-1 font-semibold">🎯 ${sot} a puerta</span>
+                            </div>
+                        `;
+                    } else if (hasHtMatch) {
+                        extraStatsHtml = `
+                            <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-400 font-mono pt-1.5 border-t border-gray-800/80 mt-1 flex-wrap gap-2">
+                                ${htBadgeSpan}
+                                <span class="text-cyan-300 font-semibold">Total 1T: ${m.ht_total !== undefined ? m.ht_total : (Number(m.ht_home) + Number(m.ht_away))} goles</span>
                             </div>
                         `;
                     } else if (m.q1_home !== undefined && m.q1_home !== null) {
@@ -4856,7 +5116,11 @@
                                 <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-400 font-mono pt-1.5 border-t border-gray-800/80 mt-1 flex-wrap gap-2">
                                     <span class="text-cyan-300 font-semibold">⏱️ 1º Cuarto (Q1): <strong class="text-white">${d.q1_home} - ${d.q1_away}</strong></span>
                                     <span class="text-amber-300 font-semibold">Total Q1: ${d.q1_total !== undefined ? d.q1_total : (Number(d.q1_home) + Number(d.q1_away))} pts</span>
-                                </div>` : ''}
+                                </div>` : (d.ht_home !== undefined && d.ht_home !== null ? `
+                                <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-400 font-mono pt-1.5 border-t border-gray-800/80 mt-1 flex-wrap gap-2">
+                                    <span class="text-emerald-300 font-semibold">⏱️ Primer Tiempo (1T): <strong class="text-white">${d.ht_home} - ${d.ht_away}</strong></span>
+                                    <span class="text-cyan-300 font-semibold">Total 1T: ${d.ht_total !== undefined ? d.ht_total : (Number(d.ht_home) + Number(d.ht_away))} goles</span>
+                                </div>` : '')}
                             </div>
                         `;
                         directList.insertAdjacentHTML('beforeend', directHtml);
@@ -7126,19 +7390,21 @@
                     .catch(e => console.error("Error auto-cargando árbitro:", e));
             }
 
-            // Cargar detalle completo H2H / Matriz / IA en segundo plano si aún no está en memoria
+            // Cargar detalle completo H2H / Matriz / Goles 1T / IA en segundo plano si aún no está en memoria
             const needsRealNbaH2h = (match.sport === 'nba') && !match._detailFetched && (!match.h2h || !match.h2h.is_real || !match.h2h.has_q1_stats);
             const needsRealNhlH2h = (match.sport === 'nhl') && !match._detailFetched && (!match.h2h || !match.h2h.is_real);
-            const needsRealFootballH2h = (match.sport === 'football') && String(match.id || '').startsWith('espn_soc_') && !match._detailFetched && (!match.h2h || !match.h2h.is_real);
+            const needsRealFootballH2h = (match.sport === 'football') && !match._detailFetched && (!match.h2h || !match.h2h.is_real || !match.h2h.has_ht_stats);
             const needsFootballMatrix = (match.sport === 'football') && !match._detailFetched && !(match.prediction && match.prediction.projections_matrix);
             if (!match.h2h || !match.h2h.home_last_5 || match.h2h.home_last_5.length === 0 || needsRealNbaH2h || needsRealNhlH2h || needsRealFootballH2h || needsFootballMatrix) {
-                const directList = document.getElementById('h2h-direct-list');
-                const homeList = document.getElementById('h2h-home-list');
-                const awayList = document.getElementById('h2h-away-list');
-                if (directList) directList.innerHTML = `<div class="py-4 text-center text-gray-400 flex items-center justify-center gap-2 font-mono"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin text-emerald-400"></i><span>Cargando H2H oficial...</span></div>`;
-                if (homeList) homeList.innerHTML = `<div class="py-4 text-center text-gray-400 flex items-center justify-center gap-2 font-mono"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin text-emerald-400"></i><span>Cargando...</span></div>`;
-                if (awayList) awayList.innerHTML = `<div class="py-4 text-center text-gray-400 flex items-center justify-center gap-2 font-mono"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin text-emerald-400"></i><span>Cargando...</span></div>`;
-                if (window.lucide) safeCreateIcons();
+                if (!match.h2h || !match.h2h.home_last_5 || match.h2h.home_last_5.length === 0 || (match.sport === 'football' && !match.h2h.is_real && String(match.id || '').startsWith('espn_soc_'))) {
+                    const directList = document.getElementById('h2h-direct-list');
+                    const homeList = document.getElementById('h2h-home-list');
+                    const awayList = document.getElementById('h2h-away-list');
+                    if (directList) directList.innerHTML = `<div class="py-4 text-center text-gray-400 flex items-center justify-center gap-2 font-mono"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin text-emerald-400"></i><span>Cargando H2H oficial...</span></div>`;
+                    if (homeList) homeList.innerHTML = `<div class="py-4 text-center text-gray-400 flex items-center justify-center gap-2 font-mono"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin text-emerald-400"></i><span>Cargando...</span></div>`;
+                    if (awayList) awayList.innerHTML = `<div class="py-4 text-center text-gray-400 flex items-center justify-center gap-2 font-mono"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin text-emerald-400"></i><span>Cargando...</span></div>`;
+                    if (window.lucide) safeCreateIcons();
+                }
 
                 fetch(`/api/match/${matchId}`)
                     .then(r => r.json())
