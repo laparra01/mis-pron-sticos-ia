@@ -4283,6 +4283,7 @@ _ESPN_SOCCER_STANDINGS_LOCK = threading.Lock()
 _ESPN_SOCCER_SCHEDULE_CACHE = {}
 _ESPN_SOCCER_SCHEDULE_LOCK = threading.Lock()
 _ESPN_SOCCER_1T_CACHE = {}
+_ESPN_SOCCER_BOX_CACHE = {}
 _ESPN_SOCCER_1T_LOCK = threading.Lock()
 _ESPN_SOCCER_TEAMS_CACHE = {}
 _ESPN_SOCCER_TEAMS_LOCK = threading.Lock()
@@ -4655,6 +4656,177 @@ def _is_espn_1t_clock(clock_obj) -> bool:
         return False
 
 
+def _parse_espn_stat_int(val):
+    """Convierte un valor numérico de boxscore ESPN a entero, o None si no es válido."""
+    if val is None or val == "":
+        return None
+    try:
+        return int(float(str(val).replace("%", "").strip()))
+    except Exception:
+        return None
+
+
+def _extract_espn_soccer_boxscore_stats(data: dict, h_tid: str = "", a_tid: str = "", h_nm: str = "", a_nm: str = "") -> dict:
+    """Extrae córners, tarjetas, faltas y remates por equipo desde `boxscore.teams` del resumen ESPN."""
+    teams = (data.get("boxscore") or {}).get("teams") or []
+    if len(teams) < 2:
+        return {}
+    home_obj, away_obj = None, None
+    for t in teams:
+        ha = str(t.get("homeAway") or "").lower()
+        t_info = t.get("team") or {}
+        tid = str(t_info.get("id") or "")
+        tnm = str(t_info.get("displayName") or t_info.get("name") or "")
+        if ha == "home":
+            home_obj = t
+        elif ha == "away":
+            away_obj = t
+        elif h_tid and tid == h_tid:
+            home_obj = t
+        elif a_tid and tid == a_tid:
+            away_obj = t
+        elif h_nm and _same_football_team(tnm, h_nm):
+            home_obj = t
+        elif a_nm and _same_football_team(tnm, a_nm):
+            away_obj = t
+    if not home_obj and len(teams) >= 2:
+        home_obj = teams[0] if teams[0] is not away_obj else teams[1]
+    if not away_obj and len(teams) >= 2:
+        away_obj = teams[1] if teams[1] is not home_obj else teams[0]
+
+    def _parse_side(t_obj):
+        if not t_obj:
+            return {}
+        st = {}
+        for s in (t_obj.get("statistics") or []):
+            nm = s.get("name")
+            if nm:
+                st[nm] = s.get("displayValue")
+        if not st:
+            return {}
+        out = {}
+        mapping = {
+            "wonCorners": "corners",
+            "yellowCards": "yellow_cards",
+            "redCards": "red_cards",
+            "foulsCommitted": "fouls",
+            "totalShots": "total_shots",
+            "shotsOnTarget": "shots_on_target",
+        }
+        for espn_key, out_key in mapping.items():
+            if espn_key in st:
+                val = _parse_espn_stat_int(st.get(espn_key))
+                if val is not None:
+                    out[out_key] = val
+        return out
+
+    h_stats = _parse_side(home_obj)
+    a_stats = _parse_side(away_obj)
+    if not h_stats and not a_stats:
+        return {}
+    return {"home": h_stats, "away": a_stats}
+
+
+def fetch_espn_soccer_event_summary_stats(
+    event_id: str,
+    home_name: str = "",
+    away_name: str = "",
+    home_id: str = "",
+    away_id: str = "",
+    ft_home=None,
+    ft_away=None,
+    want_box: bool = False,
+):
+    """
+    Obtiene `(ht_tuple, box_dict)` para un partido finalizado en ESPN (`summary?event={id}`):
+    - `ht_tuple`: `(ht_home, ht_away)` del 1er Tiempo o `None`
+    - `box_dict`: `{"home": {...}, "away": {...}}` con córners, tarjetas, faltas y remates (si `want_box` o disponible)
+    """
+    eid = str(event_id or "").strip()
+    if not eid or not eid.isdigit():
+        return None, None
+    if not want_box and ft_home == 0 and ft_away == 0:
+        return (0, 0), None
+
+    with _ESPN_SOCCER_1T_LOCK:
+        has_1t = eid in _ESPN_SOCCER_1T_CACHE
+        has_box = eid in _ESPN_SOCCER_BOX_CACHE
+        if has_1t and (not want_box or has_box):
+            return _ESPN_SOCCER_1T_CACHE.get(eid), _ESPN_SOCCER_BOX_CACHE.get(eid)
+
+    sess = _get_espn_session()
+    try:
+        resp = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event={eid}", timeout=4.0)
+        if resp.status_code != 200:
+            return None, None
+        data = resp.json() or {}
+        header_comp = ((data.get("header") or {}).get("competitions") or [{}])[0]
+        comps = header_comp.get("competitors") or []
+        if len(comps) < 2:
+            return None, None
+        h_comp = next((c for c in comps if c.get("homeAway") == "home"), comps[0])
+        a_comp = next((c for c in comps if c.get("homeAway") == "away"), comps[1])
+        h_tid = str((h_comp.get("team") or {}).get("id") or h_comp.get("id") or home_id or "")
+        a_tid = str((a_comp.get("team") or {}).get("id") or a_comp.get("id") or away_id or "")
+        h_nm = str((h_comp.get("team") or {}).get("displayName") or home_name or "")
+        a_nm = str((a_comp.get("team") or {}).get("displayName") or away_name or "")
+
+        box_res = _extract_espn_soccer_boxscore_stats(data, h_tid, a_tid, h_nm, a_nm)
+
+        fin_h = _extract_espn_soccer_score(h_comp.get("score")) if ft_home is None else int(ft_home)
+        fin_a = _extract_espn_soccer_score(a_comp.get("score")) if ft_away is None else int(ft_away)
+        ht_res = None
+
+        if fin_h == 0 and fin_a == 0:
+            ht_res = (0, 0)
+        else:
+            # 1. Intentar conteo exacto por minuto desde `details` o `keyEvents` (evita fallo de linescores en ligas MX/W)
+            details = header_comp.get("details") or []
+            if not details:
+                details = [k for k in (data.get("keyEvents") or []) if k.get("scoringPlay")]
+            scoring_plays = [d for d in details if d.get("scoringPlay")]
+            if scoring_plays and len(scoring_plays) >= (fin_h + fin_a):
+                d_h1, d_a1, unresolved = 0, 0, False
+                for sp in scoring_plays:
+                    if not _is_espn_1t_clock(sp.get("clock")):
+                        continue
+                    t_obj = sp.get("team") or {}
+                    sp_tid = str(t_obj.get("id") or "")
+                    sp_nm = str(t_obj.get("displayName") or "")
+                    if sp_tid and sp_tid == h_tid:
+                        d_h1 += 1
+                    elif sp_tid and sp_tid == a_tid:
+                        d_a1 += 1
+                    elif sp_nm and _same_football_team(sp_nm, h_nm):
+                        d_h1 += 1
+                    elif sp_nm and _same_football_team(sp_nm, a_nm):
+                        d_a1 += 1
+                    else:
+                        unresolved = True
+                        break
+                if not unresolved and 0 <= d_h1 <= fin_h and 0 <= d_a1 <= fin_a:
+                    ht_res = (d_h1, d_a1)
+
+            # 2. Fallback directo a linescores[0] (1er Tiempo)
+            if ht_res is None:
+                h_ls = h_comp.get("linescores") or []
+                a_ls = a_comp.get("linescores") or []
+                if h_ls and a_ls:
+                    ls_h1 = _extract_espn_soccer_score(h_ls[0])
+                    ls_a1 = _extract_espn_soccer_score(a_ls[0])
+                    if 0 <= ls_h1 <= fin_h and 0 <= ls_a1 <= fin_a:
+                        ht_res = (ls_h1, ls_a1)
+
+        with _ESPN_SOCCER_1T_LOCK:
+            _ESPN_SOCCER_BOX_CACHE[eid] = box_res
+            if ht_res is not None:
+                _ESPN_SOCCER_1T_CACHE[eid] = ht_res
+        return ht_res, box_res
+    except Exception:
+        pass
+    return None, None
+
+
 def fetch_espn_soccer_event_1t_goals(
     event_id: str,
     home_name: str = "",
@@ -4666,86 +4838,14 @@ def fetch_espn_soccer_event_1t_goals(
 ):
     """
     Obtiene los goles reales del Primer Tiempo (1T) para un partido finalizado en ESPN (`summary?event={id}`).
-    Prioriza goles por minuto (`details` <= 45'+) cuando coinciden con el total final, o `linescores[0]`.
     Retorna `(ht_home, ht_away)` o `None` si no está disponible.
     """
-    eid = str(event_id or "").strip()
-    if not eid or not eid.isdigit():
-        return None
-    if ft_home == 0 and ft_away == 0:
-        return (0, 0)
-
-    with _ESPN_SOCCER_1T_LOCK:
-        if eid in _ESPN_SOCCER_1T_CACHE:
-            return _ESPN_SOCCER_1T_CACHE[eid]
-
-    sess = _get_espn_session()
-    try:
-        resp = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event={eid}", timeout=3.5)
-        if resp.status_code != 200:
-            return None
-        data = resp.json() or {}
-        header_comp = ((data.get("header") or {}).get("competitions") or [{}])[0]
-        comps = header_comp.get("competitors") or []
-        if len(comps) < 2:
-            return None
-        h_comp = next((c for c in comps if c.get("homeAway") == "home"), comps[0])
-        a_comp = next((c for c in comps if c.get("homeAway") == "away"), comps[1])
-        h_tid = str((h_comp.get("team") or {}).get("id") or h_comp.get("id") or home_id or "")
-        a_tid = str((a_comp.get("team") or {}).get("id") or a_comp.get("id") or away_id or "")
-        h_nm = str((h_comp.get("team") or {}).get("displayName") or home_name or "")
-        a_nm = str((a_comp.get("team") or {}).get("displayName") or away_name or "")
-        fin_h = _extract_espn_soccer_score(h_comp.get("score")) if ft_home is None else int(ft_home)
-        fin_a = _extract_espn_soccer_score(a_comp.get("score")) if ft_away is None else int(ft_away)
-        if fin_h == 0 and fin_a == 0:
-            with _ESPN_SOCCER_1T_LOCK:
-                _ESPN_SOCCER_1T_CACHE[eid] = (0, 0)
-            return (0, 0)
-
-        # 1. Intentar conteo exacto por minuto desde `details` o `keyEvents` (evita fallo de linescores en ligas MX/W)
-        details = header_comp.get("details") or []
-        if not details:
-            details = [k for k in (data.get("keyEvents") or []) if k.get("scoringPlay")]
-        scoring_plays = [d for d in details if d.get("scoringPlay")]
-        if scoring_plays and len(scoring_plays) >= (fin_h + fin_a):
-            d_h1, d_a1, unresolved = 0, 0, False
-            for sp in scoring_plays:
-                if not _is_espn_1t_clock(sp.get("clock")):
-                    continue
-                t_obj = sp.get("team") or {}
-                sp_tid = str(t_obj.get("id") or "")
-                sp_nm = str(t_obj.get("displayName") or "")
-                if sp_tid and sp_tid == h_tid:
-                    d_h1 += 1
-                elif sp_tid and sp_tid == a_tid:
-                    d_a1 += 1
-                elif sp_nm and _same_football_team(sp_nm, h_nm):
-                    d_h1 += 1
-                elif sp_nm and _same_football_team(sp_nm, a_nm):
-                    d_a1 += 1
-                else:
-                    unresolved = True
-                    break
-            if not unresolved and 0 <= d_h1 <= fin_h and 0 <= d_a1 <= fin_a:
-                res = (d_h1, d_a1)
-                with _ESPN_SOCCER_1T_LOCK:
-                    _ESPN_SOCCER_1T_CACHE[eid] = res
-                return res
-
-        # 2. Fallback directo a linescores[0] (1er Tiempo)
-        h_ls = h_comp.get("linescores") or []
-        a_ls = a_comp.get("linescores") or []
-        if h_ls and a_ls:
-            ls_h1 = _extract_espn_soccer_score(h_ls[0])
-            ls_a1 = _extract_espn_soccer_score(a_ls[0])
-            if 0 <= ls_h1 <= fin_h and 0 <= ls_a1 <= fin_a:
-                res = (ls_h1, ls_a1)
-                with _ESPN_SOCCER_1T_LOCK:
-                    _ESPN_SOCCER_1T_CACHE[eid] = res
-                return res
-    except Exception:
-        pass
-    return None
+    ht_res, _ = fetch_espn_soccer_event_summary_stats(
+        event_id, home_name=home_name, away_name=away_name,
+        home_id=home_id, away_id=away_id, ft_home=ft_home, ft_away=ft_away,
+        want_box=False,
+    )
+    return ht_res
 
 
 def _compute_football_1t_summary(h2h_data: dict) -> None:
@@ -4829,63 +4929,64 @@ def _compute_football_1t_summary(h2h_data: dict) -> None:
 
 
 def _populate_football_h2h_with_1t(h2h_data: dict, home_name: str, away_name: str) -> None:
-    """Descarga en paralelo los marcadores 1T de los eventos ESPN asociados a `home_last_5`, `away_last_5` y `head_to_head`."""
+    """Descarga en paralelo marcadores 1T y estadísticas de boxscore (córners, tarjetas, faltas, remates) de ESPN."""
     if not isinstance(h2h_data, dict):
         return
     jobs = {}
     for bucket in ("home_last_5", "away_last_5", "head_to_head"):
+        is_recent = bucket in ("home_last_5", "away_last_5")
         for item in (h2h_data.get(bucket) or []):
-            if not isinstance(item, dict) or item.get("ht_home") is not None:
+            if not isinstance(item, dict):
                 continue
             eid = str(item.get("espn_event_id") or "").strip()
             if not eid or not eid.isdigit():
                 continue
-            if eid not in jobs:
-                jobs[eid] = (
-                    item.get("match_home") or item.get("home_team") or "",
-                    item.get("match_away") or item.get("away_team") or "",
-                    item.get("home_id") or "",
-                    item.get("away_id") or "",
-                    item.get("home_score"),
-                    item.get("away_score"),
-                )
+            need_ht = item.get("ht_home") is None
+            need_box = is_recent and (item.get("corners_for") is None and item.get("yellow_cards") is None)
+            if not need_ht and not need_box:
+                continue
+            prev = jobs.get(eid)
+            prev_wb = prev[6] if prev else False
+            jobs[eid] = (
+                item.get("match_home") or item.get("home_team") or "",
+                item.get("match_away") or item.get("away_team") or "",
+                item.get("home_id") or "",
+                item.get("away_id") or "",
+                item.get("home_score"),
+                item.get("away_score"),
+                bool(prev_wb or need_box),
+            )
 
-    results = {}
+    ht_results = {}
+    box_results = {}
     if jobs:
         from concurrent.futures import ThreadPoolExecutor
         def _run(kv):
             eid, args = kv
-            return eid, fetch_espn_soccer_event_1t_goals(eid, *args)
+            ht_r, bx_r = fetch_espn_soccer_event_summary_stats(
+                eid,
+                home_name=args[0],
+                away_name=args[1],
+                home_id=args[2],
+                away_id=args[3],
+                ft_home=args[4],
+                ft_away=args[5],
+                want_box=args[6],
+            )
+            return eid, ht_r, bx_r
         with ThreadPoolExecutor(max_workers=10) as ex:
-            for eid, res in ex.map(_run, jobs.items()):
-                if res is not None:
-                    results[eid] = res
+            for eid, ht_r, bx_r in ex.map(_run, jobs.items()):
+                if ht_r is not None:
+                    ht_results[eid] = ht_r
+                if bx_r:
+                    box_results[eid] = bx_r
 
     def _apply_bucket(items, target_name=None):
         for item in (items or []):
             if not isinstance(item, dict):
                 continue
             eid = str(item.get("espn_event_id") or "").strip()
-            res = results.get(eid)
-            if res is None and item.get("ht_home") is not None and item.get("ht_away") is not None:
-                res = (int(item["ht_home"]), int(item["ht_away"]))
-            if res is None:
-                continue
-            h1, a1 = int(res[0]), int(res[1])
-            item["ht_home"] = h1
-            item["ht_away"] = a1
-            item["ht_score"] = f"{h1} - {a1}"
-            item["ht_total"] = h1 + a1
-            ft_h = item.get("home_score")
-            ft_a = item.get("away_score")
-            has_2t = (ft_h is not None and ft_a is not None)
-            if has_2t:
-                h2 = max(0, int(ft_h) - h1)
-                a2 = max(0, int(ft_a) - a1)
-                item["ht2_home"] = h2
-                item["ht2_away"] = a2
-                item["ht2_score"] = f"{h2} - {a2}"
-                item["ht2_total"] = h2 + a2
+            is_target_home = True
             if target_name is not None:
                 m_home = item.get("match_home") or ""
                 m_away = item.get("match_away") or ""
@@ -4896,15 +4997,62 @@ def _populate_football_h2h_with_1t(h2h_data: dict, home_name: str, away_name: st
                     is_target_home = False
                 else:
                     is_target_home = ("local" in venue)
-                item["ht_team"] = h1 if is_target_home else a1
-                item["ht_opp"] = a1 if is_target_home else h1
+
+            res = ht_results.get(eid)
+            if res is None and item.get("ht_home") is not None and item.get("ht_away") is not None:
+                res = (int(item["ht_home"]), int(item["ht_away"]))
+            if res is not None:
+                h1, a1 = int(res[0]), int(res[1])
+                item["ht_home"] = h1
+                item["ht_away"] = a1
+                item["ht_score"] = f"{h1} - {a1}"
+                item["ht_total"] = h1 + a1
+                ft_h = item.get("home_score")
+                ft_a = item.get("away_score")
+                has_2t = (ft_h is not None and ft_a is not None)
                 if has_2t:
-                    item["ht2_team"] = h2 if is_target_home else a2
-                    item["ht2_opp"] = a2 if is_target_home else h2
+                    h2 = max(0, int(ft_h) - h1)
+                    a2 = max(0, int(ft_a) - a1)
+                    item["ht2_home"] = h2
+                    item["ht2_away"] = a2
+                    item["ht2_score"] = f"{h2} - {a2}"
+                    item["ht2_total"] = h2 + a2
+                if target_name is not None:
+                    item["ht_team"] = h1 if is_target_home else a1
+                    item["ht_opp"] = a1 if is_target_home else h1
+                    if has_2t:
+                        item["ht2_team"] = h2 if is_target_home else a2
+                        item["ht2_opp"] = a2 if is_target_home else h2
+
+            box = box_results.get(eid)
+            if target_name is not None and box and item.get("corners_for") is None and item.get("yellow_cards") is None:
+                team_side = "home" if is_target_home else "away"
+                opp_side = "away" if is_target_home else "home"
+                t_st = box.get(team_side) or {}
+                o_st = box.get(opp_side) or {}
+                if "corners" in t_st:
+                    cf = int(t_st["corners"])
+                    ca = int(o_st.get("corners", 0))
+                    item["corners_for"] = cf
+                    item["corners_against"] = ca
+                    item["total_corners"] = cf + ca
+                if "yellow_cards" in t_st or "red_cards" in t_st:
+                    yc = int(t_st.get("yellow_cards", 0))
+                    rc = int(t_st.get("red_cards", 0))
+                    item["yellow_cards"] = yc
+                    item["red_cards"] = rc
+                    item["total_cards"] = yc + rc + int(o_st.get("yellow_cards", 0)) + int(o_st.get("red_cards", 0))
+                if "fouls" in t_st:
+                    item["fouls"] = int(t_st["fouls"])
+                if "shots_on_target" in t_st:
+                    item["shots_on_target"] = int(t_st["shots_on_target"])
+                if "total_shots" in t_st:
+                    item["total_shots"] = int(t_st["total_shots"])
 
     _apply_bucket(h2h_data.get("home_last_5"), target_name=home_name)
     _apply_bucket(h2h_data.get("away_last_5"), target_name=away_name)
     _apply_bucket(h2h_data.get("head_to_head"), target_name=None)
+    h2h_data["has_box_checked"] = True
     _compute_football_1t_summary(h2h_data)
 
 
@@ -5206,7 +5354,7 @@ def enrich_football_match_with_real_h2h(match: dict) -> dict:
     if not match or match.get("sport") != "football":
         return match
     h2h_cur = match.get("h2h") or {}
-    if h2h_cur.get("has_ht_stats"):
+    if h2h_cur.get("has_ht_stats") and (h2h_cur.get("has_box_checked") or not str(match.get("id", "")).startswith("espn_soc_")):
         return match
 
     home_name = match.get("home_team", "")

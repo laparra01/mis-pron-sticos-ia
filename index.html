@@ -4828,20 +4828,30 @@
                     const htBadgeSpan = hasHtMatch
                         ? `<span class="text-emerald-300 flex items-center gap-1 font-semibold">⏱️ 1T: <strong class="text-white">${m.ht_home}-${m.ht_away}</strong> <span class="text-cyan-300">• 2T: <strong class="text-white">${ht2H}-${ht2A}</strong></span></span>`
                         : '';
-                    if (m.corners_for !== undefined && m.corners_for !== null) {
-                        const totCorn = m.total_corners !== undefined ? m.total_corners : (m.corners_for + (m.corners_against || 0));
-                        const sot = m.shots_on_target !== undefined ? m.shots_on_target : '-';
-                        const yCards = m.yellow_cards !== undefined ? m.yellow_cards : 2;
-                        const rCards = m.red_cards !== undefined ? m.red_cards : 0;
-                        const fls = m.fouls !== undefined ? m.fouls : (m.fouls_for !== undefined ? m.fouls_for : null);
+                    const hasBoxStats = (m.corners_for !== undefined && m.corners_for !== null) || (m.yellow_cards !== undefined && m.yellow_cards !== null) || (m.fouls !== undefined && m.fouls !== null) || (m.shots_on_target !== undefined && m.shots_on_target !== null);
+                    if (hasBoxStats) {
+                        const hasCorners = (m.corners_for !== undefined && m.corners_for !== null);
+                        const totCorn = hasCorners ? (m.total_corners !== undefined && m.total_corners !== null ? m.total_corners : (m.corners_for + (m.corners_against || 0))) : null;
+                        const cornersSpan = hasCorners
+                            ? `<span class="text-cyan-400 flex items-center gap-1 font-semibold">🚩 ${m.corners_for} córners <span class="text-gray-500 font-normal">(${totCorn} tot)</span></span>`
+                            : '';
+                        const hasCards = (m.yellow_cards !== undefined && m.yellow_cards !== null) || (m.red_cards !== undefined && m.red_cards !== null);
+                        const yCards = m.yellow_cards ?? 0;
+                        const rCards = m.red_cards ?? 0;
+                        const cardsSpan = hasCards
+                            ? `<span class="text-amber-400 flex items-center gap-1 font-semibold">🟨 ${yCards} <span class="text-rose-400">🟥 ${rCards}</span></span>`
+                            : '';
+                        const fls = m.fouls !== undefined && m.fouls !== null ? m.fouls : (m.fouls_for !== undefined && m.fouls_for !== null ? m.fouls_for : null);
                         const foulsSpan = fls !== null ? `<span class="text-amber-300 flex items-center gap-1 font-semibold">⚠️ ${fls} faltas</span>` : '';
+                        const sot = (m.shots_on_target !== undefined && m.shots_on_target !== null) ? m.shots_on_target : null;
+                        const sotSpan = sot !== null ? `<span class="text-emerald-400 flex items-center gap-1 font-semibold">🎯 ${sot} a puerta</span>` : '';
                         extraStatsHtml = `
                             <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-400 font-mono pt-1.5 border-t border-gray-800/80 mt-1 flex-wrap gap-2">
                                 ${htBadgeSpan}
-                                <span class="text-cyan-400 flex items-center gap-1 font-semibold">🚩 ${m.corners_for} córners <span class="text-gray-500 font-normal">(${totCorn} tot)</span></span>
-                                <span class="text-amber-400 flex items-center gap-1 font-semibold">🟨 ${yCards} <span class="text-rose-400">🟥 ${rCards}</span></span>
+                                ${cornersSpan}
+                                ${cardsSpan}
                                 ${foulsSpan}
-                                <span class="text-emerald-400 flex items-center gap-1 font-semibold">🎯 ${sot} a puerta</span>
+                                ${sotSpan}
                             </div>
                         `;
                     } else if (hasHtMatch) {
@@ -6859,6 +6869,12 @@
                     }
 
                     const hs = (match && match.home_stats) || {};
+                    const as = (match && match.away_stats) || {};
+                    const pred = (match && match.prediction) || {};
+                    const sogH = pred.projected_sog_home || hs.sog_pg || 30.0;
+                    const sogA = pred.projected_sog_away || as.sog_pg || 29.0;
+                    const totGoals = pred.projected_total || pred.total_points || 6.0;
+                    const ouLine = pred.over_under_line || 5.5;
                     let nhlText = ai.analisis_ritmo_tiros;
                     if (!nhlText && match) {
                         nhlText = `Proyección de ${sogH} Tiros a Puerta (SOG) para ${match.home_team} y ${sogA} para ${match.away_team}. Total estimado ~${totGoals} goles (Línea O/U ${ouLine}), con Power Play ${hs.pp_pct || 21.5}% vs ${as.pp_pct || 21.5}% y portería SV% ${hs.sv_pct || 90.5}% vs ${as.sv_pct || 90.4}%.`;
