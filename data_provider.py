@@ -57,6 +57,10 @@ _NHL_ABBR_LOGOS = {
 }
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=4096)
 def get_team_logo(team_name, sport="football", team_id=None):
     if team_id:
         return f"https://images.fotmob.com/image_resources/logo/teamlogo/{team_id}.png"
@@ -3847,7 +3851,7 @@ def load_scraped_matches(force_reload=False):
                     ref_info = item.get("referee")
                     home_stats = get_football_team_ratings(h_name, league, recent_matches=h2h_data.get("home_last_5"), venue_role="home", target_date=item.get("date_iso"), season_stats=item.get("home_season_stats"))
                     away_stats = get_football_team_ratings(a_name, league, recent_matches=h2h_data.get("away_last_5"), venue_role="away", target_date=item.get("date_iso"), season_stats=item.get("away_season_stats"))
-                    pred = calculate_match_probabilities(home_stats, away_stats, home_team=h_name, away_team=a_name, referee=ref_info)
+                    pred = calculate_match_probabilities(home_stats, away_stats, home_team=h_name, away_team=a_name, referee=ref_info, include_matrix=False)
                     analysis = generate_ai_analysis(item, pred)
 
                     c_code = item.get("country_code") or ""
@@ -4244,6 +4248,9 @@ _TEAM_CORE_ALIASES = {
 }
 
 
+from functools import lru_cache
+
+@lru_cache(maxsize=4096)
 def _canon_football_team(name: str):
     cleaned = _strip_accents_key(name)
     for k, v in _TEAM_CORE_ALIASES.items():
@@ -4332,6 +4339,23 @@ def _infer_soccer_slug_from_title(league_title: str) -> str:
     return ""
 
 
+_ESPN_HTTP_SESSION = None
+_ESPN_HTTP_LOCK = threading.Lock()
+
+def _get_espn_session():
+    global _ESPN_HTTP_SESSION
+    if _ESPN_HTTP_SESSION is None:
+        with _ESPN_HTTP_LOCK:
+            if _ESPN_HTTP_SESSION is None:
+                from requests.adapters import HTTPAdapter
+                s = requests.Session()
+                adapter = HTTPAdapter(pool_connections=16, pool_maxsize=16)
+                s.mount("https://", adapter)
+                s.mount("http://", adapter)
+                _ESPN_HTTP_SESSION = s
+    return _ESPN_HTTP_SESSION
+
+
 def fetch_espn_soccer_standings_map(force: bool = False, target_slugs=None) -> dict:
     """
     Descarga las tablas de posiciones oficiales de las ligas activas de fútbol en ESPN (caché 1h).
@@ -4357,11 +4381,13 @@ def fetch_espn_soccer_standings_map(force: bool = False, target_slugs=None) -> d
 
         from concurrent.futures import ThreadPoolExecutor
 
+        sess = _get_espn_session()
+
         def _fetch_one(slug):
             out = {}
             try:
                 url = f"https://site.api.espn.com/apis/v2/sports/soccer/{slug}/standings"
-                r = requests.get(url, timeout=4.5)
+                r = sess.get(url, timeout=4.0)
                 if r.status_code != 200:
                     return slug, out
                 data = r.json() or {}
@@ -4728,10 +4754,12 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
                 for ds_w in week_strs:
                     queries.append((f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={ds_w}", slug))
 
+        sess = _get_espn_session()
+
         def _fetch_q(q):
             url, slug_hint = q
             try:
-                r = requests.get(url, timeout=4.5)
+                r = sess.get(url, timeout=4.0)
                 if r.status_code != 200:
                     return []
                 payload = r.json() or {}
@@ -4846,7 +4874,7 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
                 away_name, league_title, recent_matches=h2h_data.get("away_last_5"),
                 venue_role="away", target_date=date_iso, season_stats=a_stand
             )
-            pred = calculate_match_probabilities(h_ratings, a_ratings, home_team=home_name, away_team=away_name)
+            pred = calculate_match_probabilities(h_ratings, a_ratings, home_team=home_name, away_team=away_name, include_matrix=False)
             analysis = generate_ai_analysis({
                 "home_team": home_name,
                 "away_team": away_name,
@@ -4940,12 +4968,27 @@ def fetch_matches_data(sport_filter="all"):
     results = []
     if want_fb:
         unique_fb = []
+        by_date = {}
         for fm in fotmob_matches:
-            if not any(is_same_football_fixture(fm, existing) for existing in unique_fb):
+            d_k = str(fm.get("date_iso") or "")[:10]
+            cands = by_date.get(d_k, []) + (by_date.get("", []) if d_k else [])
+            if not any(is_same_football_fixture(fm, existing) for existing in cands):
                 unique_fb.append(fm)
+                by_date.setdefault(d_k, []).append(fm)
         for em in espn_fb_matches:
-            if not any(is_same_football_fixture(em, existing) for existing in unique_fb):
+            d_k = str(em.get("date_iso") or "")[:10]
+            cands = by_date.get(d_k, []) + (by_date.get("", []) if d_k else [])
+            if not cands and d_k:
+                cands = unique_fb
+            elif d_k:
+                try:
+                    dt_d = datetime.strptime(d_k, "%Y-%m-%d")
+                    cands = cands + by_date.get((dt_d - timedelta(days=1)).strftime("%Y-%m-%d"), []) + by_date.get((dt_d + timedelta(days=1)).strftime("%Y-%m-%d"), [])
+                except Exception:
+                    pass
+            if not any(is_same_football_fixture(em, existing) for existing in cands):
                 unique_fb.append(em)
+                by_date.setdefault(d_k, []).append(em)
         results.extend(unique_fb)
 
     if want_nba:

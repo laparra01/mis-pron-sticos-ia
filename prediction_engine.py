@@ -6265,7 +6265,7 @@ def calculate_nhl_quick_markets(home_team: str, away_team: str, pct_h: float, pc
         }
     }
 
-def calculate_match_probabilities(home_stats: dict, away_stats: dict, league_avg_home_goals=1.55, league_avg_away_goals=1.20, home_team="Local", away_team="Visitante", referee=None) -> dict:
+def calculate_match_probabilities(home_stats: dict, away_stats: dict, league_avg_home_goals=1.55, league_avg_away_goals=1.20, home_team="Local", away_team="Visitante", referee=None, include_matrix: bool = True) -> dict:
     """
     Calcula probabilidades cuantitativas basadas en la distribución de Poisson
     (modelo adaptado Dixon-Coles / Poisson bivariado para fútbol).
@@ -6479,14 +6479,14 @@ def calculate_match_probabilities(home_stats: dict, away_stats: dict, league_avg
         ref_mult = max(0.80, min(1.35, ref_yc / ref_avg))
         exp_cards = round(exp_cards * (0.60 + 0.40 * ref_mult), 1)
 
-    # Proyecciones multivariables Top 10 (entregable bivariado)
+    # Proyecciones multivariables Top 10 (entregable bivariado: diferida en cargas masivas para evitar timeout en Render)
     projections_matrix = calculate_projections_matrix(
         home_stats=home_stats,
         away_stats=away_stats,
         lambda_home=round(lambda_home, 2),
         mu_away=round(mu_away, 2),
         referee=referee
-    )
+    ) if include_matrix else None
 
     four_predictions = generate_four_picks_football(
         home_team=home_team,

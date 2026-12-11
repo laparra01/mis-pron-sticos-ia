@@ -5000,7 +5000,10 @@
             }
 
             if (!matrix || !matrix.rows || matrix.rows.length === 0) {
-                tableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-gray-500 font-sans">Proyecciones multivariables no disponibles para este formato o liga.</td></tr>`;
+                const isLoadingDetail = (match.sport === 'football' && !match._detailFetched);
+                tableBody.innerHTML = isLoadingDetail
+                    ? `<tr><td colspan="7" class="py-6 text-center text-emerald-400 font-mono text-xs"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin inline mr-1.5"></i>Calculando matriz multivariable...</td></tr>`
+                    : `<tr><td colspan="7" class="py-6 text-center text-gray-500 font-sans">Proyecciones multivariables no disponibles para este formato o liga.</td></tr>`;
                 return;
             }
 
@@ -7129,11 +7132,12 @@
                     .catch(e => console.error("Error auto-cargando árbitro:", e));
             }
 
-            // Cargar detalle completo H2H / IA en segundo plano si aún no está en memoria (incluye Fútbol ESPN, NBA y NHL sin H2H real)
+            // Cargar detalle completo H2H / Matriz / IA en segundo plano si aún no está en memoria
             const needsRealNbaH2h = (match.sport === 'nba') && !match._detailFetched && (!match.h2h || !match.h2h.is_real || !match.h2h.has_q1_stats);
             const needsRealNhlH2h = (match.sport === 'nhl') && !match._detailFetched && (!match.h2h || !match.h2h.is_real);
             const needsRealFootballH2h = (match.sport === 'football') && String(match.id || '').startsWith('espn_soc_') && !match._detailFetched && (!match.h2h || !match.h2h.is_real);
-            if (!match.h2h || !match.h2h.home_last_5 || match.h2h.home_last_5.length === 0 || needsRealNbaH2h || needsRealNhlH2h || needsRealFootballH2h) {
+            const needsFootballMatrix = (match.sport === 'football') && !match._detailFetched && !(match.prediction && match.prediction.projections_matrix);
+            if (!match.h2h || !match.h2h.home_last_5 || match.h2h.home_last_5.length === 0 || needsRealNbaH2h || needsRealNhlH2h || needsRealFootballH2h || needsFootballMatrix) {
                 const directList = document.getElementById('h2h-direct-list');
                 const homeList = document.getElementById('h2h-home-list');
                 const awayList = document.getElementById('h2h-away-list');

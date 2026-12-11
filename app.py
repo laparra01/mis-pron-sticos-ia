@@ -522,6 +522,21 @@ def api_match_detail(match_id):
             match = enrich_football_match_with_real_h2h(match)
         except Exception as e:
             print(f"[FOOTBALL H2H ENRICH WARNING]: {e}")
+    if match.get("sport") == "football":
+        pred = match.get("prediction") or {}
+        if not pred.get("projections_matrix") and match.get("home_stats") and match.get("away_stats"):
+            try:
+                from prediction_engine import calculate_projections_matrix
+                pred["projections_matrix"] = calculate_projections_matrix(
+                    home_stats=match["home_stats"],
+                    away_stats=match["away_stats"],
+                    lambda_home=float(pred.get("lambda_home") or 1.4),
+                    mu_away=float(pred.get("mu_away") or 1.15),
+                    referee=match.get("referee"),
+                )
+                match["prediction"] = pred
+            except Exception as emx:
+                print(f"[LAZY MATRIX WARNING]: {emx}")
     return jsonify(match)
 
 @app.route("/api/match/<match_id>/gemini_analysis")
