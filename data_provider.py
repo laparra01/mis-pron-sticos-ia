@@ -532,9 +532,9 @@ ESPN_LEAGUES_BY_ID = {
     # España
     "740": ("LaLiga EA Sports", "España", "🇪🇸"),
     "741": ("LaLiga Hypermotion", "España", "🇪🇸"),
-    "3928": ("LaLiga Hypermotion", "España", "🇪🇸"),
     "3951": ("Copa del Rey", "España", "🇪🇸"),
     # Inglaterra
+    "700": ("Premier League", "Inglaterra", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"),
     "382": ("Premier League", "Inglaterra", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"),
     "3914": ("Championship", "Inglaterra", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"),
     "3917": ("National League", "Inglaterra", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"),
@@ -548,6 +548,7 @@ ESPN_LEAGUES_BY_ID = {
     "710": ("Ligue 1", "Francia", "🇫🇷"),
     "3926": ("Ligue 2", "Francia", "🇫🇷"),
     # Italia
+    "730": ("Serie A", "Italia", "🇮🇹"),
     "705": ("Serie A", "Italia", "🇮🇹"),
     "3931": ("Serie B", "Italia", "🇮🇹"),
     "3956": ("Copa de Italia (Coppa Italia)", "Italia", "🇮🇹"),
@@ -558,8 +559,12 @@ ESPN_LEAGUES_BY_ID = {
     "715": ("Primeira Liga", "Portugal", "🇵🇹"),
     # Bélgica
     "3901": ("Jupiler Pro League", "Bélgica", "🇧🇪"),
-    # Suiza
+    # Suiza y Austria y Grecia
+    "3944": ("Super League Suiza", "Suiza", "🇨🇭"),
     "3947": ("Super League Suiza", "Suiza", "🇨🇭"),
+    "5363": ("Challenge League Suiza", "Suiza", "🇨🇭"),
+    "3907": ("Bundesliga de Austria", "Austria", "🇦🇹"),
+    "3955": ("Super League de Grecia", "Grecia", "🇬🇷"),
     # Turquía
     "3946": ("Süper Lig", "Turquía", "🇹🇷"),
     # Suecia
@@ -570,14 +575,16 @@ ESPN_LEAGUES_BY_ID = {
     "3913": ("Superligaen", "Dinamarca", "🇩🇰"),
     # Rusia
     "3939": ("Russian Premier League", "Rusia", "🇷🇺"),
-    # México
+    # México y USA
     "760": ("Liga MX", "México", "🇲🇽"),
     "3932": ("Liga de Expansión MX", "México", "🇲🇽"),
     "23541": ("Liga MX Femenil", "México", "🇲🇽"),
+    "770": ("Major League Soccer (MLS)", "Estados Unidos", "🇺🇸"),
     # Centroamérica
     "3943": ("Primera División de El Salvador", "El Salvador", "🇸🇻"),
     "4005": ("Primera División de Costa Rica", "Costa Rica", "🇨🇷"),
     "3929": ("Liga Nacional de Honduras", "Honduras", "🇭🇳"),
+    "3928": ("Liga Nacional de Guatemala", "Guatemala", "🇬🇹"),
     "3930": ("Liga Nacional de Guatemala", "Guatemala", "🇬🇹"),
     "3942": ("Liga Panameña de Fútbol (LPF)", "Panamá", "🇵🇦"),
     "3941": ("Liga Primera de Nicaragua", "Nicaragua", "🇳🇮"),
@@ -589,10 +596,18 @@ ESPN_LEAGUES_BY_ID = {
     "745": ("Liga Profesional Argentina", "Argentina", "🇦🇷"),
     "3904": ("Primera B Metropolitana", "Argentina", "🇦🇷"),
     "680": ("Primera División de Uruguay", "Uruguay", "🇺🇾"),
-    "630": ("Primera División de Chile", "Chile", "🇨🇱"),
-    "640": ("Primera División de Paraguay", "Paraguay", "🇵🇾"),
-    "690": ("Liga FUTVE", "Venezuela", "🇻🇪"),
+    "640": ("Primera División de Chile", "Chile", "🇨🇱"),
+    "3934": ("Primera División de Paraguay", "Paraguay", "🇵🇾"),
+    "3949": ("Liga FUTVE", "Venezuela", "🇻🇪"),
+    "630": ("Brasileirão Série A", "Brasil", "🇧🇷"),
     "268": ("Brasileirão Série A", "Brasil", "🇧🇷"),
+    # Europa y Copas Continentales
+    "775": ("UEFA Champions League", "Europa", "🇪🇺"),
+    "776": ("UEFA Europa League", "Europa", "🇪🇺"),
+    "20296": ("UEFA Conference League", "Europa", "🇪🇺"),
+    "783": ("Copa Libertadores", "Sudamérica", "🌎"),
+    "5454": ("Copa Sudamericana", "Sudamérica", "🌎"),
+    "5699": ("Concacaf Champions Cup", "Norte y Centroamérica", "🌎"),
     # Asia y Medio Oriente
     "750": ("J1 League", "Japón", "🇯🇵"),
     "8376": ("Chinese Super League", "China", "🇨🇳"),
@@ -1300,6 +1315,10 @@ def fetch_espn_live_soccer():
                         raw_league = "Selecciones FIFA - Amistoso Internacional"
 
                     league_title, country_name, flag = get_league_and_country_info(raw_league, "football", home_name, away_name, espn_league_id=espn_lid)
+                    if not league_slug:
+                        league_slug = _infer_soccer_slug_from_title(league_title)
+                    if not _is_allowed_espn_soccer_event(espn_lid, league_slug):
+                        continue
                     home_id_str = str(home.get("team", {}).get("id", home.get("id", "")) or "")
                     away_id_str = str(away.get("team", {}).get("id", away.get("id", "")) or "")
                     c_code = _get_country_code(country_name)
@@ -4205,14 +4224,57 @@ ESPN_SOCCER_PRIORITY_SLUGS = [
 ]
 
 _ESPN_ID_TO_SOCCER_SLUG = {
-    "650": "col.1", "670": "per.1", "3930": "gua.1", "760": "mex.1", "23541": "mex.w.1", "745": "arg.1",
-    "268": "bra.1", "630": "chi.1", "660": "ecu.1", "680": "uru.1", "620": "bol.1",
-    "640": "par.1", "690": "ven.1", "4005": "crc.1", "3929": "hon.1", "3943": "slv.1",
-    "3942": "pan.1", "3941": "nic.1", "382": "eng.1", "3914": "eng.2", "740": "esp.1",
-    "741": "esp.2", "720": "ger.1", "3927": "ger.2", "705": "ita.1", "3931": "ita.2",
-    "710": "fra.1", "3926": "fra.2", "715": "por.1", "725": "ned.1", "3901": "bel.1",
-    "3946": "tur.1", "775": "uefa.champions", "783": "conmebol.libertadores",
+    "650": "col.1", "670": "per.1", "3928": "gua.1", "3930": "gua.1",
+    "760": "mex.1", "3932": "mex.2", "23541": "mex.w.1", "770": "usa.1",
+    "745": "arg.1", "630": "bra.1", "268": "bra.1", "640": "chi.1",
+    "660": "ecu.1", "680": "uru.1", "620": "bol.1", "3934": "par.1",
+    "3949": "ven.1", "4005": "crc.1", "3929": "hon.1", "3943": "slv.1",
+    "3942": "pan.1", "700": "eng.1", "382": "eng.1", "3914": "eng.2",
+    "3918": "eng.fa", "3920": "eng.league_cup", "740": "esp.1",
+    "3951": "esp.copa_del_rey", "720": "ger.1", "3927": "ger.2",
+    "3954": "ger.dfb_pokal", "730": "ita.1", "705": "ita.1",
+    "3956": "ita.coppa_italia", "710": "fra.1", "715": "por.1",
+    "725": "ned.1", "3901": "bel.1", "3944": "sui.1", "3947": "sui.1",
+    "3907": "aut.1", "3955": "gre.1", "3960": "nor.1", "3945": "swe.1",
+    "3913": "den.1", "750": "jpn.1", "775": "uefa.champions",
+    "776": "uefa.europa", "20296": "uefa.europa.conf", "20649": "uefa.nations",
+    "783": "conmebol.libertadores", "5454": "conmebol.sudamericana",
+    "5699": "concacaf.champions", "3922": "fifa.friendly", "3923": "fifa.friendly",
+    "22902": "fifa.intercontinental_cup",
 }
+
+_ALLOWED_SOCCER_SLUGS = {
+    # Europa Top + Ligas Curadas
+    "eng.1", "eng.2", "eng.fa", "eng.league_cup",
+    "esp.1", "esp.copa_del_rey",
+    "ita.1", "ita.coppa_italia",
+    "ger.1", "ger.2", "ger.dfb_pokal",
+    "fra.1", "por.1", "ned.1", "bel.1",
+    "sui.1", "aut.1", "gre.1", "nor.1", "swe.1", "den.1", "arm.1",
+    # América (México, USA MLS, Centroamérica, Sudamérica)
+    "mex.1", "mex.2", "mex.w.1", "usa.1",
+    "gua.1", "crc.1", "hon.1", "slv.1", "pan.1",
+    "col.1", "per.1", "arg.1", "bra.1", "uru.1", "bol.1", "ecu.1", "chi.1", "par.1", "ven.1",
+    # Asia curada (Japón)
+    "jpn.1", "jpn.2", "jpn.3",
+    # Copas Continentales y Selecciones
+    "uefa.champions", "uefa.europa", "uefa.europa.conf", "uefa.nations", "uefa.euro", "uefa.worldq",
+    "conmebol.libertadores", "conmebol.sudamericana", "conmebol.america", "conmebol.worldq",
+    "concacaf.champions", "concacaf.nations", "concacaf.gold", "concacaf.worldq",
+    "caf.nations", "caf.nations_qual", "caf.worldq",
+    "fifa.world", "fifa.friendly", "fifa.intercontinental_cup",
+}
+_ALLOWED_ESPN_SOCCER_LIDS = {lid for lid, sl in _ESPN_ID_TO_SOCCER_SLUG.items() if sl in _ALLOWED_SOCCER_SLUGS}
+
+def _is_allowed_espn_soccer_event(espn_lid: str, resolved_slug: str) -> bool:
+    """Restringe ESPN únicamente a las ligas curadas soportadas (evita Australia, Suiza 2ª div, etc.)."""
+    sl = str(resolved_slug or "").strip().lower()
+    if sl in _ALLOWED_SOCCER_SLUGS:
+        return True
+    lid = str(espn_lid or "").strip()
+    if lid and lid in _ALLOWED_ESPN_SOCCER_LIDS:
+        return True
+    return False
 
 _ESPN_SOCCER_STANDINGS_CACHE = {"data": {}, "timestamp": 0}
 _ESPN_SOCCER_STANDINGS_LOCK = threading.Lock()
@@ -4322,16 +4384,29 @@ def _infer_soccer_slug_from_title(league_title: str) -> str:
     mapping = [
         ("colombia", "col.1"), ("betplay", "col.1"),
         ("perú", "per.1"), ("peru", "per.1"), ("liga 1", "per.1"),
-        ("guatemala", "gua.1"),
-        ("liga mx femenil", "mex.w.1"), ("liga mx", "mex.1"), ("argentina", "arg.1"), ("brasileir", "bra.1"),
+        ("guatemala", "gua.1"), ("costa rica", "crc.1"), ("honduras", "hon.1"),
+        ("el salvador", "slv.1"), ("panamá", "pan.1"), ("panama", "pan.1"),
+        ("liga mx femenil", "mex.w.1"), ("expansión mx", "mex.2"), ("liga mx", "mex.1"),
+        ("argentina", "arg.1"), ("brasileir", "bra.1"),
         ("chile", "chi.1"), ("ecuador", "ecu.1"), ("ligapro", "ecu.1"),
-        ("uruguay", "uru.1"), ("premier league", "eng.1"), ("championship", "eng.2"),
-        ("hypermotion", "esp.2"), ("laliga", "esp.1"), ("bundesliga", "ger.1"),
-        ("serie a", "ita.1"), ("ligue 1", "fra.1"), ("primeira", "por.1"),
-        ("eredivisie", "ned.1"), ("mls", "usa.1"),
+        ("uruguay", "uru.1"), ("bolivia", "bol.1"), ("paraguay", "par.1"), ("futve", "ven.1"),
+        ("premier league", "eng.1"), ("fa cup", "eng.fa"), ("carabao", "eng.league_cup"),
+        ("usl championship", ""), ("scottish championship", ""), ("championship", "eng.2"),
+        ("hypermotion", "esp.2"), ("laliga ea sports", "esp.1"), ("laliga", "esp.1"), ("copa del rey", "esp.copa_del_rey"),
+        ("bundesliga de austria", "aut.1"), ("2. bundesliga", "ger.2"), ("bundesliga", "ger.1"), ("dfb-pokal", "ger.dfb_pokal"),
+        ("serie b", "ita.2"), ("serie a", "ita.1"), ("coppa italia", "ita.coppa_italia"),
+        ("ligue 2", "fra.2"), ("ligue 1", "fra.1"), ("primeira", "por.1"),
+        ("keuken kampioen", "ned.2"), ("eredivisie", "ned.1"),
+        ("jupiler", "bel.1"), ("pro league de bélgica", "bel.1"),
+        ("super league suiza", "sui.1"), ("challenge league", "sui.2"),
+        ("grecia", "gre.1"), ("eliteserien", "nor.1"), ("allsvenskan", "swe.1"), ("superligaen", "den.1"),
+        ("major league soccer", "usa.1"), ("mls", "usa.1"),
+        ("j1 league", "jpn.1"), ("j2 league", "jpn.2"), ("j3 league", "jpn.3"),
         ("champions league", "uefa.champions"), ("europa league", "uefa.europa"),
-        ("conference league", "uefa.europa.conf"), ("libertadores", "conmebol.libertadores"),
-        ("sudamericana", "conmebol.sudamericana"),
+        ("conference league", "uefa.europa.conf"), ("nations league", "uefa.nations"),
+        ("libertadores", "conmebol.libertadores"), ("sudamericana", "conmebol.sudamericana"),
+        ("concacaf champions", "concacaf.champions"), ("intercontinental fifa", "fifa.intercontinental_cup"),
+        ("amistoso internacional", "fifa.friendly"),
     ]
     for needle, slug in mapping:
         if needle in t:
@@ -4743,11 +4818,15 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
         gt_today_iso = gt_now.strftime("%Y-%m-%d")
         date_strs = [(gt_now + timedelta(days=d)).strftime("%Y%m%d") for d in (0, 1, 2)]
 
-        # Consultas ligeras: global (3 días) + ligas Latam/Copa clave (+ agenda 5 días para CO/PE/GT/MX-W)
+        # Consultas ligeras: global (3 días) + ligas Latam/Copa/Centroamérica clave (+ agenda 4 días para CO/PE/GT/CR/HN/MX-W)
         queries = [(f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates={ds}", "") for ds in date_strs]
-        core_slugs = ("col.1", "per.1", "gua.1", "mex.w.1", "mex.1", "arg.1", "bra.1", "uefa.champions", "uefa.europa", "uefa.europa.conf", "conmebol.libertadores")
-        latam_week = {"col.1", "per.1", "gua.1", "mex.w.1"}
-        week_strs = [(gt_now + timedelta(days=d)).strftime("%Y%m%d") for d in (1, 2, 3, 4, 5)]
+        core_slugs = (
+            "col.1", "per.1", "gua.1", "crc.1", "hon.1", "slv.1",
+            "mex.w.1", "mex.1", "arg.1", "bra.1", "sui.1", "aut.1", "gre.1",
+            "uefa.champions", "uefa.europa", "uefa.europa.conf", "conmebol.libertadores", "conmebol.sudamericana",
+        )
+        latam_week = {"col.1", "per.1", "gua.1", "crc.1", "hon.1", "mex.w.1"}
+        week_strs = [(gt_now + timedelta(days=d)).strftime("%Y%m%d") for d in (1, 2, 3, 4)]
         for slug in core_slugs:
             queries.append((f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard", slug))
             if slug in latam_week:
@@ -4764,8 +4843,9 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
                     return []
                 payload = r.json() or {}
                 l_arr = payload.get("leagues") or []
-                top_slug = slug_hint or (l_arr[0].get("slug", "") if l_arr else "")
-                top_lid = str(l_arr[0].get("id", "") if l_arr else "")
+                # En scoreboard global ("all"), leagues[0] NO corresponde a todos los eventos; usar hint explícito
+                top_slug = slug_hint
+                top_lid = str(l_arr[0].get("id", "") if (slug_hint and l_arr) else "")
                 if top_lid and top_slug and top_lid not in _ESPN_ID_TO_SOCCER_SLUG:
                     _ESPN_ID_TO_SOCCER_SLUG[top_lid] = top_slug
                 out = []
@@ -4838,10 +4918,15 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
                     pass
 
             resolved_slug = hint_slug or _ESPN_ID_TO_SOCCER_SLUG.get(str(espn_lid or ""), "")
+            if not _is_allowed_espn_soccer_event(espn_lid, resolved_slug):
+                continue
+
             raw_league = resolved_slug or ((e.get("season") or {}).get("slug") or "") or ((comp.get("league") or {}).get("description") or "")
             league_title, country_name, flag = get_league_and_country_info(raw_league, "football", home_name, away_name, espn_league_id=espn_lid)
             if not resolved_slug:
                 resolved_slug = _infer_soccer_slug_from_title(league_title)
+            if not _is_allowed_espn_soccer_event(espn_lid, resolved_slug):
+                continue
 
             home_id = str(home_t.get("id", home.get("id", "")) or "")
             away_id = str(away_t.get("id", away.get("id", "")) or "")
