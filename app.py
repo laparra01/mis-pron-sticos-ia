@@ -245,7 +245,7 @@ def index():
             "Bolivia": "🇧🇴", "Ecuador": "🇪🇨", "Paraguay": "🇵🇾", "Venezuela": "🇻🇪",
             "Japón": "🇯🇵", "Sudáfrica": "🇿🇦", "India": "🇮🇳", "Australia": "🇦🇺",
             "Turquía": "🇹🇷", "China": "🇨🇳", "Arabia Saudita": "🇸🇦",
-            "Norteamérica": "🏒",
+            "Norteamérica": "🇺🇸",
             "Europa": "🏆", "Chile": "🇨🇱", "Uruguay": "🇺🇾", "Armenia": "🇦🇲", "Austria": "🇦🇹",
             "Suecia": "🇸🇪", "Grecia": "🇬🇷", "Sudamérica": "🏆", "Asia": "🏆", "Internacional": "🌍"
         }
@@ -259,7 +259,7 @@ def index():
             "Bolivia": "bo", "Ecuador": "ec", "Paraguay": "py", "Venezuela": "ve",
             "Japón": "jp", "Sudáfrica": "za", "India": "in", "Australia": "au",
             "Turquía": "tr", "China": "cn", "Arabia Saudita": "sa",
-            "Norteamérica": "",
+            "Norteamérica": "us",
             "Europa": "eu", "Chile": "cl", "Uruguay": "uy", "Armenia": "am", "Austria": "at",
             "Suecia": "se", "Grecia": "gr", "Sudamérica": "", "Asia": ""
         }
@@ -267,6 +267,11 @@ def index():
         country_code_map = {}
         for m in all_matches:
             c_name = m.get("country", "Internacional")
+            if c_name == "Norteamérica":
+                c_name = "Estados Unidos"
+                m["country"] = "Estados Unidos"
+                if not m.get("country_code"):
+                    m["country_code"] = "us"
             c_flag = m.get("country_flag") or m.get("league_flag") or country_flags.get(c_name, "🌍")
             c_code = m.get("country_code") or country_codes.get(c_name, "")
             if c_name and c_name not in country_map:

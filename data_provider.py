@@ -749,6 +749,8 @@ def get_league_and_country_info(comp_name, sport="football", home_team="", away_
         return "Copa de Alemania (DFB-Pokal)", "Alemania", "🇩🇪"
     if sport == "nba" or "nba" in comp_lower:
         return "NBA", "Estados Unidos", "🏀"
+    if sport == "nhl" or "nhl" in comp_lower:
+        return "NHL", "Estados Unidos", "🏒"
     if "salvador" in comp_lower or "slv.1" in comp_lower:
         return "Primera División de El Salvador", "El Salvador", "🇸🇻"
     if "costa rica" in comp_lower or "crc.1" in comp_lower or "promerica" in comp_lower:
@@ -2608,7 +2610,7 @@ def fetch_espn_nhl_team_h2h(home_id: str, away_id: str, home_name: str, away_nam
     """
     Construye el historial real de últimos 5 partidos y duelos directos (Cara a Cara) NHL desde ESPN.
     """
-    fallback = generate_match_h2h(home_name, away_name, "nhl", "NHL", country="Norteamérica")
+    fallback = generate_match_h2h(home_name, away_name, "nhl", "NHL", country="Estados Unidos")
     if not home_id or not away_id:
         return fallback
 
@@ -2913,7 +2915,7 @@ def fetch_espn_live_nhl():
                 nhl_inj_map = fetch_espn_nhl_injuries()
                 h_inj = get_nhl_team_injuries(home_name, home_id, inj_map=nhl_inj_map)
                 a_inj = get_nhl_team_injuries(away_name, away_id, inj_map=nhl_inj_map)
-                h2h_data = generate_match_h2h(home_name, away_name, "nhl", "NHL", country="Norteamérica")
+                h2h_data = generate_match_h2h(home_name, away_name, "nhl", "NHL", country="Estados Unidos")
                 h_ratings = get_nhl_team_ratings(home_name, venue_role="home", standing_info=h_stand, injuries_info=h_inj)
                 a_ratings = get_nhl_team_ratings(away_name, venue_role="away", standing_info=a_stand, injuries_info=a_inj)
 
@@ -2998,8 +3000,8 @@ def fetch_espn_live_nhl():
                     "match_id": eid,
                     "sport": "nhl",
                     "league": "NHL",
-                    "country": "Norteamérica",
-                    "country_code": "",
+                    "country": "Estados Unidos",
+                    "country_code": "us",
                     "league_flag": "🏒",
                     "country_flag": "🏒",
                     "home_team": home_name,
@@ -4152,7 +4154,7 @@ def fetch_espn_upcoming_nhl(force: bool = False):
             home_record = _extract_espn_record_summary(home) or (h_stand or {}).get("record_short", "")
             away_record = _extract_espn_record_summary(away) or (a_stand or {}).get("record_short", "")
 
-            h2h_data = generate_match_h2h(home_name, away_name, "nhl", "NHL", country="Norteamérica")
+            h2h_data = generate_match_h2h(home_name, away_name, "nhl", "NHL", country="Estados Unidos")
             h_ratings = get_nhl_team_ratings(home_name, venue_role="home", standing_info=h_stand, injuries_info=h_inj)
             a_ratings = get_nhl_team_ratings(away_name, venue_role="away", standing_info=a_stand, injuries_info=a_inj)
             pred = calculate_nhl_probabilities(h_ratings, a_ratings, home_team=home_name, away_team=away_name)
@@ -4174,8 +4176,8 @@ def fetch_espn_upcoming_nhl(force: bool = False):
                 "match_id": str(eid),
                 "sport": "nhl",
                 "league": "NHL",
-                "country": "Norteamérica",
-                "country_code": "",
+                "country": "Estados Unidos",
+                "country_code": "us",
                 "league_flag": "🏒",
                 "country_flag": "🏒",
                 "home_team": home_name,

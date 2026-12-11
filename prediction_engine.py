@@ -2260,7 +2260,7 @@ def detect_league_and_country(home_team: str, away_team: str, sport: str = "foot
         "red wings", "blue jackets", "golden knights", "kraken", "predators", "penguins", "flyers", "sabres", "lightning"
     ]
     if sport == "nhl" or "nhl" in l_low or "hockey" in l_low or "nhl" in c_low or "hockey" in c_low or any(k in h_low or k in a_low for k in nhl_keywords):
-        return "NHL", "Norteamérica", "🏒", LEAGUE_TEAMS_POOL["nhl"]
+        return "NHL", "Estados Unidos", "🏒", LEAGUE_TEAMS_POOL["nhl"]
 
     # 2. SELECCIONES NACIONALES (FIFA, UEFA Nations League, Eliminatorias, Amistosos)
     national_keywords = [
