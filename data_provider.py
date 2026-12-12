@@ -5694,6 +5694,8 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
                 "away_id": away_id,
                 "home_season_stats": h_stand,
                 "away_season_stats": a_stand,
+                "home_form": str(home.get("form") or "").strip().upper(),
+                "away_form": str(away.get("form") or "").strip().upper(),
                 "date": date_formatted,
                 "date_iso": date_iso,
                 "time": time_str,
@@ -5719,6 +5721,57 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
             _ESPN_UPCOMING_FOOTBALL_CACHE["timestamp"] = time.time()
             print(f"[ESPN FOOTBALL] Se sincronizaron {len(upcoming_list)} partidos oficiales programados.")
         return upcoming_list
+
+
+def _evaluate_team_streak(sport: str, st_dict: dict = None, form_str: str = "", last_5: list = None) -> tuple:
+    """
+    Evalúa si un equipo llega en buena racha real sin peticiones HTTP extra.
+    Retorna `(is_hot, short_label, detail_text)`.
+    """
+    if sport == "football":
+        seq = []
+        if last_5 and isinstance(last_5, list) and not all(isinstance(x, dict) and x.get("is_synthetic") for x in last_5):
+            for g in last_5[:5]:
+                if not isinstance(g, dict):
+                    continue
+                res_s = str(g.get("result") or "").lower()
+                if res_s.startswith("vic") or res_s == "w":
+                    seq.append("W")
+                elif res_s.startswith("emp") or res_s == "d":
+                    seq.append("D")
+                elif res_s.startswith("der") or res_s == "l":
+                    seq.append("L")
+        if len(seq) < 4 and form_str:
+            seq = [ch for ch in str(form_str).upper() if ch in ("W", "D", "L")][-5:]
+        if len(seq) >= 4:
+            w = seq.count("W")
+            d = seq.count("D")
+            l = seq.count("L")
+            is_hot = (w >= 4) or (w >= 3 and l == 0 and d >= 1)
+            lbl = f"🔥{w}V-{d}E" if (is_hot and d > 0) else (f"🔥{w}V" if is_hot else "")
+            det = f"Últimos {len(seq)}: {w}V-{d}E-{l}D"
+            return is_hot, lbl, det
+        return False, "", ""
+
+    st = st_dict or {}
+    stk = str(st.get("streak") or "").strip().upper()
+    l10 = str(st.get("Last Ten Games") or "").split(",")[0].strip()
+    w_streak = int(stk[1:]) if (stk.startswith("W") and stk[1:].isdigit()) else 0
+    l10_w = 0
+    if "-" in l10:
+        first_p = l10.split("-")[0].strip()
+        if first_p.isdigit():
+            l10_w = int(first_p)
+    is_hot = (w_streak >= 3) or (l10_w >= 7)
+    if not is_hot:
+        return False, "", ""
+    lbl = f"🔥{stk}" if w_streak >= 3 else f"🔥{l10}"
+    det_parts = []
+    if stk:
+        det_parts.append(f"Racha {stk}")
+    if l10:
+        det_parts.append(f"Últ. 10: {l10}")
+    return True, lbl, " • ".join(det_parts)
 
 
 def _attach_league_ranks_to_matches(matches: list) -> None:
@@ -5748,6 +5801,10 @@ def _attach_league_ranks_to_matches(matches: list) -> None:
 
         h_rank, a_rank = 0, 0
         h_top, a_top = False, False
+        h_hot, a_hot = False, False
+        h_s_lbl, a_s_lbl = "", ""
+        h_s_det, a_s_det = "", ""
+        h2h_m = m.get("h2h") or {}
 
         if sport == "football":
             is_friendly = ("amistoso" in league_low) or ("friendl" in league_low)
@@ -5769,6 +5826,9 @@ def _attach_league_ranks_to_matches(matches: list) -> None:
                 h_top = (1 <= h_rank <= 4) and (h_gp >= 5) and (h_sz >= 8)
                 a_top = (1 <= a_rank <= 4) and (a_gp >= 5) and (a_sz >= 8)
 
+            h_hot, h_s_lbl, h_s_det = _evaluate_team_streak("football", form_str=m.get("home_form", ""), last_5=h2h_m.get("home_last_5"))
+            a_hot, a_s_lbl, a_s_det = _evaluate_team_streak("football", form_str=m.get("away_form", ""), last_5=h2h_m.get("away_last_5"))
+
         elif sport == "nba":
             h_st = get_nba_standing_for_team(nba_standings, h_name, h_id) or {}
             a_st = get_nba_standing_for_team(nba_standings, a_name, a_id) or {}
@@ -5778,6 +5838,8 @@ def _attach_league_ranks_to_matches(matches: list) -> None:
             a_gp = int(a_st.get("wins") or 0) + int(a_st.get("losses") or 0)
             h_top = (1 <= h_rank <= 6) and (h_gp >= 5)
             a_top = (1 <= a_rank <= 6) and (a_gp >= 5)
+            h_hot, h_s_lbl, h_s_det = _evaluate_team_streak("nba", st_dict=h_st)
+            a_hot, a_s_lbl, a_s_det = _evaluate_team_streak("nba", st_dict=a_st)
 
         elif sport == "nhl":
             h_st = get_nhl_standing_for_team(nhl_standings, h_name, h_id) or {}
@@ -5788,12 +5850,21 @@ def _attach_league_ranks_to_matches(matches: list) -> None:
             a_gp = int(a_st.get("gamesPlayed") or 0)
             h_top = (1 <= h_rank <= 6) and (h_gp >= 5)
             a_top = (1 <= a_rank <= 6) and (a_gp >= 5)
+            h_hot, h_s_lbl, h_s_det = _evaluate_team_streak("nhl", st_dict=h_st)
+            a_hot, a_s_lbl, a_s_det = _evaluate_team_streak("nhl", st_dict=a_st)
 
         m["home_rank"] = h_rank if h_rank > 0 else None
         m["away_rank"] = a_rank if a_rank > 0 else None
         m["home_is_top"] = bool(h_top)
         m["away_is_top"] = bool(a_top)
         m["has_top_team"] = bool(h_top or a_top)
+        m["home_is_hot"] = bool(h_hot)
+        m["away_is_hot"] = bool(a_hot)
+        m["has_hot_team"] = bool(h_hot or a_hot)
+        m["home_streak_label"] = h_s_lbl
+        m["away_streak_label"] = a_s_lbl
+        m["home_streak_detail"] = h_s_det
+        m["away_streak_detail"] = a_s_det
 
 
 def fetch_matches_data(sport_filter="all"):

@@ -167,6 +167,13 @@ def slim_match_for_client(m):
         "home_is_top": bool(m.get("home_is_top", False)),
         "away_is_top": bool(m.get("away_is_top", False)),
         "has_top_team": bool(m.get("has_top_team", False)),
+        "home_is_hot": bool(m.get("home_is_hot", False)),
+        "away_is_hot": bool(m.get("away_is_hot", False)),
+        "has_hot_team": bool(m.get("has_hot_team", False)),
+        "home_streak_label": m.get("home_streak_label", ""),
+        "away_streak_label": m.get("away_streak_label", ""),
+        "home_streak_detail": m.get("home_streak_detail", ""),
+        "away_streak_detail": m.get("away_streak_detail", ""),
         "date": m.get("date"),
         "date_iso": m.get("date_iso"),
         "time": m.get("time"),
@@ -221,6 +228,7 @@ def index():
         nhl_total = sum(1 for m in all_matches if m.get("sport") == "nhl")
         value_picks = sum(1 for m in all_matches if m.get("prediction", {}).get("is_value_bet", False))
         top_picks = sum(1 for m in all_matches if m.get("has_top_team", False))
+        hot_picks = sum(1 for m in all_matches if m.get("has_hot_team", False))
         low_risk = sum(1 for m in all_matches if m.get("prediction", {}).get("risk_level") == "Bajo")
 
         stats_summary = {
@@ -231,6 +239,7 @@ def index():
             "live_count": len(live_matches),
             "value_picks": value_picks,
             "top_picks": top_picks,
+            "hot_picks": hot_picks,
             "low_risk": low_risk,
             "historical_accuracy": "78.4%"
         }
