@@ -3988,46 +3988,82 @@
             if (sport === 'football') {
                 axes = [
                     { label: 'HOME', val: pHome, color: '#34d399' },
+                    { label: '+1.5 GOL', val: Number(pred.prob_over_15 || 72), color: '#2dd4bf' },
                     { label: 'BTTS', val: Number(pred.prob_btts || 50), color: '#fbbf24' },
                     { label: 'AWAY', val: pAway, color: '#fb7185' },
-                    { label: 'OVER', val: Number(pred.prob_over_25 || 50), color: '#38bdf8' }
+                    { label: '+2.5 GOL', val: Number(pred.prob_over_25 || 50), color: '#38bdf8' }
                 ];
             } else if (sport === 'nba') {
                 const mkts = qm.markets || [];
                 const q1Ov = mkts[0] ? Number(mkts[0].probability || 55) : 55;
+                const h1Prob = Number(ir.double_chance_home || Math.round((pHome + 50) / 2));
                 const ouPick = (pred.four_predictions || []).find(x => (x.market || '').toLowerCase().includes('total')) || {};
                 axes = [
                     { label: 'LOCAL', val: pHome, color: '#34d399' },
                     { label: 'Q1 +', val: q1Ov, color: '#fbbf24' },
+                    { label: '1H LOC', val: h1Prob, color: '#2dd4bf' },
                     { label: 'VISITA', val: pAway, color: '#fb7185' },
                     { label: 'TOTAL', val: Number(ouPick.probability || 58), color: '#38bdf8' }
                 ];
             } else {
                 const mkts = qm.markets || [];
                 const p1Ov = mkts[0] ? Number(mkts[0].probability || 65) : 65;
+                const p1Dc = Number(ir.double_chance_home || 68);
                 axes = [
                     { label: 'LOCAL', val: pHome, color: '#34d399' },
-                    { label: '1P +', val: p1Ov, color: '#fbbf24' },
+                    { label: '1P +0.5', val: p1Ov, color: '#fbbf24' },
+                    { label: '1P 1X', val: p1Dc, color: '#2dd4bf' },
                     { label: 'VISITA', val: pAway, color: '#fb7185' },
                     { label: 'O 5.5', val: Number(pred.prob_over_55 || 54), color: '#38bdf8' }
                 ];
             }
 
-            const rCx = 135, rCy = 108, rMax = 62;
+            const nAxes = axes.length;
+            const rCx = 145, rCy = 122, rMax = 62, lblR = 79;
+            const axisAngle = (idx) => -Math.PI / 2 + (2 * Math.PI * idx) / nAxes;
             const clampR = (v) => Math.max(0.10, Math.min(1.0, Number(v || 0) / 100)) * rMax;
-            const rTop = clampR(axes[0].val);
-            const rRight = clampR(axes[1].val);
-            const rBot = clampR(axes[2].val);
-            const rLeft = clampR(axes[3].val);
 
-            const polyPts = `${rCx},${(rCy - rTop).toFixed(1)} ${(rCx + rRight).toFixed(1)},${rCy} ${rCx},${(rCy + rBot).toFixed(1)} ${(rCx - rLeft).toFixed(1)},${rCy}`;
-            const gridRings = [0.25, 0.5, 0.75, 1.0].map(f => {
-                const rr = (rMax * f).toFixed(1);
-                return `<polygon points="${rCx},${rCy - rr} ${rCx + Number(rr)},${rCy} ${rCx},${rCy + Number(rr)} ${rCx - Number(rr)},${rCy}" fill="none" stroke="${f === 1 ? '#334155' : '#1e293b'}" stroke-width="1"/>`;
+            const ringPts = (radius) => axes.map((_, i) => {
+                const a = axisAngle(i);
+                return `${(rCx + radius * Math.cos(a)).toFixed(1)},${(rCy + radius * Math.sin(a)).toFixed(1)}`;
+            }).join(' ');
+
+            const gridRings = [0.25, 0.5, 0.75, 1.0].map(f =>
+                `<polygon points="${ringPts(rMax * f)}" fill="none" stroke="${f === 1 ? '#334155' : '#1e293b'}" stroke-width="1"/>`
+            ).join('');
+
+            const spokeLines = axes.map((_, i) => {
+                const a = axisAngle(i);
+                return `<line x1="${rCx}" y1="${rCy}" x2="${(rCx + rMax * Math.cos(a)).toFixed(1)}" y2="${(rCy + rMax * Math.sin(a)).toFixed(1)}" stroke="#1e293b" stroke-width="1"/>`;
+            }).join('');
+
+            const dataCoords = axes.map((ax, i) => {
+                const a = axisAngle(i);
+                const r = clampR(ax.val);
+                return { x: rCx + r * Math.cos(a), y: rCy + r * Math.sin(a) };
+            });
+            const polyPts = dataCoords.map(pt => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
+            const vertexDots = dataCoords.map(pt =>
+                `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.2" fill="#93c5fd"/>`
+            ).join('');
+
+            const axisLabelsSvg = axes.map((ax, i) => {
+                const a = axisAngle(i);
+                const cosA = Math.cos(a);
+                const sinA = Math.sin(a);
+                const lx = rCx + lblR * cosA;
+                let ly = rCy + lblR * sinA;
+                const anchor = cosA > 0.25 ? 'start' : (cosA < -0.25 ? 'end' : 'middle');
+                if (sinA < -0.75) ly -= 7;
+                else if (sinA > 0.55) ly += 5;
+                return `
+                    <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" fill="#e2e8f0" font-size="10" font-weight="800" letter-spacing="0.5">${ax.label}</text>
+                    <text x="${lx.toFixed(1)}" y="${(ly + 11).toFixed(1)}" text-anchor="${anchor}" fill="${ax.color}" font-size="10" font-weight="800" font-family="ui-monospace, monospace">${Math.round(ax.val)}%</text>
+                `;
             }).join('');
 
             const radarSvg = `
-                <svg viewBox="0 0 270 218" class="w-full max-w-[260px] mx-auto select-none">
+                <svg viewBox="0 0 290 236" class="w-full max-w-[278px] mx-auto select-none">
                     <defs>
                         <filter id="radarGlow" x="-30%" y="-30%" width="160%" height="160%">
                             <feGaussianBlur stdDeviation="3.5" result="blur"/>
@@ -4035,25 +4071,10 @@
                         </filter>
                     </defs>
                     ${gridRings}
-                    <line x1="${rCx}" y1="${rCy - rMax}" x2="${rCx}" y2="${rCy + rMax}" stroke="#1e293b" stroke-width="1"/>
-                    <line x1="${rCx - rMax}" y1="${rCy}" x2="${rCx + rMax}" y2="${rCy}" stroke="#1e293b" stroke-width="1"/>
+                    ${spokeLines}
                     <polygon points="${polyPts}" fill="rgba(59,130,246,0.34)" stroke="#60a5fa" stroke-width="2.2" filter="url(#radarGlow)"/>
-                    <circle cx="${rCx}" cy="${(rCy - rTop).toFixed(1)}" r="3.2" fill="#93c5fd"/>
-                    <circle cx="${(rCx + rRight).toFixed(1)}" cy="${rCy}" r="3.2" fill="#93c5fd"/>
-                    <circle cx="${rCx}" cy="${(rCy + rBot).toFixed(1)}" r="3.2" fill="#93c5fd"/>
-                    <circle cx="${(rCx - rLeft).toFixed(1)}" cy="${rCy}" r="3.2" fill="#93c5fd"/>
-
-                    <text x="${rCx}" y="22" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="800" letter-spacing="0.8">${axes[0].label}</text>
-                    <text x="${rCx}" y="34" text-anchor="middle" fill="${axes[0].color}" font-size="10" font-weight="800" font-family="ui-monospace, monospace">${Math.round(axes[0].val)}%</text>
-
-                    <text x="${rCx + rMax + 12}" y="${rCy - 3}" text-anchor="start" fill="#e2e8f0" font-size="10.5" font-weight="800" letter-spacing="0.6">${axes[1].label}</text>
-                    <text x="${rCx + rMax + 12}" y="${rCy + 10}" text-anchor="start" fill="${axes[1].color}" font-size="10" font-weight="800" font-family="ui-monospace, monospace">${Math.round(axes[1].val)}%</text>
-
-                    <text x="${rCx}" y="193" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="800" letter-spacing="0.8">${axes[2].label}</text>
-                    <text x="${rCx}" y="206" text-anchor="middle" fill="${axes[2].color}" font-size="10" font-weight="800" font-family="ui-monospace, monospace">${Math.round(axes[2].val)}%</text>
-
-                    <text x="${rCx - rMax - 12}" y="${rCy - 3}" text-anchor="end" fill="#e2e8f0" font-size="10.5" font-weight="800" letter-spacing="0.6">${axes[3].label}</text>
-                    <text x="${rCx - rMax - 12}" y="${rCy + 10}" text-anchor="end" fill="${axes[3].color}" font-size="10" font-weight="800" font-family="ui-monospace, monospace">${Math.round(axes[3].val)}%</text>
+                    ${vertexDots}
+                    ${axisLabelsSvg}
                 </svg>
             `;
 
