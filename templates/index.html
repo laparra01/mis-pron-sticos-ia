@@ -833,9 +833,12 @@
                                 </div>
                             </div>
 
-                            <span class="px-2.5 py-1 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                            <span class="px-2 py-1 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded-lg text-[11px] font-bold flex items-center gap-1 shrink-0">
                                 <span>🛡️</span> {{ m.prediction.risk_level }}
                             </span>
+                            <button onclick="openAiModal('{{ m.id }}', 'radar')" title="Vista Radar de Decisiones" class="px-2 py-1 bg-sky-950/90 hover:bg-sky-900 text-sky-300 hover:text-white border border-sky-500/40 rounded-lg text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0">
+                                <span>📡</span><span>Radar</span>
+                            </button>
                         </div>
 
                         <div class="grid grid-cols-4 gap-1.5 text-[10.5px] font-bold">
@@ -1473,18 +1476,21 @@
                 </button>
             </div>
 
-            <!-- Modal Sub-Navigation Tabs (4 Pestañas Claras y Sin Saturación) -->
-            <div class="grid grid-cols-4 px-2 sm:px-6 pt-2 border-b border-gray-800 bg-gray-950/80 gap-1 sm:gap-3 text-[11px] sm:text-xs font-bold">
-                <button onclick="switchModalTab('picks')" id="modal-tab-btn-picks" class="pb-2.5 px-2 sm:px-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="Picks y Semáforo de Mercados">
+            <!-- Modal Sub-Navigation Tabs (5 Pestañas Claras y Sin Saturación) -->
+            <div class="grid grid-cols-5 px-1.5 sm:px-6 pt-2 border-b border-gray-800 bg-gray-950/80 gap-0.5 sm:gap-2 text-[10.5px] sm:text-xs font-bold">
+                <button onclick="switchModalTab('radar')" id="modal-tab-btn-radar" class="pb-2.5 px-1 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap" title="Resumen Visual, Radar de Mercado e Hitos de Decisión">
+                    <span>📡</span><span>Radar</span>
+                </button>
+                <button onclick="switchModalTab('picks')" id="modal-tab-btn-picks" class="pb-2.5 px-1 sm:px-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center justify-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap" title="Picks y Semáforo de Mercados">
                     <span>🎯</span><span>Picks</span>
                 </button>
-                <button onclick="switchModalTab('halves')" id="modal-tab-btn-halves" class="pb-2.5 px-2 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="Goles 1T y 2T + Mercados Rápidos">
-                    <span>⏱️</span><span>1T / 2T</span>
+                <button onclick="switchModalTab('halves')" id="modal-tab-btn-halves" class="pb-2.5 px-1 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap" title="Goles 1T y 2T + Mercados Rápidos">
+                    <span>⏱️</span><span>1T/2T</span>
                 </button>
-                <button onclick="switchModalTab('h2h')" id="modal-tab-btn-h2h" class="pb-2.5 px-2 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="Últimos 5 Partidos y Cara a Cara">
+                <button onclick="switchModalTab('h2h')" id="modal-tab-btn-h2h" class="pb-2.5 px-1 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap" title="Últimos 5 Partidos y Cara a Cara">
                     <span>📊</span><span>H2H</span>
                 </button>
-                <button onclick="switchModalTab('deep')" id="modal-tab-btn-deep" class="pb-2.5 px-2 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap" title="IA Gemini, Matriz Top 10 y Momentum">
+                <button onclick="switchModalTab('deep')" id="modal-tab-btn-deep" class="pb-2.5 px-1 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap" title="IA Gemini, Matriz Top 10 y Momentum">
                     <span>🧠</span><span>Profundo</span>
                 </button>
             </div>
@@ -1496,6 +1502,11 @@
                 <div id="modal-season-phase-banner"></div>
                 <!-- Alerta de Bajas / Lesionados y Calidad de Datos -->
                 <div id="modal-injuries-banner" class="hidden"></div>
+
+                <!-- SECCIÓN TAB 0: RESUMEN VISUAL & RADAR DE DECISIONES -->
+                <div id="modal-content-radar" class="hidden space-y-3.5">
+                    <div id="modal-radar-dashboard"></div>
+                </div>
 
                 <!-- SECCIÓN TAB 1: PRONÓSTICOS DETALLADOS (LIMPIA Y ENFOCADA) -->
                 <div id="modal-content-picks" class="space-y-3.5">
@@ -2677,9 +2688,14 @@
                                     <span class="text-[10px] sm:text-xs text-gray-400 font-mono shrink-0">(${pred.confidence || 60}%)</span>
                                 </div>
                             </div>
-                            <span class="px-2 py-0.5 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded-md text-[10px] font-bold shrink-0">
-                                ${pred.risk_level || 'Bajo'}
-                            </span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="px-2 py-0.5 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded-md text-[10px] font-bold shrink-0">
+                                    ${pred.risk_level || 'Bajo'}
+                                </span>
+                                <button onclick="openAiModal('${m.id}', 'radar')" title="Vista Radar de Decisiones" class="px-2 py-0.5 bg-sky-950/90 hover:bg-sky-900 text-sky-300 hover:text-white border border-sky-500/40 rounded-md text-[10px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0">
+                                    <span>📡</span><span>Radar</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-4 gap-1.5 text-[10.5px] font-bold">
@@ -3436,28 +3452,37 @@
             }
 
             currentModalTab = tab;
+            const btnRadar = document.getElementById('modal-tab-btn-radar');
             const btnPicks = document.getElementById('modal-tab-btn-picks');
             const btnHalves = document.getElementById('modal-tab-btn-halves');
             const btnH2h = document.getElementById('modal-tab-btn-h2h');
             const btnDeep = document.getElementById('modal-tab-btn-deep');
 
+            const contentRadar = document.getElementById('modal-content-radar');
             const contentPicks = document.getElementById('modal-content-picks');
             const contentHalves = document.getElementById('modal-content-halves');
             const contentH2h = document.getElementById('modal-content-h2h');
             const contentDeep = document.getElementById('modal-content-deep');
 
-            const activeClass = "pb-2.5 px-2 sm:px-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap";
-            const inactiveClass = "pb-2.5 px-2 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap";
+            const activeClass = "pb-2.5 px-1 sm:px-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center justify-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap";
+            const inactiveClass = "pb-2.5 px-1 sm:px-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap";
 
+            if (btnRadar) btnRadar.className = (tab === 'radar') ? activeClass : inactiveClass;
             if (btnPicks) btnPicks.className = (tab === 'picks') ? activeClass : inactiveClass;
             if (btnHalves) btnHalves.className = (tab === 'halves') ? activeClass : inactiveClass;
             if (btnH2h) btnH2h.className = (tab === 'h2h') ? activeClass : inactiveClass;
             if (btnDeep) btnDeep.className = (tab === 'deep') ? activeClass : inactiveClass;
 
+            if (contentRadar) contentRadar.classList.toggle('hidden', tab !== 'radar');
             if (contentPicks) contentPicks.classList.toggle('hidden', tab !== 'picks');
             if (contentHalves) contentHalves.classList.toggle('hidden', tab !== 'halves');
             if (contentH2h) contentH2h.classList.toggle('hidden', tab !== 'h2h');
             if (contentDeep) contentDeep.classList.toggle('hidden', tab !== 'deep');
+
+            if (tab === 'radar' && activeMatchId) {
+                const match = findMatchById(activeMatchId);
+                if (match && typeof renderModalRadar === 'function') renderModalRadar(match);
+            }
 
             if (tab === 'halves' && activeMatchId) {
                 const match = findMatchById(activeMatchId);
@@ -3797,6 +3822,427 @@
                             </div>
                             <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
                                 <div class="h-full bg-rose-500 rounded-full" style="width: ${awayProb}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderModalRadar(match) {
+            const container = document.getElementById('modal-radar-dashboard');
+            if (!container || !match) return;
+
+            const pred = match.prediction || {};
+            const sport = match.sport || 'football';
+            const hs = match.home_stats || {};
+            const as = match.away_stats || {};
+            const h2h = match.h2h || {};
+            const qm = pred.quick_markets || {};
+            const ir = qm.interval_results || {};
+            const h5 = Array.isArray(h2h.home_last_5) ? h2h.home_last_5 : [];
+            const a5 = Array.isArray(h2h.away_last_5) ? h2h.away_last_5 : [];
+            const dir = Array.isArray(h2h.head_to_head) ? h2h.head_to_head : [];
+            const allSample = [...h5, ...a5];
+
+            const conf = Math.min(98, Math.max(1, Number(pred.confidence || 60)));
+            const pHome = Number(pred.prob_home || 50);
+            const pDraw = (sport === 'nba') ? 0 : Number(pred.prob_draw ?? pred.prob_draw_reg ?? 0);
+            const pAway = Number(pred.prob_away || 50);
+            const p1tH = Number(ir.home_prob ?? Math.round(pHome * 0.85));
+            const p1tD = Number(ir.draw_prob ?? (sport === 'nba' ? 0 : Math.max(15, 100 - Math.round(pHome * 0.85) - Math.round(pAway * 0.85))));
+            const p1tA = Number(ir.away_prob ?? Math.max(5, 100 - p1tH - p1tD));
+
+            const sampleTotal = h5.length + a5.length + dir.length;
+            let realAvgTotal = null;
+            let realOver25Rate = null;
+            let realBttsRate = null;
+            let real1tGoalRate = null;
+            let homeWinsLast5 = 0;
+            let awayWinsLast5 = 0;
+
+            h5.forEach(g => {
+                const resStr = String(g.result || '').toLowerCase();
+                if (resStr.includes('vic') || resStr === 'w') homeWinsLast5++;
+            });
+            a5.forEach(g => {
+                const resStr = String(g.result || '').toLowerCase();
+                if (resStr.includes('vic') || resStr === 'w') awayWinsLast5++;
+            });
+
+            if (allSample.length > 0) {
+                let sumTot = 0, cntTot = 0, o25 = 0, btts = 0, ht1 = 0, htCnt = 0;
+                allSample.forEach(g => {
+                    if (g.home_score !== undefined && g.away_score !== undefined) {
+                        const gs = Number(g.home_score) + Number(g.away_score);
+                        sumTot += gs;
+                        cntTot++;
+                        if (gs >= 3) o25++;
+                        if (Number(g.home_score) >= 1 && Number(g.away_score) >= 1) btts++;
+                    }
+                    if (g.ht_home !== undefined && g.ht_home !== null && g.ht_away !== undefined && g.ht_away !== null) {
+                        htCnt++;
+                        if ((Number(g.ht_home) + Number(g.ht_away)) >= 1) ht1++;
+                    }
+                });
+                if (cntTot > 0) {
+                    realAvgTotal = (sumTot / cntTot).toFixed(2);
+                    realOver25Rate = Math.round((o25 / cntTot) * 100);
+                    realBttsRate = Math.round((btts / cntTot) * 100);
+                }
+                if (htCnt > 0) {
+                    real1tGoalRate = Math.round((ht1 / htCnt) * 100);
+                }
+            }
+
+            const favHome = pHome >= pAway;
+            const winDiff = favHome ? (homeWinsLast5 - awayWinsLast5) : (awayWinsLast5 - homeWinsLast5);
+            let verdictTag = 'COINCIDENCIA MODERADA';
+            let verdictTitle = 'Modelo y Tendencia en Línea';
+            let verdictDesc = `El modelo proyecta ${conf}% para "${pred.recommended_pick || 'Pick Principal'}". `;
+            let verdictBoxCls = 'bg-sky-950/35 border-sky-500/40 text-sky-300';
+
+            if (conf >= 62 && winDiff >= 1 && h5.length > 0) {
+                verdictTag = favHome ? 'SOLID_HOME' : 'SOLID_AWAY';
+                verdictTitle = 'Sólido: Modelo y Forma Real Coinciden';
+                verdictDesc = `El favorito muestra ventaja real reciente (${homeWinsLast5}V vs ${awayWinsLast5}V en últimos 5) respaldando la proyección de ${conf}%.`;
+                verdictBoxCls = 'bg-emerald-950/40 border-emerald-500/45 text-emerald-300';
+            } else if (sport === 'football' && Number(pred.prob_over_25 || 0) >= 62 && (realOver25Rate === null || realOver25Rate >= 55)) {
+                verdictTag = 'HIGH_TEMPO';
+                verdictTitle = 'Ritmo Ofensivo: Expectativa de Goles Alta';
+                verdictDesc = `Proyección de ${pred.prob_over_25}% al Over 2.5${realOver25Rate !== null ? ` (${realOver25Rate}% real en últimos partidos)` : ''}.`;
+                verdictBoxCls = 'bg-cyan-950/40 border-cyan-500/45 text-cyan-300';
+            } else if (winDiff < 0 && h5.length > 0) {
+                verdictTag = 'CAUTELA';
+                verdictTitle = 'Choque Mixto: Revisar Forma Reciente';
+                verdictDesc = `El modelo inclina al favorito (${conf}%), pero su racha reciente (${homeWinsLast5}V vs ${awayWinsLast5}V) sugiere proteger con doble oportunidad o goles.`;
+                verdictBoxCls = 'bg-amber-950/40 border-amber-500/45 text-amber-300';
+            } else {
+                verdictDesc += `Combina los hitos de 1T/FT, radar y forma reciente antes de elegir mercado.`;
+            }
+
+            const arcR = 64;
+            const arcLen = Math.PI * arcR;
+            const arcOffset = arcLen * (1 - conf / 100);
+            const gaugeStroke = conf >= 70 ? '#10b981' : (conf >= 58 ? '#38bdf8' : '#f59e0b');
+            const gaugeSvg = `
+                <svg viewBox="0 0 180 104" class="w-40 h-24 mx-auto overflow-visible">
+                    <path d="M 26 88 A ${arcR} ${arcR} 0 0 1 154 88" fill="none" stroke="#1e293b" stroke-width="11" stroke-linecap="round"/>
+                    <path d="M 26 88 A ${arcR} ${arcR} 0 0 1 154 88" fill="none" stroke="${gaugeStroke}" stroke-width="11" stroke-linecap="round"
+                          stroke-dasharray="${arcLen.toFixed(1)}" stroke-dashoffset="${arcOffset.toFixed(1)}"
+                          style="filter: drop-shadow(0 0 8px ${gaugeStroke}55);"/>
+                    <text x="90" y="74" text-anchor="middle" fill="#ffffff" font-size="23" font-weight="800" font-family="ui-monospace, monospace">${conf}%</text>
+                    <text x="90" y="92" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700" letter-spacing="1">CONFIANZA IA</text>
+                </svg>
+            `;
+
+            let axes = [];
+            if (sport === 'football') {
+                axes = [
+                    { label: 'HOME', val: pHome, color: '#34d399' },
+                    { label: 'BTTS', val: Number(pred.prob_btts || 50), color: '#fbbf24' },
+                    { label: 'AWAY', val: pAway, color: '#fb7185' },
+                    { label: 'OVER', val: Number(pred.prob_over_25 || 50), color: '#38bdf8' }
+                ];
+            } else if (sport === 'nba') {
+                const mkts = qm.markets || [];
+                const q1Ov = mkts[0] ? Number(mkts[0].probability || 55) : 55;
+                const ouPick = (pred.four_predictions || []).find(x => (x.market || '').toLowerCase().includes('total')) || {};
+                axes = [
+                    { label: 'LOCAL', val: pHome, color: '#34d399' },
+                    { label: 'Q1 +', val: q1Ov, color: '#fbbf24' },
+                    { label: 'VISITA', val: pAway, color: '#fb7185' },
+                    { label: 'TOTAL', val: Number(ouPick.probability || 58), color: '#38bdf8' }
+                ];
+            } else {
+                const mkts = qm.markets || [];
+                const p1Ov = mkts[0] ? Number(mkts[0].probability || 65) : 65;
+                axes = [
+                    { label: 'LOCAL', val: pHome, color: '#34d399' },
+                    { label: '1P +', val: p1Ov, color: '#fbbf24' },
+                    { label: 'VISITA', val: pAway, color: '#fb7185' },
+                    { label: 'O 5.5', val: Number(pred.prob_over_55 || 54), color: '#38bdf8' }
+                ];
+            }
+
+            const rCx = 135, rCy = 108, rMax = 62;
+            const clampR = (v) => Math.max(0.10, Math.min(1.0, Number(v || 0) / 100)) * rMax;
+            const rTop = clampR(axes[0].val);
+            const rRight = clampR(axes[1].val);
+            const rBot = clampR(axes[2].val);
+            const rLeft = clampR(axes[3].val);
+
+            const polyPts = `${rCx},${(rCy - rTop).toFixed(1)} ${(rCx + rRight).toFixed(1)},${rCy} ${rCx},${(rCy + rBot).toFixed(1)} ${(rCx - rLeft).toFixed(1)},${rCy}`;
+            const gridRings = [0.25, 0.5, 0.75, 1.0].map(f => {
+                const rr = (rMax * f).toFixed(1);
+                return `<polygon points="${rCx},${rCy - rr} ${rCx + Number(rr)},${rCy} ${rCx},${rCy + Number(rr)} ${rCx - Number(rr)},${rCy}" fill="none" stroke="${f === 1 ? '#334155' : '#1e293b'}" stroke-width="1"/>`;
+            }).join('');
+
+            const radarSvg = `
+                <svg viewBox="0 0 270 218" class="w-full max-w-[260px] mx-auto select-none">
+                    <defs>
+                        <filter id="radarGlow" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+                    ${gridRings}
+                    <line x1="${rCx}" y1="${rCy - rMax}" x2="${rCx}" y2="${rCy + rMax}" stroke="#1e293b" stroke-width="1"/>
+                    <line x1="${rCx - rMax}" y1="${rCy}" x2="${rCx + rMax}" y2="${rCy}" stroke="#1e293b" stroke-width="1"/>
+                    <polygon points="${polyPts}" fill="rgba(59,130,246,0.34)" stroke="#60a5fa" stroke-width="2.2" filter="url(#radarGlow)"/>
+                    <circle cx="${rCx}" cy="${(rCy - rTop).toFixed(1)}" r="3.2" fill="#93c5fd"/>
+                    <circle cx="${(rCx + rRight).toFixed(1)}" cy="${rCy}" r="3.2" fill="#93c5fd"/>
+                    <circle cx="${rCx}" cy="${(rCy + rBot).toFixed(1)}" r="3.2" fill="#93c5fd"/>
+                    <circle cx="${(rCx - rLeft).toFixed(1)}" cy="${rCy}" r="3.2" fill="#93c5fd"/>
+
+                    <text x="${rCx}" y="22" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="800" letter-spacing="0.8">${axes[0].label}</text>
+                    <text x="${rCx}" y="34" text-anchor="middle" fill="${axes[0].color}" font-size="10" font-weight="800" font-family="ui-monospace, monospace">${Math.round(axes[0].val)}%</text>
+
+                    <text x="${rCx + rMax + 12}" y="${rCy - 3}" text-anchor="start" fill="#e2e8f0" font-size="10.5" font-weight="800" letter-spacing="0.6">${axes[1].label}</text>
+                    <text x="${rCx + rMax + 12}" y="${rCy + 10}" text-anchor="start" fill="${axes[1].color}" font-size="10" font-weight="800" font-family="ui-monospace, monospace">${Math.round(axes[1].val)}%</text>
+
+                    <text x="${rCx}" y="193" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="800" letter-spacing="0.8">${axes[2].label}</text>
+                    <text x="${rCx}" y="206" text-anchor="middle" fill="${axes[2].color}" font-size="10" font-weight="800" font-family="ui-monospace, monospace">${Math.round(axes[2].val)}%</text>
+
+                    <text x="${rCx - rMax - 12}" y="${rCy - 3}" text-anchor="end" fill="#e2e8f0" font-size="10.5" font-weight="800" letter-spacing="0.6">${axes[3].label}</text>
+                    <text x="${rCx - rMax - 12}" y="${rCy + 10}" text-anchor="end" fill="${axes[3].color}" font-size="10" font-weight="800" font-family="ui-monospace, monospace">${Math.round(axes[3].val)}%</text>
+                </svg>
+            `;
+
+            const buildDonutCard = (title, hPct, dPct, aPct, centerTxt) => {
+                const tot = (hPct + dPct + aPct) || 100;
+                const hN = (hPct / tot) * 100;
+                const dN = (dPct / tot) * 100;
+                const aN = (aPct / tot) * 100;
+                const C = 2 * Math.PI * 34;
+                const lenH = C * (hN / 100);
+                const lenD = C * (dN / 100);
+                return `
+                    <div class="bg-gray-950/85 border border-gray-800/90 rounded-2xl p-3.5 flex flex-col items-center justify-between space-y-3 shadow-inner">
+                        <span class="text-[10.5px] font-bold uppercase tracking-wider text-gray-300">${title}</span>
+                        <svg viewBox="0 0 100 100" class="w-24 h-24">
+                            <circle cx="50" cy="50" r="34" fill="none" stroke="#1e293b" stroke-width="11"/>
+                            <circle cx="50" cy="50" r="34" fill="none" stroke="#10b981" stroke-width="11"
+                                    stroke-dasharray="${lenH.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>
+                            ${dN > 0 ? `<circle cx="50" cy="50" r="34" fill="none" stroke="#64748b" stroke-width="11"
+                                    stroke-dasharray="${lenD.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-lenH).toFixed(1)}" transform="rotate(-90 50 50)"/>` : ''}
+                            <circle cx="50" cy="50" r="34" fill="none" stroke="#f43f5e" stroke-width="11"
+                                    stroke-dasharray="${(C * (aN / 100)).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-(lenH + lenD)).toFixed(1)}" transform="rotate(-90 50 50)"/>
+                            <text x="50" y="54" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="800" font-family="ui-monospace, monospace">${centerTxt}</text>
+                        </svg>
+                        <div class="w-full space-y-1.5">
+                            <div class="flex items-center justify-between text-[10px] font-mono font-bold">
+                                <span class="text-emerald-400">● LOC ${Math.round(hPct)}%</span>
+                                ${dPct > 0 ? `<span class="text-gray-400">EMP ${Math.round(dPct)}%</span>` : ''}
+                                <span class="text-rose-400">VIS ${Math.round(aPct)}% ●</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden flex">
+                                <div class="bg-emerald-500 h-full" style="width: ${hN.toFixed(1)}%"></div>
+                                ${dN > 0 ? `<div class="bg-slate-500 h-full" style="width: ${dN.toFixed(1)}%"></div>` : ''}
+                                <div class="bg-rose-500 h-full" style="width: ${aN.toFixed(1)}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            let projBoxHtml = '';
+            let kpiAvgVal = '--';
+            let kpiAvgLabel = 'Goles Esp. (Modelo)';
+            if (sport === 'football') {
+                const lamH = pred.lambda_home ?? hs.attack ?? 1.4;
+                const muA = pred.mu_away ?? as.attack ?? 1.1;
+                const expTot = (Number(lamH) + Number(muA)).toFixed(2);
+                kpiAvgVal = expTot;
+                kpiAvgLabel = realAvgTotal ? `Goles Esp. (Real H2H: ${realAvgTotal})` : 'Goles Esperados (Poisson)';
+                const top3 = (pred.top_scores || []).slice(0, 3);
+                const topScoresHtml = top3.length > 0
+                    ? `<div class="pt-2.5 border-t border-gray-800/80">
+                            <span class="text-[9.5px] uppercase font-bold text-gray-400 tracking-wider block text-center mb-1.5">Marcadores Exactos Más Probables</span>
+                            <div class="grid grid-cols-3 gap-1.5 text-center font-mono">
+                                ${top3.map((s, idx) => `
+                                    <div class="bg-gray-900/90 border ${idx === 0 ? 'border-sky-500/40' : 'border-gray-800'} rounded-lg py-1.5 px-1">
+                                        <span class="text-xs font-extrabold ${idx === 0 ? 'text-sky-300' : 'text-white'} block">${s.score}</span>
+                                        <span class="text-[9.5px] text-gray-400">${s.prob}%</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                       </div>`
+                    : '';
+                projBoxHtml = `
+                    <div class="bg-gray-950/85 border border-gray-800/90 rounded-2xl p-3.5 space-y-2.5 shadow-inner">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] uppercase font-bold text-gray-300 tracking-wider">Goles Esperados (xG) & Poisson</span>
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center font-mono py-1">
+                            <div>
+                                <span class="text-[9.5px] text-gray-400 block uppercase">Local xG</span>
+                                <span class="text-xl font-extrabold text-emerald-400">${Number(lamH).toFixed(2)}</span>
+                            </div>
+                            <div class="border-l border-gray-800">
+                                <span class="text-[9.5px] text-gray-400 block uppercase">Visita xG</span>
+                                <span class="text-xl font-extrabold text-rose-400">${Number(muA).toFixed(2)}</span>
+                            </div>
+                        </div>
+                        ${topScoresHtml}
+                    </div>
+                `;
+            } else if (sport === 'nba') {
+                const ptH = pred.projected_pts_home ?? hs.avg_pts_for ?? 112;
+                const ptA = pred.projected_pts_away ?? as.avg_pts_for ?? 110;
+                kpiAvgVal = pred.total_points ?? Math.round(Number(ptH) + Number(ptA));
+                kpiAvgLabel = realAvgTotal ? `Total Pts Proy. (Real: ${realAvgTotal})` : 'Total Puntos Proyectado';
+                projBoxHtml = `
+                    <div class="bg-gray-950/85 border border-gray-800/90 rounded-2xl p-3.5 space-y-2.5 shadow-inner">
+                        <span class="text-[10px] uppercase font-bold text-gray-300 tracking-wider block">Proyección Anotación (NBA)</span>
+                        <div class="grid grid-cols-2 gap-2 text-center font-mono py-1">
+                            <div>
+                                <span class="text-[9.5px] text-gray-400 block uppercase">Local Proy.</span>
+                                <span class="text-xl font-extrabold text-emerald-400">${ptH}</span>
+                            </div>
+                            <div class="border-l border-gray-800">
+                                <span class="text-[9.5px] text-gray-400 block uppercase">Visita Proy.</span>
+                                <span class="text-xl font-extrabold text-rose-400">${ptA}</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-center font-mono pt-2 border-t border-gray-800/80">
+                            <div class="bg-gray-900/90 border border-gray-800 rounded-lg py-1.5">
+                                <span class="text-[9px] text-gray-400 block">LÍNEA O/U</span>
+                                <span class="text-xs font-bold text-cyan-300">${pred.over_under_line || '-'}</span>
+                            </div>
+                            <div class="bg-gray-900/90 border border-gray-800 rounded-lg py-1.5">
+                                <span class="text-[9px] text-gray-400 block">HÁNDICAP</span>
+                                <span class="text-xs font-bold text-amber-300">${pred.spread_home || '-'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const gH = pred.projected_goals_home ?? hs.gf_pg ?? 3.1;
+                const gA = pred.projected_goals_away ?? as.gf_pg ?? 2.8;
+                kpiAvgVal = pred.projected_total ?? (Number(gH) + Number(gA)).toFixed(2);
+                kpiAvgLabel = realAvgTotal ? `Goles Proy. (Real: ${realAvgTotal})` : 'Goles Esperados NHL';
+                projBoxHtml = `
+                    <div class="bg-gray-950/85 border border-gray-800/90 rounded-2xl p-3.5 space-y-2.5 shadow-inner">
+                        <span class="text-[10px] uppercase font-bold text-gray-300 tracking-wider block">Goles & Tiros (SOG) NHL</span>
+                        <div class="grid grid-cols-2 gap-2 text-center font-mono py-1">
+                            <div>
+                                <span class="text-[9.5px] text-gray-400 block uppercase">Local Goles</span>
+                                <span class="text-xl font-extrabold text-emerald-400">${gH}</span>
+                            </div>
+                            <div class="border-l border-gray-800">
+                                <span class="text-[9.5px] text-gray-400 block uppercase">Visita Goles</span>
+                                <span class="text-xl font-extrabold text-rose-400">${gA}</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-center font-mono pt-2 border-t border-gray-800/80">
+                            <div class="bg-gray-900/90 border border-gray-800 rounded-lg py-1.5">
+                                <span class="text-[9px] text-gray-400 block">SOG PROY.</span>
+                                <span class="text-xs font-bold text-sky-300">${pred.projected_sog_home || 30} vs ${pred.projected_sog_away || 29}</span>
+                            </div>
+                            <div class="bg-gray-900/90 border border-gray-800 rounded-lg py-1.5">
+                                <span class="text-[9px] text-gray-400 block">PUCK LINE</span>
+                                <span class="text-xs font-bold text-amber-300">${pred.puck_line_home || '-1.5'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const htOver05 = ((qm.markets || [])[0] || {}).probability ?? (sport === 'football' ? 72 : 65);
+            const hito1Title = sport === 'football' ? '⏱️ Primer Tiempo (+0.5 1T)' : (sport === 'nba' ? '⏱️ 1º Cuarto (Q1)' : '⏱️ 1º Periodo (1P)');
+            const hito1Sub = real1tGoalRate !== null
+                ? `Modelo: ${htOver05}% • Real últ. juegos: ${real1tGoalRate}% con gol 1T`
+                : `Prob. evento temprano: ${htOver05}%`;
+
+            const hito2Title = sport === 'football' ? '⚽ Goles & Ambos Anotan' : '🔥 Ritmo & Totales';
+            const hito2Sub = sport === 'football'
+                ? `Over 2.5: ${pred.prob_over_25 || 50}% • BTTS: ${pred.prob_btts || 50}%${realOver25Rate !== null ? ` (Real: ${realOver25Rate}% / ${realBttsRate}%)` : ''}`
+                : `O/U Proy.: ${kpiAvgVal} • Pick: ${pred.recommended_pick || '-'}`;
+
+            const hito3Title = sport === 'football' ? '🚩 Córners & Tarjetas' : '🏥 Bajas & Estado';
+            const hito3Sub = sport === 'football'
+                ? `Córners esp.: ${pred.projected_corners || '9.0'} (+8.5: ${pred.pct_corners_over_85 || 55}%) • Tarjetas: ${pred.projected_cards || '4.2'}`
+                : `Bajas confirmadas: ${(match.injuries && match.injuries.total_out) ? match.injuries.total_out + ' jugadores fuera' : 'Sin bajas críticas reportadas'}`;
+
+            const rankText = (match.home_rank || match.away_rank)
+                ? `${match.home_team} #${match.home_rank || '-'} vs #${match.away_rank || '-'} ${match.away_team}`
+                : `${match.league || ''} • Forma ${homeWinsLast5}V vs ${awayWinsLast5}V (últ. 5)`;
+
+            const donut1Title = sport === 'football' ? '1.ER TIEMPO (1T 1X2)' : (sport === 'nba' ? '1.ER CUARTO (Q1)' : '1.ER PERIODO (1P)');
+            const donut2Title = sport === 'football' ? 'TIEMPO COMPLETO (FT 1X2)' : (sport === 'nba' ? 'GANADOR PARTIDO (ML)' : 'REGULACIÓN / FINAL');
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+                    <div class="lg:col-span-5 space-y-3">
+                        <div class="border rounded-2xl p-3 space-y-1 ${verdictBoxCls}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-mono font-extrabold tracking-wider uppercase">${verdictTag}</span>
+                                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gray-950/70 border border-white/10 text-gray-200">${pred.risk_level || 'Medio'}</span>
+                            </div>
+                            <p class="text-xs font-bold text-white">${verdictTitle}</p>
+                            <p class="text-[11px] text-gray-300 leading-snug">${verdictDesc}</p>
+                        </div>
+
+                        <div class="bg-gray-950/85 border border-gray-800/90 rounded-2xl p-3 text-center shadow-inner">
+                            ${gaugeSvg}
+                            <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-bold text-[11px]">
+                                <span>🎯</span>
+                                <span>${pred.recommended_pick || 'Pick Principal'}</span>
+                            </div>
+                        </div>
+
+                        ${projBoxHtml}
+
+                        <div class="bg-gray-950/85 border border-gray-800/90 rounded-2xl p-3 shadow-inner">
+                            <span class="text-[10px] uppercase font-bold text-gray-300 tracking-wider block text-center mb-1">Dynamic Radar de Mercado</span>
+                            ${radarSvg}
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-gray-950/85 border border-gray-800/90 rounded-2xl p-3.5 text-center shadow-inner">
+                                <span class="text-2xl sm:text-3xl font-extrabold text-white font-mono block">${sampleTotal > 0 ? sampleTotal : (hs.season_played || '5+')}</span>
+                                <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider mt-1 block">${sampleTotal > 0 ? 'Partidos H2H / Últ. 5' : 'Muestra Oficial'}</span>
+                            </div>
+                            <div class="bg-gray-950/85 border border-emerald-500/35 rounded-2xl p-3.5 text-center shadow-inner">
+                                <span class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono block">${kpiAvgVal}</span>
+                                <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider mt-1 block">${kpiAvgLabel}</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${buildDonutCard(donut1Title, p1tH, p1tD, p1tA, sport === 'nba' ? 'Q1' : '1X2')}
+                            ${buildDonutCard(donut2Title, pHome, pDraw, pAway, sport === 'nba' ? 'ML' : '1X2')}
+                        </div>
+
+                        <div class="bg-gray-950/85 border border-gray-800/90 rounded-2xl p-3.5 space-y-2.5 shadow-inner">
+                            <div class="flex items-center justify-between pb-1.5 border-b border-gray-800">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                                    <span>⚡</span><span>Hitos Clave de Decisión</span>
+                                </span>
+                                <span class="text-[10px] font-mono text-gray-400">${rankText}</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                                <div class="bg-gray-900/80 border border-gray-800/80 rounded-xl p-2.5">
+                                    <span class="font-bold text-emerald-300 block">${hito1Title}</span>
+                                    <span class="text-gray-300 text-[10.5px] mt-0.5 block">${hito1Sub}</span>
+                                </div>
+                                <div class="bg-gray-900/80 border border-gray-800/80 rounded-xl p-2.5">
+                                    <span class="font-bold text-cyan-300 block">${hito2Title}</span>
+                                    <span class="text-gray-300 text-[10.5px] mt-0.5 block">${hito2Sub}</span>
+                                </div>
+                                <div class="bg-gray-900/80 border border-gray-800/80 rounded-xl p-2.5 sm:col-span-2">
+                                    <span class="font-bold text-amber-300 block">${hito3Title}</span>
+                                    <span class="text-gray-300 text-[10.5px] mt-0.5 block">${hito3Sub}</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                                <button onclick="switchModalTab('picks')" class="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-600/50 text-emerald-300 text-[10.5px] font-bold cursor-pointer transition">🎯 Ver Semáforo y BetBuilder</button>
+                                <button onclick="switchModalTab('halves')" class="px-2.5 py-1 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-600/50 text-amber-300 text-[10.5px] font-bold cursor-pointer transition">⏱️ Tabla 1T / 2T</button>
+                                <button onclick="switchModalTab('h2h')" class="px-2.5 py-1 rounded-lg bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-600/50 text-cyan-300 text-[10.5px] font-bold cursor-pointer transition">📊 Últimos 5 y H2H</button>
                             </div>
                         </div>
                     </div>
@@ -7397,6 +7843,7 @@
                                 renderInjuriesAndQualityBanner(match);
                                 renderRefereeCard(match);
                                 renderTeamGoalsBanner(match);
+                                if (typeof renderModalRadar === 'function') renderModalRadar(match);
                                 renderModalPicks(match);
                                 renderModalH2H(match);
                                 renderModalMatrix(match);
@@ -7414,6 +7861,7 @@
                 renderInjuriesAndQualityBanner(match);
                 renderRefereeCard(match);
                 renderTeamGoalsBanner(match);
+                if (typeof renderModalRadar === 'function') renderModalRadar(match);
                 renderModalPicks(match);
                 renderModalH2H(match);
                 renderModalMatrix(match);
