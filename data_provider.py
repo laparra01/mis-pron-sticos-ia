@@ -4236,7 +4236,7 @@ def fetch_espn_upcoming_nhl(force: bool = False):
 
 ESPN_SOCCER_PRIORITY_SLUGS = [
     "col.1", "per.1", "gua.1", "mex.1", "mex.w.1", "arg.1", "bra.1", "chi.1", "ecu.1", "uru.1",
-    "eng.1", "esp.1", "esp.2", "ger.1", "ita.1", "fra.1", "por.1", "ned.1", "usa.1",
+    "eng.1", "esp.1", "esp.2", "ger.1", "ita.1", "fra.1", "por.1", "ned.1", "tur.1", "usa.1",
     "uefa.champions", "uefa.europa", "uefa.europa.conf", "conmebol.libertadores", "conmebol.sudamericana",
 ]
 
@@ -4252,7 +4252,7 @@ _ESPN_ID_TO_SOCCER_SLUG = {
     "3954": "ger.dfb_pokal", "730": "ita.1", "705": "ita.1",
     "3956": "ita.coppa_italia", "8103": "ita.super_cup", "710": "fra.1", "715": "por.1",
     "725": "ned.1", "3901": "bel.1", "3944": "sui.1", "3947": "sui.1",
-    "3907": "aut.1", "3955": "gre.1", "3960": "nor.1", "3945": "swe.1",
+    "3907": "aut.1", "3955": "gre.1", "3946": "tur.1", "3960": "nor.1", "3945": "swe.1",
     "3913": "den.1", "750": "jpn.1", "775": "uefa.champions",
     "776": "uefa.europa", "20296": "uefa.europa.conf", "20649": "uefa.nations",
     "783": "conmebol.libertadores", "5454": "conmebol.sudamericana",
@@ -4267,7 +4267,7 @@ _ALLOWED_SOCCER_SLUGS = {
     "ita.1", "ita.coppa_italia", "ita.super_cup",
     "ger.1", "ger.2", "ger.dfb_pokal", "ger.super_cup",
     "fra.1", "fra.super_cup", "por.1", "ned.1", "bel.1",
-    "sui.1", "aut.1", "gre.1", "nor.1", "swe.1", "den.1", "arm.1",
+    "sui.1", "aut.1", "gre.1", "tur.1", "nor.1", "swe.1", "den.1", "arm.1",
     # América (México, USA MLS, Centroamérica, Sudamérica)
     "mex.1", "mex.2", "mex.w.1", "usa.1",
     "gua.1", "crc.1", "hon.1", "slv.1", "pan.1",
@@ -4427,6 +4427,7 @@ def _infer_soccer_slug_from_title(league_title: str) -> str:
         ("keuken kampioen", "ned.2"), ("eredivisie", "ned.1"),
         ("jupiler", "bel.1"), ("pro league de bélgica", "bel.1"),
         ("super league suiza", "sui.1"), ("challenge league", "sui.2"),
+        ("süper lig", "tur.1"), ("super lig", "tur.1"), ("turqu", "tur.1"),
         ("grecia", "gre.1"), ("eliteserien", "nor.1"), ("allsvenskan", "swe.1"), ("superligaen", "den.1"),
         ("major league soccer", "usa.1"), ("mls", "usa.1"),
         ("j1 league", "jpn.1"), ("j2 league", "jpn.2"), ("j3 league", "jpn.3"),
@@ -5534,7 +5535,7 @@ def fetch_espn_upcoming_football(force: bool = False) -> list:
         queries = [(f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates={ds}", "") for ds in date_strs]
         core_slugs = (
             "col.1", "per.1", "gua.1", "crc.1", "hon.1", "slv.1",
-            "mex.w.1", "mex.1", "arg.1", "bra.1", "sui.1", "aut.1", "gre.1",
+            "mex.w.1", "mex.1", "arg.1", "bra.1", "sui.1", "aut.1", "gre.1", "tur.1",
             "uefa.champions", "uefa.europa", "uefa.europa.conf", "conmebol.libertadores", "conmebol.sudamericana",
         )
         latam_week = {"col.1", "per.1", "gua.1", "crc.1", "hon.1", "mex.w.1"}
