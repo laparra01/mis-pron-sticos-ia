@@ -3831,14 +3831,15 @@ def load_scraped_matches(force_reload=False):
                 with open(fpath, "r", encoding="utf-8") as f:
                     payload = json.load(f)
 
-                # Ligas de Liguilla con horarios provisionales congelados en FotMob: priorizar ESPN oficial
-                if fname == "liga_mx_femenil_real.json":
-                    try:
-                        upd_dt = datetime.fromisoformat(str(payload.get("last_updated") or ""))
-                        if (datetime.now() - upd_dt.replace(tzinfo=None)).total_seconds() > 48 * 3600:
-                            continue
-                    except Exception:
+                # Ignorar cachés congelados de FotMob (48h en Liga MX Femenil, 72h en el resto) para dar paso a ESPN actualizado
+                max_age_secs = (48 * 3600) if fname == "liga_mx_femenil_real.json" else (72 * 3600)
+                try:
+                    upd_dt = datetime.fromisoformat(str(payload.get("last_updated") or ""))
+                    ref_now = datetime.now(upd_dt.tzinfo) if upd_dt.tzinfo is not None else datetime.now()
+                    if (ref_now - upd_dt).total_seconds() > max_age_secs:
                         continue
+                except Exception:
+                    continue
 
                 upcoming = payload.get("upcoming_matches", [])
                 for item in upcoming:
